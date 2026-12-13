@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El Kiosco de Antaño · Reediciones de tebeos clásicos</title>
+  <meta name="description" content="Reediciones facsímil de tebeos clásicos de los años 40 y 50: almanaques, Águila Negra, El misterioso Doctor Satán, Los Tres Mosqueteros y más. A 5 € cada uno.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#" aria-label="El Kiosco de Antaño, inicio">
+        <span class="logo-mark" aria-hidden="true">K</span>
+        <span class="logo-text">El Kiosco<br><small>de Antaño</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Principal">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#historia">Historia</a>
+        <a href="#como-comprar">Cómo comprar</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <button class="text-size" id="textSize" type="button" aria-pressed="false">A+ Letra más grande</button>
+      <button class="cart-button" id="openCart" type="button" aria-label="Abrir carrito">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/><path d="M2.5 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 7H6.2"/></svg>
+        <span class="cart-button-label">Carrito</span>
+        <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- PORTADA -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow">Reediciones facsímil · Años 40 y 50</p>
+          <h1>Los tebeos de siempre,<br>como recién salidos del quiosco</h1>
+          <p class="lead">Almanaques, Águila Negra, El misterioso Doctor Satán, Los Tres Mosqueteros… Reediciones facsímil con los colores y la emoción de entonces. <strong>Cada tebeo, 5 €.</strong></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#catalogo">Ver el catálogo</a>
+            <a class="btn btn-ghost btn-lg" href="#como-comprar">¿Cómo funciona?</a>
+          </div>
+          <ul class="perks">
+            <li><strong>Envío gratis</strong> desde 40 €</li>
+            <li><strong>24/48 h</strong> en península</li>
+            <li><strong>14 días</strong> para devolver</li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="stack">
+            <img class="hero-photo" src="img/almanaque-safari-1954.jpg" alt="">
+            <img class="hero-photo" src="img/almanaque-duque-negro-1959.jpg" alt="">
+            <img class="hero-photo" src="img/almanaque-pequeno-luchador-1955.jpg" alt="">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section class="catalog" id="catalogo" aria-labelledby="catalogo-titulo">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="catalogo-titulo">Catálogo</h2>
+          <p>Pulsa <strong>«Añadir al carrito»</strong> en el tebeo que quieras. Puedes cambiar la cantidad en cualquier momento.</p>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Filtrar por época">
+            <button type="button" class="chip is-active" data-filter="todos" aria-pressed="true">Todos</button>
+            <button type="button" class="chip" data-filter="almanaque" aria-pressed="false">Almanaques</button>
+            <button type="button" class="chip" data-filter="cuaderno" aria-pressed="false">Cuadernos de aventuras</button>
+          </div>
+          <div class="toolbar-right">
+            <label class="search">
+              <span class="visually-hidden">Buscar</span>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="search" placeholder="Buscar un tebeo…">
+            </label>
+            <label class="sort">
+              <span class="visually-hidden">Ordenar</span>
+              <select id="sort">
+                <option value="destacados">Destacados</option>
+                <option value="precio-asc">Precio: de menor a mayor</option>
+                <option value="precio-desc">Precio: de mayor a menor</option>
+                <option value="anio">Año de publicación</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <p class="results-info" id="resultsInfo" aria-live="polite"></p>
+        <div class="grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <!-- HISTORIA -->
+    <section class="history" id="historia" aria-labelledby="historia-titulo">
+      <div class="container history-inner">
+        <div>
+          <h2 id="historia-titulo">Un poco de historia</h2>
+          <p>El TBO salió a la calle en Barcelona en 1917 y fue tan popular que su nombre acabó dando nombre a todo un género: <em>los tebeos</em>. Durante décadas, varias generaciones crecieron esperando el número de la semana o el almanaque de fin de año.</p>
+          <p>Los años 40 y 50 son, para muchos lectores, su época dorada. En sus páginas dibujaban autores como <strong>Marino Benejam</strong>, <strong>Josep Coll</strong>, <strong>Ramón Sabatés</strong> o <strong>Tínez</strong>, y nacieron o se consolidaron personajes inolvidables.</p>
+        </div>
+        <ol class="timeline">
+          <li><span class="tl-year">1917</span><span>Aparece el primer número del TBO en Barcelona.</span></li>
+          <li><span class="tl-year">1944</span><span>Benejam dibuja por primera vez a <em>La familia Ulises</em>, una de las series más queridas.</span></li>
+          <li><span class="tl-year">Años 40</span><span>Se hacen habituales los almanaques y los números extraordinarios de Navidad y verano.</span></li>
+          <li><span class="tl-year">Años 50</span><span>Coll y Sabatés firman algunas de sus páginas más recordadas, incluidos <em>Los grandes inventos del TBO</em>.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- CÓMO COMPRAR -->
+    <section class="how" id="como-comprar" aria-labelledby="como-titulo">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="como-titulo">Comprar es muy fácil</h2>
+          <p>Tres pasos y listo. Sin registros ni contraseñas.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <h3>Elige</h3>
+            <p>Pulsa <strong>«Añadir al carrito»</strong> en los tebeos que te gusten. Con los botones <strong>−</strong> y <strong>+</strong> eliges cuántos quieres.</p>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <h3>Revisa tu carrito</h3>
+            <p>Arriba a la derecha verás el <strong>carrito</strong> con el número de tebeos. Ábrelo para ver el total y quitar lo que no quieras.</p>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <h3>Recibe en casa</h3>
+            <p>Pulsa <strong>«Finalizar compra»</strong>, escribe tu dirección y elige cómo pagar. Te lo enviamos en 24/48 horas.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS -->
+    <section class="faq" id="preguntas" aria-labelledby="faq-titulo">
+      <div class="container narrow">
+        <h2 id="faq-titulo">Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Son originales de la época?</summary>
+          <p>No. Son <strong>reediciones facsímil</strong>: reproducciones nuevas y fieles de los números originales, impresas en papel de calidad. Así puedes leerlas y disfrutarlas sin miedo a estropear un original de coleccionista.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto cuesta el envío?</summary>
+          <p>El envío estándar cuesta 3,95 € y es <strong>gratis en pedidos desde 40 €</strong>. El carrito te va diciendo cuánto te falta para conseguirlo.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto tarda en llegar?</summary>
+          <p>Entre 24 y 48 horas laborables en la península. Baleares, Canarias, Ceuta y Melilla: de 3 a 5 días.</p>
+        </details>
+        <details>
+          <summary>¿Cómo puedo pagar?</summary>
+          <p>Con tarjeta, Bizum o transferencia bancaria. Tú eliges al finalizar la compra.</p>
+        </details>
+        <details>
+          <summary>¿Y si no me gusta o llega dañado?</summary>
+          <p>Tienes 14 días para devolverlo. Si llega dañado, escríbenos con una foto y te enviamos otro sin coste.</p>
+        </details>
+        <details>
+          <summary>¿Es un buen regalo?</summary>
+          <p>¡De los mejores! Si es para regalo, indícalo en las notas del pedido y lo enviamos sin precio y envuelto en papel de estraza.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-logo">El Kiosco de Antaño</p>
+        <p>Reediciones de tebeos clásicos para lectores de todas las edades.</p>
+      </div>
+      <div>
+        <p class="footer-title">Contacto</p>
+        <p>hola@tudominio.es<br>Tel. 600 000 000<br>Lunes a viernes, de 9 a 14 h</p>
+      </div>
+      <div>
+        <p class="footer-title">Información</p>
+        <p><a href="#">Envíos y devoluciones</a><br><a href="#">Aviso legal</a><br><a href="#">Privacidad y cookies</a></p>
+      </div>
+    </div>
+    <p class="container footer-note">TBO es una marca registrada de sus respectivos titulares. Las fotos corresponden a las reediciones a la venta.</p>
+  </footer>
+
+  <!-- DETALLE DE PRODUCTO -->
+  <dialog class="modal" id="productDialog" aria-labelledby="pdTitle">
+    <div class="modal-body product-detail" id="productDetail"></div>
+  </dialog>
+
+  <!-- CARRITO -->
+  <dialog class="drawer" id="cartDrawer" aria-labelledby="cartTitle">
+    <div class="drawer-inner">
+      <header class="drawer-head">
+        <h2 id="cartTitle">Tu carrito</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar carrito">✕</button>
+      </header>
+      <div class="drawer-content" id="cartContent"></div>
+      <footer class="drawer-foot" id="cartFoot"></footer>
+    </div>
+  </dialog>
+
+  <!-- FINALIZAR COMPRA -->
+  <dialog class="modal" id="checkoutDialog" aria-labelledby="coTitle">
+    <div class="modal-body" id="checkoutBody"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
