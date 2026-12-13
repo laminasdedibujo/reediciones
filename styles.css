@@ -141,6 +141,8 @@ img { max-width: 100%; }
 .category:hover .arrow { transform: translateX(4px); }
 .category.is-empty { opacity: .75; }
 .category.is-empty .category-info { color: var(--muted); font-weight: 600; }
+/* en el móvil solo se ven arriba los tipos que ya tienen algo a la venta */
+@media (max-width: 640px) { .category.is-empty { display: none; } }
 
 /* ---------- Tira de portadas que van pasando (tercio inferior) ---------- */
 .strip { flex: 1 1 0; min-height: 210px; background: #161412; display: flex; flex-direction: column; overflow: hidden; }
@@ -188,7 +190,7 @@ img { max-width: 100%; }
 
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
 .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-.card-cover { display: grid; place-items: center; width: 100%; border: 0; padding: 1rem; background: #f4f4f1; cursor: pointer; }
+.card-cover { display: grid; place-items: center; width: 100%; border: 0; padding: 1rem; background: #f4f4f1; cursor: pointer; position: relative; }
 .shape-vertical .card-cover { aspect-ratio: 4 / 5; }
 .shape-horizontal .card-cover { aspect-ratio: 4 / 3; }
 .photo { display: block; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; transition: transform .25s ease; }
@@ -449,4 +451,77 @@ body:has(dialog[open]) { overflow: hidden; }
   .strip-track { animation: none !important; }
   .strip-viewport { overflow-x: auto; }   /* sin movimiento: la tira se desliza con el dedo o el ratón */
   html { scroll-behavior: auto; }
+}
+
+/* =========================================================
+   MODO EDICIÓN (solo se ve tras poner la contraseña)
+   ========================================================= */
+.cat-purple { --accent: #7c3aed; } .cat-teal { --accent: #0f8b8d; }
+.admin-only { display: none !important; }
+body.is-admin .admin-only { display: flex !important; }
+body.is-admin { padding-bottom: 96px; }
+
+.footer-edit { display: flex; justify-content: center; padding: 1.2rem 0 1.6rem; }
+.edit-link {
+  font: inherit; font-size: .9rem; color: var(--muted); background: none; border: 1.5px dashed #c9c9c3;
+  border-radius: 999px; padding: .45rem 1.1rem; cursor: pointer; min-height: 44px;
+}
+.edit-link:hover { color: var(--ink); border-color: var(--ink); }
+body.is-admin .edit-link { display: none; }
+
+.admin-bar {
+  position: fixed; left: 50%; bottom: max(.8rem, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60;
+  width: min(900px, 100% - 1rem); align-items: center; flex-wrap: wrap; gap: .5rem; justify-content: center;
+  background: #1d1d1b; color: #fff; padding: .6rem .8rem; border-radius: 22px; box-shadow: 0 14px 40px -10px rgba(0,0,0,.6);
+}
+.admin-bar-title { font-weight: 800; margin-right: auto; padding-left: .4rem; }
+.btn-admin {
+  background: #fff; color: var(--ink); font-weight: 700; font-size: .95rem; min-height: 48px; padding: .5rem 1rem;
+  box-shadow: inset 0 0 0 2px #1d1d1b;
+}
+.btn-admin.add { background: #ffd60a; }
+.lbl-short { display: none; }
+.btn-admin.danger { background: #fff0ee; color: #b42318; box-shadow: inset 0 0 0 2px #b42318; }
+.admin-bar .btn-admin { box-shadow: none; }
+
+.admin-card-tools { gap: .4rem; padding: .6rem .6rem 0; flex-wrap: wrap; }
+.admin-card-tools .btn-admin { flex: 1; }
+.admin-shelf-tools { gap: .5rem; flex-wrap: wrap; margin: .3rem 0 1rem; }
+
+.modal-sm { width: min(640px, 100% - 2rem); }
+.admin-form h2 { margin: 0 2.5rem 1rem 0; }
+.field select {
+  font: inherit; padding: .75rem .95rem; border: 1.5px solid #bdbdb7; border-radius: 14px;
+  background: #fff; color: var(--ink); min-height: 52px; width: 100%;
+}
+.field-row.three { grid-template-columns: 1fr 1fr 1fr; }
+.upload-box {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  border: 2px dashed #c9c9c3; border-radius: 16px; padding: .8rem;
+}
+.upload-preview { width: 110px; max-height: 150px; object-fit: contain; border-radius: 8px; background: #f2f2ee; }
+.upload-btn { cursor: pointer; }
+.upload-progress { font-weight: 700; color: var(--blue); }
+.check { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.check input { width: 24px; height: 24px; }
+
+.video-badge {
+  position: absolute; left: .6rem; top: .6rem; background: #1d1d1b; color: #fff; font-weight: 700;
+  font-size: .8rem; padding: .25rem .6rem; border-radius: 999px;
+}
+.pd-video { width: 100%; border-radius: 14px; background: #000; margin: 1rem 0; max-height: 60vh; }
+.no-photo {
+  display: grid; place-items: center; background: #ecece6; color: var(--muted); font-weight: 700;
+  width: 100%; height: 100%; min-height: 160px;
+}
+
+@media (max-width: 640px) {
+  .field-row.three { grid-template-columns: 1fr 1fr; }
+  .admin-bar { border-radius: 18px; padding: .45rem; flex-wrap: nowrap; gap: .4rem; }
+  .admin-bar-title { display: none; }
+  .admin-bar .btn-admin { flex: 1; font-size: .9rem; padding: .4rem .4rem; white-space: nowrap; }
+  .lbl-long { display: none; } .lbl-short { display: inline; }
+  body.is-admin { padding-bottom: 80px; }
+  .upload-preview { width: 90px; }
+  .upload-box { justify-content: center; }
 }

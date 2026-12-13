@@ -4,9 +4,21 @@
    localStorage para que no se pierda al recargar la página.
    ========================================================= */
 
+// ---------- Grandes bloques de la página ----------
+const GROUPS = [
+  { id: "reediciones", eyebrow: "Catálogo", title: "Reediciones",
+    desc: "Copias nuevas y fieles de los tebeos originales. Pulsa «Comprar» en los que quieras." },
+  { id: "originales", eyebrow: "Para coleccionistas", title: "Cómics originales",
+    desc: "Ejemplares auténticos de la época, no reediciones." },
+  { id: "extra", eyebrow: "Más cosas", title: "Láminas y más",
+    desc: "Láminas, ilustraciones y otros artículos." }
+];
+
 // ---------- Secciones (en el orden en que aparecen en la página) ----------
-// group: "reediciones" o "originales" · shape: forma de las portadas
-const SECTIONS = [
+// Estos son los datos de partida. Cuando la web está en Cloudflare, el catálogo
+// se carga del modo edición y estos datos solo se usan si aún no hay nada guardado.
+// group: "reediciones", "originales" o "extra" · shape: forma de las portadas
+let SECTIONS = [
   { id: "almanaques", group: "reediciones", title: "Almanaques", shape: "vertical",
     desc: "Los números especiales de cada año, con sus portadas a todo color." },
   { id: "colecciones", group: "reediciones", title: "Colecciones", shape: "horizontal",
@@ -20,7 +32,7 @@ const SECTIONS = [
 ];
 
 // ---------- Catálogo (edita aquí productos, precios y stock) ----------
-const PRODUCTS = [
+let PRODUCTS = [
   // COLECCIONES
   { id: "aguila-negra-1", section: "colecciones", series: "Águila Negra", title: "Águila Negra · El caserón siniestro", img: "img/aguila-negra-caseron-siniestro.jpg",
     short: "«El justiciero». Cuaderno nº 1 de la serie, con portada de Ripoll.",
@@ -64,25 +76,9 @@ const PRODUCTS = [
     long: "Reedición facsímil del almanaque de 1960 de Pantera Negra." }
 ].map((p) => ({ price: 5, stock: 10, ...p }));
 
-// ---------- Tipos de tebeo (tarjetas grandes de la portada) ----------
-// sections: qué secciones del catálogo agrupa cada tarjeta
-const CATEGORIES = [
-  { title: "Almanaques", target: "almanaques", sections: ["almanaques"], color: "blue" },
-  { title: "Colecciones", target: "colecciones", sections: ["colecciones"], color: "green" },
-  { title: "Historias independientes", target: "historias", sections: ["historias"], color: "orange" },
-  { title: "Cómics originales", target: "originales", sections: ["chito", "otros"], color: "red" }
-];
-
-// ---------- Tira de portadas que van pasando (cambia aquí las fotos) ----------
-const STRIP = {
-  secondsPerCover: 4,   // cuanto más alto, más despacio pasan
-  images: [
-    "alm-safari-1954", "aguila-negra-1", "alm-duque-negro-1959", "mosqueteros-1",
-    "alm-pantera-negra-1960", "doctor-satan-2", "alm-luchador-1955", "aguila-negra-reina",
-    "alm-hombre-piedra-1953", "doctor-satan-1", "alm-pequeno-heroe-1958", "mosqueteros-4",
-    "alm-chispita-1957"
-  ]
-};
+// ---------- Tira de portadas que van pasando ----------
+// Pasan todos los productos con foto, los más nuevos primero.
+const STRIP = { secondsPerCover: 4 };
 
 const FREE_SHIPPING_FROM = 40;
 const SHIPPING = { estandar: { label: "Estándar (24/48 h)", price: 3.95 }, urgente: { label: "Urgente (24 h)", price: 6.95 } };
@@ -94,8 +90,11 @@ const money = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR
 const fmt = (n) => money.format(n);
 const byId = (id) => PRODUCTS.find((p) => p.id === id);
 const escapeHTML = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const metaText = (p) => p.section === "almanaques" ? `Almanaque · ${p.year}`
-  : p.series ? `Colección «${p.series}»` : (SECTIONS.find((s) => s.id === p.section)?.title || "");
+const sectionOf = (p) => SECTIONS.find((s) => s.id === p.section);
+const metaText = (p) => p.series ? `Colección «${p.series}»`
+  : p.section === "almanaques" && p.year ? `Almanaque · ${p.year}`
+  : [sectionOf(p)?.title, p.year].filter(Boolean).join(" · ");
+const attr = (s) => escapeHTML(s || "");
 
 // ---------- Estado del carrito ----------
 let cart = loadCart();         // { idProducto: cantidad }
@@ -129,8 +128,9 @@ function setQty(id, qty) {
 }
 
 // ---------- Piezas reutilizables ----------
-const coverHTML = (p, extraClass = "") =>
-  `<img class="photo ${extraClass}" src="${p.img}" alt="Portada de ${escapeHTML(p.title)}" loading="lazy">`;
+const coverHTML = (p, extraClass = "") => p.img
+  ? `<img class="photo ${extraClass}" src="${attr(p.img)}" alt="Portada de ${escapeHTML(p.title)}" loading="lazy">`
+  : `<span class="photo no-photo ${extraClass}">Sin foto</span>`;
 
 function buyControlsHTML(p, size = "") {
   const q = cart[p.id] || 0;
@@ -160,8 +160,13 @@ function stockHTML(p) {
 function cardHTML(p) {
   return `
     <article class="card">
-      <button type="button" class="card-cover" data-detail="${p.id}" aria-label="Ver detalles de ${escapeHTML(p.title)}">
+      <div class="admin-only admin-card-tools">
+        <button type="button" class="btn btn-admin" data-edit-product="${attr(p.id)}">✏️ Editar</button>
+        <button type="button" class="btn btn-admin danger" data-delete-product="${attr(p.id)}">🗑 Borrar</button>
+      </div>
+      <button type="button" class="card-cover" data-detail="${attr(p.id)}" aria-label="Ver detalles de ${escapeHTML(p.title)}">
         ${coverHTML(p)}
+        ${p.video ? '<span class="video-badge">▶ Con vídeo</span>' : ""}
       </button>
       <div class="buy-box">
         <div class="card-price"><span class="price">${fmt(p.price)}</span>${stockHTML(p)}</div>
@@ -169,7 +174,7 @@ function cardHTML(p) {
       </div>
       <div class="card-body">
         <p class="card-meta">${escapeHTML(metaText(p))}</p>
-        <h4 class="card-title"><button type="button" class="link-btn" data-detail="${p.id}">${escapeHTML(p.title)}</button></h4>
+        <h4 class="card-title"><button type="button" class="link-btn" data-detail="${attr(p.id)}">${escapeHTML(p.title)}</button></h4>
         <p class="card-desc">${escapeHTML(p.short)}</p>
       </div>
     </article>`;
@@ -184,57 +189,97 @@ function comingSoonHTML() {
 }
 
 function renderCatalog() {
-  ["reediciones", "originales"].forEach((group) => {
-    $(`#group-${group}`).innerHTML = SECTIONS.filter((s) => s.group === group).map((s) => {
-      const items = PRODUCTS.filter((p) => p.section === s.id);
-      return `
-        <section class="shelf" id="${s.id}" aria-labelledby="h-${s.id}">
-          <header class="shelf-head">
-            <h3 id="h-${s.id}"><span class="dot" aria-hidden="true"></span>${escapeHTML(s.title)}
-              ${items.length ? `<span class="count">${items.length}</span>` : ""}</h3>
-            <p>${escapeHTML(s.desc)}</p>
-          </header>
-          ${items.length
-            ? `<div class="grid shape-${s.shape}">${items.map(cardHTML).join("")}</div>`
-            : comingSoonHTML()}
-        </section>`;
-    }).join("");
-  });
+  $("#catalog").innerHTML = GROUPS.map((g, gi) => {
+    const sections = SECTIONS.filter((s) => s.group === g.id);
+    if (!sections.length) return "";
+    return `
+    <section class="group${gi % 2 ? " group-alt" : ""}" id="${g.id}" aria-labelledby="g-${g.id}">
+      <div class="container">
+        <header class="group-head">
+          <p class="eyebrow">${escapeHTML(g.eyebrow)}</p>
+          <h2 id="g-${g.id}">${escapeHTML(g.title)}</h2>
+          <p>${escapeHTML(g.desc)}</p>
+        </header>
+        ${sections.map((s) => {
+          const items = PRODUCTS.filter((p) => p.section === s.id);
+          return `
+          <section class="shelf" id="${attr(s.id)}" aria-labelledby="h-${attr(s.id)}">
+            <header class="shelf-head">
+              <h3 id="h-${attr(s.id)}"><span class="dot" aria-hidden="true"></span>${escapeHTML(s.title)}
+                ${items.length ? `<span class="count">${items.length}</span>` : ""}</h3>
+              <p>${escapeHTML(s.desc)}</p>
+              <div class="admin-only admin-shelf-tools">
+                <button type="button" class="btn btn-admin add" data-add-product="${attr(s.id)}">＋ Añadir aquí</button>
+                <button type="button" class="btn btn-admin" data-edit-section="${attr(s.id)}">✏️ Sección</button>
+                ${items.length ? "" : `<button type="button" class="btn btn-admin danger" data-delete-section="${attr(s.id)}">🗑 Borrar sección</button>`}
+              </div>
+            </header>
+            ${items.length
+              ? `<div class="grid shape-${s.shape}">${items.map(cardHTML).join("")}</div>`
+              : comingSoonHTML()}
+          </section>`;
+        }).join("")}
+      </div>
+    </section>`;
+  }).join("");
 }
 
 // ---------- Tarjetas de tipos de tebeo ----------
+const COLORS = ["blue", "green", "orange", "red", "purple", "teal"];
+function categoryList() {
+  // una tarjeta por sección; las de «Cómics originales» se juntan en una sola
+  const list = [];
+  SECTIONS.forEach((s) => {
+    if (s.group === "originales") {
+      let c = list.find((x) => x.target === "originales");
+      if (!c) list.push(c = { title: "Cómics originales", target: "originales", sections: [] });
+      c.sections.push(s.id);
+    } else list.push({ title: s.title, target: s.id, sections: [s.id] });
+  });
+  return list;
+}
 function renderCategories() {
-  $("#categories").innerHTML = CATEGORIES.map((c) => {
+  // frase de precio de arriba: «Todos a 5 €» o «Desde 4 €», según los precios reales
+  const all = [...new Set(PRODUCTS.map((p) => p.price))];
+  const money = (n) => `${String(n).replace(".", ",")}&nbsp;€`;
+  $("#heroPrice").innerHTML = all.length === 1 ? `Todos a ${money(all[0])}.` : all.length ? `Desde ${money(Math.min(...all))}.` : "";
+  $("#categories").innerHTML = categoryList().map((c, i) => {
     const items = PRODUCTS.filter((p) => c.sections.includes(p.section));
-    const covers = items.slice(0, 3).map((p) => `<img src="${p.img}" alt="">`).join("");
+    const covers = items.filter((p) => p.img).slice(0, 3).map((p) => `<img src="${attr(p.img)}" alt="">`).join("");
+    const prices = [...new Set(items.map((p) => p.price))];
+    const priceText = prices.length === 1 ? `${String(prices[0]).replace(".", ",")}&nbsp;€` : prices.length ? `desde ${String(Math.min(...prices)).replace(".", ",")}&nbsp;€` : "";
     return `
-      <a class="category cat-${c.color}${items.length ? "" : " is-empty"}" href="#${c.target}">
+      <a class="category cat-${COLORS[i % COLORS.length]}${items.length ? "" : " is-empty"}" href="#${attr(c.target)}">
         <span class="category-covers" aria-hidden="true">${covers || "<span></span><span></span><span></span>"}</span>
         <span class="category-title">${escapeHTML(c.title)}</span>
         <span class="category-info">${items.length
-          ? `${items.length} tebeos · 5&nbsp;€ <span class="arrow" aria-hidden="true">→</span>`
+          ? `${items.length} ${items.length === 1 ? "artículo" : "artículos"} · ${priceText} <span class="arrow" aria-hidden="true">→</span>`
           : "Próximamente"}</span>
       </a>`;
   }).join("");
 }
 
 // ---------- Tira de portadas en movimiento ----------
+function renderStrip() {
+  const viewport = $("#strip");
+  const items = PRODUCTS.filter((p) => p.img).slice().reverse();
+  $(".strip").hidden = !items.length;
+  if (!items.length) return;
+  const label = (p) => `${Number.isInteger(p.price) ? p.price + "&nbsp;€" : fmt(p.price)} · Comprar`;
+  const itemHTML = (p, hidden) => `
+    <button type="button" class="strip-item" data-detail="${attr(p.id)}" ${hidden ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${escapeHTML(p.title)}, ${fmt(p.price)}. Ver y comprar"`}>
+      <img src="${attr(p.img)}" alt="">
+      <span class="strip-price">${label(p)}</span>
+    </button>`;
+  // la lista va dos veces seguidas para que la tira no tenga fin
+  viewport.innerHTML = `<div class="strip-track" style="--duration:${Math.max(items.length, 6) * STRIP.secondsPerCover}s">
+    ${items.map((p) => itemHTML(p, false)).join("")}${items.map((p) => itemHTML(p, true)).join("")}
+  </div>`;
+}
+
 function initStrip() {
   const viewport = $("#strip");
   const toggle = $("#stripToggle");
-  const items = STRIP.images.map(byId).filter(Boolean);
-  if (!items.length) return;
-
-  const itemHTML = (p, hidden) => `
-    <button type="button" class="strip-item" data-detail="${p.id}" ${hidden ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${escapeHTML(p.title)}, ${fmt(p.price)}. Ver y comprar"`}>
-      <img src="${p.img}" alt="">
-      <span class="strip-price">${Number.isInteger(p.price) ? p.price + "&nbsp;€" : fmt(p.price)} · Comprar</span>
-    </button>`;
-  // la lista va dos veces seguidas para que la tira no tenga fin
-  viewport.innerHTML = `<div class="strip-track" style="--duration:${items.length * STRIP.secondsPerCover}s">
-    ${items.map((p) => itemHTML(p, false)).join("")}${items.map((p) => itemHTML(p, true)).join("")}
-  </div>`;
-
   // En pantallas táctiles: la tira se para al tocarla y sigue unos segundos después
   let touchTimer;
   viewport.addEventListener("touchstart", () => {
@@ -244,7 +289,6 @@ function initStrip() {
   viewport.addEventListener("touchend", () => {
     touchTimer = setTimeout(() => viewport.classList.remove("is-touching"), 4000);
   }, { passive: true });
-
   toggle.addEventListener("click", () => {
     const paused = viewport.classList.toggle("is-paused");
     toggle.setAttribute("aria-pressed", String(paused));
@@ -278,8 +322,9 @@ function renderDetail() {
     </div>
     <div class="pd-info">
       <p>${escapeHTML(p.long)}</p>
+      ${p.video ? `<video class="pd-video" src="${attr(p.video)}" controls playsinline preload="metadata"></video>` : ""}
       <ul class="pd-specs">
-        <li><strong>Formato:</strong> ${SECTIONS.find((s) => s.id === p.section)?.group === "originales" ? "Ejemplar original" : "Reedición facsímil"}</li>
+        <li><strong>Formato:</strong> ${({ originales: "Ejemplar original", reediciones: "Reedición facsímil" })[sectionOf(p)?.group] || escapeHTML(sectionOf(p)?.title || "")}</li>
         <li><strong>Envío:</strong> 24/48 h · gratis desde ${fmt(FREE_SHIPPING_FROM)}</li>
       </ul>
     </div>`;
@@ -491,6 +536,8 @@ function bumpCart() {
 
 // ---------- Render general ----------
 function renderAll() {
+  renderCategories();
+  renderStrip();
   renderCatalog();
   renderCart();
   if ($("#productDialog").open) renderDetail();
@@ -539,6 +586,21 @@ menuButton.addEventListener("click", () => setMenu(!mainNav.classList.contains("
 mainNav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
-renderCategories();
-renderAll();
+// ---------- Arranque: carga el catálogo guardado (si la web está en Cloudflare) ----------
+async function loadCatalog() {
+  if (location.protocol === "file:") return;
+  try {
+    const res = await fetch("/api/catalog", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.sections) && Array.isArray(data.products)) {
+      SECTIONS = data.sections;
+      PRODUCTS = data.products.map((p) => ({ price: 5, stock: 1, ...p }));
+      cart = loadCart();
+    }
+  } catch { /* sin conexión con el servidor: se usan los datos de partida */ }
+}
+
 initStrip();
+renderAll();
+loadCatalog().then(renderAll);

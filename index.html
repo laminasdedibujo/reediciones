@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reediciones · Tebeos clásicos de los años 40 y 50</title>
   <meta name="description" content="Reediciones facsímil de tebeos clásicos: almanaques, colecciones como Águila Negra, El misterioso Doctor Satán o Los Tres Mosqueteros, y cómics originales. A 5 € cada uno.">
+  <!-- Vista previa al compartir (WhatsApp, Facebook, Telegram…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Reediciones">
+  <meta property="og:title" content="Tebeos clásicos de los años 40 y 50 · 5 € cada uno">
+  <meta property="og:description" content="Almanaques y colecciones de aventuras reeditados como recién salidos del quiosco. Compra fácil y envío a casa.">
+  <meta property="og:image" content="/img/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Portadas de almanaques clásicos y el texto «5 € cada uno»">
+  <meta property="og:url" content="/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f1f1ec">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -44,7 +57,7 @@
       <div class="container hero-inner">
         <h1>Los tebeos de siempre,<br>como recién salidos del quiosco.</h1>
 
-        <p class="hero-sub">Elige qué tipo de tebeo buscas. <strong>Todos a 5&nbsp;€.</strong></p>
+        <p class="hero-sub">Elige qué tipo de tebeo buscas. <strong id="heroPrice">Todos a 5&nbsp;€.</strong></p>
         <nav class="categories" id="categories" aria-label="Tipos de tebeo"></nav>
       </div>
     </section>
@@ -59,29 +72,8 @@
     </section>
     </div>
 
-    <!-- REEDICIONES -->
-    <section class="group" id="reediciones" aria-labelledby="reed-title">
-      <div class="container">
-        <header class="group-head">
-          <p class="eyebrow">Catálogo</p>
-          <h2 id="reed-title">Reediciones</h2>
-          <p>Copias nuevas y fieles de los tebeos originales. Pulsa <strong>«Añadir al carrito»</strong> en los que quieras.</p>
-        </header>
-        <div id="group-reediciones"></div>
-      </div>
-    </section>
-
-    <!-- CÓMICS ORIGINALES -->
-    <section class="group group-alt" id="originales" aria-labelledby="orig-title">
-      <div class="container">
-        <header class="group-head">
-          <p class="eyebrow">Para coleccionistas</p>
-          <h2 id="orig-title">Cómics originales</h2>
-          <p>Ejemplares auténticos de la época, no reediciones.</p>
-        </header>
-        <div id="group-originales"></div>
-      </div>
-    </section>
+    <!-- CATÁLOGO: lo dibuja app.js a partir de las secciones y productos -->
+    <div id="catalog"></div>
 
     <!-- CÓMO COMPRAR -->
     <section class="how" id="como-comprar" aria-labelledby="como-titulo">
@@ -153,6 +145,9 @@
         <p><a href="#">Envíos y devoluciones</a><br><a href="#">Aviso legal</a><br><a href="#">Privacidad y cookies</a></p>
       </div>
     </div>
+    <div class="container footer-edit">
+      <button type="button" class="edit-link" id="editLogin">Editar</button>
+    </div>
   </footer>
 
   <!-- DETALLE DE PRODUCTO -->
@@ -177,8 +172,36 @@
     <div class="modal-body" id="checkoutBody"></div>
   </dialog>
 
+  <!-- MODO EDICIÓN (solo para la dueña o el dueño de la tienda) -->
+  <div class="admin-bar admin-only" role="region" aria-label="Modo edición">
+    <span class="admin-bar-title">✏️ Modo edición</span>
+    <button type="button" class="btn btn-admin add" data-add-product=""><span class="lbl-long">＋ Añadir producto</span><span class="lbl-short">＋ Producto</span></button>
+    <button type="button" class="btn btn-admin" id="addSection"><span class="lbl-long">＋ Nueva sección</span><span class="lbl-short">＋ Sección</span></button>
+    <button type="button" class="btn btn-admin" id="adminLogout">Salir</button>
+  </div>
+
+  <dialog class="modal modal-sm" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="modal-body admin-form" id="loginForm">
+      <button type="button" class="icon-btn modal-close" data-close aria-label="Cerrar">✕</button>
+      <h2 id="loginTitle">Entrar a editar</h2>
+      <div class="field"><label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required></div>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Entrar</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="productEditDialog" aria-labelledby="peTitle">
+    <form class="modal-body admin-form" id="productEditForm"></form>
+  </dialog>
+
+  <dialog class="modal modal-sm" id="sectionEditDialog" aria-labelledby="seTitle">
+    <form class="modal-body admin-form" id="sectionEditForm"></form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>
