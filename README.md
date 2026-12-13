@@ -1,1 +1,129 @@
-# reediciones
+# reediciones.com
+
+Tienda web de tebeos clásicos: reediciones facsímil de los años 40 y 50 y cómics originales.
+Está pensada para que la usen sobre todo **personas mayores**: letra grande, botones grandes y pasos muy claros.
+
+---
+
+## Qué hay en la página
+
+De arriba abajo:
+
+1. **Cabecera**: el logo, el menú, el botón **«A+ Letra más grande»** y el **carrito**.
+2. **Portada**: el titular grande y las portadas de almanaques en abanico.
+3. **Franja de portadas**: ocupa un tercio de la pantalla. Cada portada se ve 3 segundos y se funde con la siguiente. Tiene un botón de **Pausa**.
+4. **Reediciones**
+   - Almanaques
+   - Colecciones (Águila Negra, Los Tres Mosqueteros, El misterioso Doctor Satán)
+   - Historias independientes *(de momento «Próximamente»)*
+5. **Cómics originales**
+   - Chito *(de momento «Próximamente»)*
+   - Otros *(de momento «Próximamente»)*
+6. **Cómo comprar** (3 pasos) y **Preguntas frecuentes**.
+7. **Pie** con el contacto y los enlaces legales.
+
+Al pulsar un tebeo se abre su **ficha**, con la foto en grande y el botón de compra.
+
+### El carrito
+
+- Al pulsar **«Añadir al carrito»**, el botón cambia a **− 1 +** para elegir la cantidad.
+- El carrito está arriba a la derecha y muestra cuántos tebeos llevas.
+- Muestra el total y cuánto falta para el **envío gratis (desde 40 €)**.
+- **Finalizar compra** pide la dirección, el tipo de envío y la forma de pago. No hace falta registrarse.
+- El carrito se guarda aunque se cierre la página.
+
+---
+
+## Archivos
+
+| Archivo | Qué contiene |
+|---|---|
+| `index.html` | Los textos de la página: titular, secciones, preguntas y pie. |
+| `styles.css` | El aspecto: colores, letra, tamaños y diseño en móvil. |
+| `app.js` | **Los productos**, los precios, el stock, la franja de portadas y el carrito. |
+| `img/` | Las fotos de los tebeos. |
+
+---
+
+## Cómo ver la página en tu ordenador
+
+Haz **doble clic en `index.html`** y se abrirá en el navegador. No hace falta instalar nada.
+
+---
+
+## Cambios habituales
+
+Casi todo se cambia al **principio de `app.js`**.
+
+### Cambiar un precio o el stock
+Busca el tebeo en la lista `PRODUCTS`. Por defecto, todos valen **5 €** y tienen **10 unidades**. Esos valores salen de esta línea:
+
+```js
+].map((p) => ({ price: 5, stock: 10, ...p }));
+```
+
+- Para cambiar **todos** los tebeos a la vez, cambia esos números.
+- Para cambiar **un solo** tebeo, añade a ese tebeo `price` o `stock`, por ejemplo:
+
+```js
+{ id: "alm-safari-1954", price: 6, stock: 2, section: "almanaques", ... },
+```
+
+Con **3 unidades o menos** aparece el aviso «¡Solo quedan…!». Con **0** aparece «Agotado».
+
+### Añadir un tebeo nuevo
+1. Guarda la foto en la carpeta `img/`, con un nombre sin espacios ni acentos, por ejemplo `img/almanaque-chito-1956.jpg`.
+2. Añade una entrada a `PRODUCTS` en `app.js`:
+
+```js
+{ id: "alm-chito-1956", section: "chito", year: 1956,
+  title: "Almanaque Chito 1956", img: "img/almanaque-chito-1956.jpg",
+  short: "Frase corta que sale en la tarjeta.",
+  long: "Descripción completa que sale en la ficha." },
+```
+
+El campo `section` indica dónde aparece el tebeo:
+
+| `section` | Sección de la página |
+|---|---|
+| `almanaques` | Reediciones › Almanaques |
+| `colecciones` | Reediciones › Colecciones (añade también `series: "Nombre de la serie"`) |
+| `historias` | Reediciones › Historias independientes |
+| `chito` | Cómics originales › Chito |
+| `otros` | Cómics originales › Otros |
+
+Si una sección no tiene ningún tebeo, muestra «Próximamente» automáticamente.
+
+### Cambiar las fotos de la franja que se funde
+En `app.js`, dentro de `SHOWCASE`:
+- `images` es la lista de tebeos que se muestran, escritos por su `id`.
+- `intervalMs: 3000` es el tiempo que se ve cada portada (3000 = 3 segundos).
+
+### Cambiar el envío
+En `app.js`:
+- `FREE_SHIPPING_FROM = 40` es el importe a partir del cual el envío es gratis.
+- `SHIPPING` tiene los precios del envío estándar (3,95 €) y del urgente (6,95 €).
+
+### Cambiar textos, contacto o preguntas
+En `index.html`. El contacto está al final, en el pie de página (`<footer>`).
+
+---
+
+## Dónde está publicada
+
+- **GitHub** (copia de seguridad y todo el historial de cambios): https://github.com/laminasdedibujo/reediciones
+- **Cloudflare** (la web en internet): *pendiente de publicar.*
+
+Para publicar un cambio: se guarda el cambio en GitHub (un «commit» y un «push») y, cuando Cloudflare esté conectado, la web se actualiza sola.
+
+---
+
+## Pendiente antes de abrir la tienda al público
+
+- [ ] **Conectar un pago real.** Ahora el pago es de demostración y **no cobra nada**. Opciones: Redsys (la pasarela de los bancos), Stripe, Bizum o PayPal.
+- [ ] **Poner tu contacto real** en el pie: correo y teléfono.
+- [ ] **Revisar el stock real** de cada tebeo; ahora todos tienen 10.
+- [ ] **Añadir tebeos** a Historias independientes, Chito y Otros.
+- [ ] **Publicar en Cloudflare** y, si quieres, conectar el dominio *reediciones.com*.
+- [ ] Escribir las páginas de **aviso legal, privacidad y envíos y devoluciones**, que son obligatorias para vender en España.
+- [ ] Revisar los **derechos de reedición** de los tebeos que se venden.
