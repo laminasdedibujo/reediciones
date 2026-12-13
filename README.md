@@ -9,9 +9,9 @@ Está pensada para que la usen sobre todo **personas mayores**: letra grande, bo
 
 De arriba abajo:
 
-1. **Cabecera**: el logo, el menú, el botón **«A+ Letra más grande»** y el **carrito**.
-2. **Portada**: el titular grande y las portadas de almanaques en abanico.
-3. **Franja de portadas**: ocupa un tercio de la pantalla. Cada portada se ve 3 segundos y se funde con la siguiente. Tiene un botón de **Pausa**.
+1. **Cabecera**: el menú, con letra grande, y el **carrito**.
+2. **Portada** (dos tercios de la primera pantalla): el titular y **cuatro tarjetas grandes**, una por tipo de tebeo: Almanaques, Colecciones, Historias independientes y Cómics originales. Al pulsar una, la página baja a esa sección.
+3. **Tira de portadas** (el tercio de abajo): varias portadas en fila que van pasando despacio, cada una con su precio. Al pulsar una se abre su ficha para comprarla. Se para al pasar el ratón por encima y tiene un botón de **Pausa**.
 4. **Reediciones**
    - Almanaques
    - Colecciones (Águila Negra, Los Tres Mosqueteros, El misterioso Doctor Satán)
@@ -94,10 +94,13 @@ El campo `section` indica dónde aparece el tebeo:
 
 Si una sección no tiene ningún tebeo, muestra «Próximamente» automáticamente.
 
-### Cambiar las fotos de la franja que se funde
-En `app.js`, dentro de `SHOWCASE`:
-- `images` es la lista de tebeos que se muestran, escritos por su `id`.
-- `intervalMs: 3000` es el tiempo que se ve cada portada (3000 = 3 segundos).
+### Cambiar los tebeos de la tira que pasa
+En `app.js`, dentro de `STRIP`:
+- `images` es la lista de tebeos que pasan, escritos por su `id`.
+- `secondsPerCover: 4` controla la velocidad: con un número más alto, la tira va más despacio.
+
+### Cambiar las tarjetas de tipos de tebeo
+En `app.js`, dentro de `CATEGORIES`. Cada tarjeta muestra sola las portadas y el número de tebeos de su sección. Si la sección está vacía, pone «Próximamente».
 
 ### Cambiar el envío
 En `app.js`:

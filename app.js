@@ -64,13 +64,23 @@ const PRODUCTS = [
     long: "Reedición facsímil del almanaque de 1960 de Pantera Negra." }
 ].map((p) => ({ price: 5, stock: 10, ...p }));
 
-// ---------- Franja de portadas que se funden (cambia aquí las fotos) ----------
-const SHOWCASE = {
-  intervalMs: 3000,   // tiempo que se ve cada portada
+// ---------- Tipos de tebeo (tarjetas grandes de la portada) ----------
+// sections: qué secciones del catálogo agrupa cada tarjeta
+const CATEGORIES = [
+  { title: "Almanaques", target: "almanaques", sections: ["almanaques"], color: "blue" },
+  { title: "Colecciones", target: "colecciones", sections: ["colecciones"], color: "green" },
+  { title: "Historias independientes", target: "historias", sections: ["historias"], color: "orange" },
+  { title: "Cómics originales", target: "originales", sections: ["chito", "otros"], color: "red" }
+];
+
+// ---------- Tira de portadas que van pasando (cambia aquí las fotos) ----------
+const STRIP = {
+  secondsPerCover: 4,   // cuanto más alto, más despacio pasan
   images: [
     "alm-safari-1954", "aguila-negra-1", "alm-duque-negro-1959", "mosqueteros-1",
     "alm-pantera-negra-1960", "doctor-satan-2", "alm-luchador-1955", "aguila-negra-reina",
-    "alm-hombre-piedra-1953", "doctor-satan-1", "alm-pequeno-heroe-1958", "mosqueteros-4"
+    "alm-hombre-piedra-1953", "doctor-satan-1", "alm-pequeno-heroe-1958", "mosqueteros-4",
+    "alm-chispita-1957"
   ]
 };
 
@@ -191,42 +201,44 @@ function renderCatalog() {
   });
 }
 
-// ---------- Franja de portadas con fundido ----------
-function initShowcase() {
-  const stage = $("#showcase");
-  const caption = $("#showcaseCaption");
-  const toggle = $("#showcaseToggle");
-  const slides = SHOWCASE.images.map(byId).filter(Boolean);
-  if (!slides.length) return;
+// ---------- Tarjetas de tipos de tebeo ----------
+function renderCategories() {
+  $("#categories").innerHTML = CATEGORIES.map((c) => {
+    const items = PRODUCTS.filter((p) => c.sections.includes(p.section));
+    const covers = items.slice(0, 3).map((p) => `<img src="${p.img}" alt="">`).join("");
+    return `
+      <a class="category cat-${c.color}${items.length ? "" : " is-empty"}" href="#${c.target}">
+        <span class="category-covers" aria-hidden="true">${covers || "<span></span><span></span><span></span>"}</span>
+        <span class="category-title">${escapeHTML(c.title)}</span>
+        <span class="category-info">${items.length
+          ? `${items.length} tebeos · 5&nbsp;€ <span class="arrow" aria-hidden="true">→</span>`
+          : "Próximamente"}</span>
+      </a>`;
+  }).join("");
+}
 
-  stage.innerHTML = slides.map((p, i) => `
-    <figure class="slide${i === 0 ? " is-active" : ""}" style="--bg:url('${p.img}')">
-      <img src="${p.img}" alt="" ${i > 1 ? 'loading="lazy"' : ""}>
-    </figure>`).join("");
+// ---------- Tira de portadas en movimiento ----------
+function initStrip() {
+  const viewport = $("#strip");
+  const toggle = $("#stripToggle");
+  const items = STRIP.images.map(byId).filter(Boolean);
+  if (!items.length) return;
 
-  const figures = stage.querySelectorAll(".slide");
-  let current = 0;
-  let timer = null;
-
-  const show = (i) => {
-    figures[current].classList.remove("is-active");
-    current = (i + slides.length) % slides.length;
-    figures[current].classList.add("is-active");
-    caption.innerHTML = `<button type="button" class="link-btn" data-detail="${slides[current].id}">${escapeHTML(slides[current].title)}</button> · ${fmt(slides[current].price)}`;
-  };
-  const play = () => { stop(); timer = setInterval(() => show(current + 1), SHOWCASE.intervalMs); };
-  const stop = () => { clearInterval(timer); timer = null; };
+  const itemHTML = (p, hidden) => `
+    <button type="button" class="strip-item" data-detail="${p.id}" ${hidden ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${escapeHTML(p.title)}, ${fmt(p.price)}. Ver y comprar"`}>
+      <img src="${p.img}" alt="" loading="lazy">
+      <span class="strip-price">${fmt(p.price)}</span>
+    </button>`;
+  // la lista va dos veces seguidas para que la tira no tenga fin
+  viewport.innerHTML = `<div class="strip-track" style="--duration:${items.length * STRIP.secondsPerCover}s">
+    ${items.map((p) => itemHTML(p, false)).join("")}${items.map((p) => itemHTML(p, true)).join("")}
+  </div>`;
 
   toggle.addEventListener("click", () => {
-    const paused = toggle.getAttribute("aria-pressed") === "true";
-    toggle.setAttribute("aria-pressed", String(!paused));
-    toggle.textContent = paused ? "❚❚ Pausa" : "▶ Continuar";
-    paused ? play() : stop();
+    const paused = viewport.classList.toggle("is-paused");
+    toggle.setAttribute("aria-pressed", String(paused));
+    toggle.textContent = paused ? "▶ Continuar" : "❚❚ Pausa";
   });
-  stage.addEventListener("click", () => openDetail(slides[current].id));
-
-  show(0);
-  play();
 }
 
 // ---------- Detalle de producto ----------
@@ -499,17 +511,6 @@ document.querySelectorAll("dialog").forEach((dlg) => {
 $("#productDialog").addEventListener("close", () => { detailId = null; });
 window.addEventListener("storage", (e) => { if (e.key === STORAGE_KEY) { cart = loadCart(); renderAll(); } });
 
-// Botón «Letra más grande» (se recuerda para la próxima visita)
-const textBtn = $("#textSize");
-function applyTextSize(big) {
-  document.documentElement.classList.toggle("text-xl", big);
-  textBtn.setAttribute("aria-pressed", big);
-  textBtn.innerHTML = big ? 'A− <span class="ts-label">Letra normal</span>' : 'A+ <span class="ts-label">Letra más grande</span>';
-  textBtn.setAttribute("aria-label", big ? "Letra normal" : "Letra más grande");
-  localStorage.setItem("kiosco-letra", big ? "grande" : "normal");
-}
-textBtn.addEventListener("click", () => applyTextSize(!document.documentElement.classList.contains("text-xl")));
-applyTextSize(localStorage.getItem("kiosco-letra") === "grande");
-
+renderCategories();
 renderAll();
-initShowcase();
+initStrip();

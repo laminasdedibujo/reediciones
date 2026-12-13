@@ -16,19 +16,14 @@
   <!-- CABECERA -->
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="#" aria-label="Reediciones, inicio">
-        <span class="logo-mark" aria-hidden="true"><span></span><span></span></span>
-        <span class="logo-text">reediciones<span>.com</span></span>
-      </a>
       <nav class="main-nav" aria-label="Principal">
         <a href="#almanaques">Almanaques</a>
         <a href="#colecciones">Colecciones</a>
         <a href="#historias">Historias</a>
-        <a href="#originales">Originales</a>
+        <a href="#originales">Cómics originales</a>
         <a href="#como-comprar">Cómo comprar</a>
       </nav>
       <div class="header-actions">
-        <button class="text-size" id="textSize" type="button" aria-pressed="false">A+ <span class="ts-label">Letra más grande</span></button>
         <button class="cart-button" id="openCart" type="button" aria-label="Abrir carrito">
           <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
           <span class="cart-button-label">Carrito</span>
@@ -45,32 +40,17 @@
       <div class="container hero-inner">
         <h1>Los tebeos de siempre,<br>como recién salidos del quiosco.</h1>
 
-        <div class="fan" aria-hidden="true">
-          <span class="bubble bubble-blue">Almanaques</span>
-          <span class="bubble bubble-green">Colecciones</span>
-          <img src="img/almanaque-hombre-de-piedra-1953.jpg" alt="">
-          <img src="img/almanaque-safari-1954.jpg" alt="">
-          <img src="img/almanaque-pequeno-luchador-1955.jpg" alt="">
-          <img src="img/almanaque-chispita-1957.jpg" alt="">
-          <img src="img/almanaque-pequeno-heroe-1958.jpg" alt="">
-          <img src="img/almanaque-duque-negro-1959.jpg" alt="">
-          <img src="img/almanaque-pantera-negra-1960.jpg" alt="">
-        </div>
-
-        <p class="hero-sub">Reediciones facsímil de almanaques y cuadernos de aventuras de los años 40 y 50, con los colores de entonces. <strong>Cada tebeo, 5&nbsp;€.</strong></p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="#reediciones">Ver los tebeos</a>
-          <a class="btn btn-soft btn-lg" href="#como-comprar">¿Cómo se compra?</a>
-        </div>
+        <p class="hero-sub">Elige qué tipo de tebeo buscas. <strong>Todos a 5&nbsp;€.</strong></p>
+        <nav class="categories" id="categories" aria-label="Tipos de tebeo"></nav>
       </div>
     </section>
 
-    <!-- FRANJA DE PORTADAS QUE SE VAN FUNDIENDO -->
-    <section class="showcase" aria-label="Portadas destacadas">
-      <div class="showcase-stage" id="showcase"></div>
-      <div class="showcase-bar">
-        <p class="showcase-caption" id="showcaseCaption" aria-live="off"></p>
-        <button type="button" class="showcase-toggle" id="showcaseToggle" aria-pressed="false">❚❚ Pausa</button>
+    <!-- TIRA DE PORTADAS QUE VAN PASANDO -->
+    <section class="strip" aria-label="Tebeos a la venta">
+      <div class="strip-viewport" id="strip"></div>
+      <div class="strip-bar">
+        <p class="strip-hint">👆 Pulsa en un tebeo para verlo y comprarlo</p>
+        <button type="button" class="strip-toggle" id="stripToggle" aria-pressed="false">❚❚ Pausa</button>
       </div>
     </section>
     </div>
