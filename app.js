@@ -122,9 +122,9 @@ function setQty(id, qty) {
   if (qty === 0) delete cart[id]; else cart[id] = qty;
   saveCart();
   renderAll();
-  if (qty > prev && prev === 0) toast(`«${p.title}» añadido al carrito`, true);
+  if (qty > prev && prev === 0) toast("✓ Añadido al carrito", true);
   else if (qty > prev && qty === p.stock) toast(`Has añadido todas las unidades disponibles (${p.stock})`);
-  else if (qty === 0 && prev > 0) toast(`«${p.title}» eliminado del carrito`);
+  else if (qty === 0 && prev > 0) toast("Quitado del carrito");
   if (qty > prev) bumpCart();
 }
 
@@ -136,9 +136,8 @@ function buyControlsHTML(p, size = "") {
   const q = cart[p.id] || 0;
   if (p.stock === 0) return `<button class="btn btn-disabled btn-block ${size}" disabled>Agotado</button>`;
   if (q === 0) {
-    return `<button type="button" class="btn btn-primary btn-block ${size}" data-add="${p.id}">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      Añadir al carrito</button>`;
+    return `<button type="button" class="btn btn-buy btn-block ${size}" data-add="${p.id}" aria-label="Comprar ${escapeHTML(p.title)}: añadir al carrito">
+      <span aria-hidden="true">🛒</span> Comprar</button>`;
   }
   return `
     <div class="in-cart ${size}">
@@ -164,12 +163,14 @@ function cardHTML(p) {
       <button type="button" class="card-cover" data-detail="${p.id}" aria-label="Ver detalles de ${escapeHTML(p.title)}">
         ${coverHTML(p)}
       </button>
+      <div class="buy-box">
+        <div class="card-price"><span class="price">${fmt(p.price)}</span>${stockHTML(p)}</div>
+        <div class="card-actions">${buyControlsHTML(p)}</div>
+      </div>
       <div class="card-body">
         <p class="card-meta">${escapeHTML(metaText(p))}</p>
         <h4 class="card-title"><button type="button" class="link-btn" data-detail="${p.id}">${escapeHTML(p.title)}</button></h4>
         <p class="card-desc">${escapeHTML(p.short)}</p>
-        <div class="card-price"><span class="price">${fmt(p.price)}</span>${stockHTML(p)}</div>
-        <div class="card-actions">${buyControlsHTML(p)}</div>
       </div>
     </article>`;
 }
@@ -226,13 +227,23 @@ function initStrip() {
 
   const itemHTML = (p, hidden) => `
     <button type="button" class="strip-item" data-detail="${p.id}" ${hidden ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${escapeHTML(p.title)}, ${fmt(p.price)}. Ver y comprar"`}>
-      <img src="${p.img}" alt="" loading="lazy">
-      <span class="strip-price">${fmt(p.price)}</span>
+      <img src="${p.img}" alt="">
+      <span class="strip-price">${Number.isInteger(p.price) ? p.price + "&nbsp;€" : fmt(p.price)} · Comprar</span>
     </button>`;
   // la lista va dos veces seguidas para que la tira no tenga fin
   viewport.innerHTML = `<div class="strip-track" style="--duration:${items.length * STRIP.secondsPerCover}s">
     ${items.map((p) => itemHTML(p, false)).join("")}${items.map((p) => itemHTML(p, true)).join("")}
   </div>`;
+
+  // En pantallas táctiles: la tira se para al tocarla y sigue unos segundos después
+  let touchTimer;
+  viewport.addEventListener("touchstart", () => {
+    clearTimeout(touchTimer);
+    viewport.classList.add("is-touching");
+  }, { passive: true });
+  viewport.addEventListener("touchend", () => {
+    touchTimer = setTimeout(() => viewport.classList.remove("is-touching"), 4000);
+  }, { passive: true });
 
   toggle.addEventListener("click", () => {
     const paused = viewport.classList.toggle("is-paused");
@@ -253,18 +264,24 @@ function renderDetail() {
   const p = byId(detailId);
   $("#productDetail").innerHTML = `
     <button type="button" class="icon-btn modal-close" data-close aria-label="Cerrar">✕</button>
-    <a class="pd-cover" href="${p.img}" target="_blank" rel="noopener" title="Ver la foto en grande">${coverHTML(p)}<span class="zoom-hint">🔍 Ver en grande</span></a>
-    <div class="pd-info">
+    <header class="pd-head">
       <p class="card-meta">${escapeHTML(metaText(p))}</p>
       <h2 id="pdTitle">${escapeHTML(p.title)}</h2>
-      <p class="pd-price"><span class="price">${fmt(p.price)}</span></p>
+    </header>
+    <div class="pd-left">
+      <a class="pd-cover" href="${p.img}" target="_blank" rel="noopener" title="Ver la foto en grande">${coverHTML(p)}<span class="zoom-hint">🔍 Ver en grande</span></a>
+      <div class="buy-box pd-buy">
+        <div class="card-price"><span class="price">${fmt(p.price)}</span>${stockHTML(p)}</div>
+        ${buyControlsHTML(p, "btn-lg")}
+        ${cart[p.id] ? `<button type="button" class="btn btn-buy-soft btn-block" data-open-cart>Ver carrito y finalizar compra →</button>` : ""}
+      </div>
+    </div>
+    <div class="pd-info">
       <p>${escapeHTML(p.long)}</p>
       <ul class="pd-specs">
         <li><strong>Formato:</strong> ${SECTIONS.find((s) => s.id === p.section)?.group === "originales" ? "Ejemplar original" : "Reedición facsímil"}</li>
-        <li><strong>Disponibilidad:</strong> ${stockHTML(p)}</li>
+        <li><strong>Envío:</strong> 24/48 h · gratis desde ${fmt(FREE_SHIPPING_FROM)}</li>
       </ul>
-      <div class="pd-actions">${buyControlsHTML(p, "btn-lg")}</div>
-      ${cart[p.id] ? `<button type="button" class="btn btn-soft btn-block" data-open-cart>Ver carrito y finalizar compra</button>` : ""}
     </div>`;
 }
 
@@ -335,7 +352,7 @@ function renderCart() {
       <div class="grand"><dt>Total</dt><dd>${fmt(sub + ship)}</dd></div>
     </dl>
     <p class="tax-note">IVA incluido</p>
-    <button type="button" class="btn btn-primary btn-lg btn-block" id="goCheckout">Finalizar compra →</button>
+    <button type="button" class="btn btn-buy btn-lg btn-block" id="goCheckout">Finalizar compra →</button>
     <button type="button" class="btn btn-soft btn-block" data-close>Seguir comprando</button>`;
 }
 
@@ -406,7 +423,7 @@ function renderCheckoutForm() {
         <div id="coSummary">${orderSummaryHTML("estandar")}</div>
         <label class="check"><input type="checkbox" name="terms" required> Acepto las <a href="#" target="_blank">condiciones de compra</a></label>
         <p class="form-error" id="formError" role="alert"></p>
-        <button type="submit" class="btn btn-primary btn-lg btn-block">Confirmar pedido</button>
+        <button type="submit" class="btn btn-buy btn-lg btn-block">✓ Confirmar pedido</button>
         <p class="demo-note">Tienda de demostración: no se realiza ningún cargo.</p>
       </aside>
     </form>`;
