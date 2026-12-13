@@ -9,7 +9,7 @@ Está pensada para que la usen sobre todo **personas mayores**: letra grande, bo
 
 De arriba abajo:
 
-1. **Cabecera**: el menú, con letra grande, y el **carrito**.
+1. **Cabecera**: el menú, con letra grande, y el **carrito**. En móviles, tablets y portátiles pequeños, el menú se abre con el botón **«☰ Menú»**.
 2. **Portada** (dos tercios de la primera pantalla): el titular y **cuatro tarjetas grandes**, una por tipo de tebeo: Almanaques, Colecciones, Historias independientes y Cómics originales. Al pulsar una, la página baja a esa sección.
 3. **Tira de portadas** (el tercio de abajo): varias portadas en fila que van pasando despacio, cada una con su precio. Al pulsar una se abre su ficha para comprarla. Se para al pasar el ratón por encima y tiene un botón de **Pausa**.
 4. **Reediciones**
@@ -44,6 +44,10 @@ Al pulsar un tebeo se abre su **ficha**, con la foto en grande y el botón de co
 | `img/` | Las fotos de los tebeos. |
 
 ---
+
+## Pantallas
+
+La web se adapta sola a móviles, tablets, portátiles y pantallas grandes. Se ha revisado en estos tamaños: móvil de 375 y 414 px, tablet de 768 px, portátiles de 1024, 1280 y 1366 px, y pantallas de 1440 y 1920 px.
 
 ## Cómo ver la página en tu ordenador
 

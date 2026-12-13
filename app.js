@@ -511,6 +511,17 @@ document.querySelectorAll("dialog").forEach((dlg) => {
 $("#productDialog").addEventListener("close", () => { detailId = null; });
 window.addEventListener("storage", (e) => { if (e.key === STORAGE_KEY) { cart = loadCart(); renderAll(); } });
 
+// Menú en pantallas pequeñas: se abre y se cierra con el botón «Menú»
+const menuButton = $("#menuButton");
+const mainNav = $("#mainNav");
+function setMenu(open) {
+  mainNav.classList.toggle("is-open", open);
+  menuButton.setAttribute("aria-expanded", String(open));
+}
+menuButton.addEventListener("click", () => setMenu(!mainNav.classList.contains("is-open")));
+mainNav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
 renderCategories();
 renderAll();
 initStrip();
