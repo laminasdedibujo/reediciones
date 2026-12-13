@@ -96,22 +96,25 @@ img { max-width: 100%; }
 @keyframes bump { 0%,100% { transform: scale(1); } 35% { transform: scale(1.12); } 70% { transform: scale(.97); } }
 
 /* ---------- Portada ---------- */
-.hero { padding: clamp(2rem, 5vw, 4rem) 0 2.5rem; overflow: hidden; }
+/* Primera pantalla: la portada ocupa 2/3 y la franja el tercio de abajo */
+.first-screen { display: flex; flex-direction: column; min-height: calc(100svh - 84px); }
+.hero { flex: 2 1 0; display: flex; align-items: center; padding: clamp(.8rem, 2.5vh, 2.5rem) 0; overflow: hidden; }
+.hero-inner { width: 100%; }
 .hero-inner { text-align: center; }
-.hero h1 { font-size: clamp(2.3rem, 5.6vw, 4.4rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.04; max-width: 15em; margin: 0 auto .2em; }
-.fan { position: relative; display: flex; justify-content: center; align-items: flex-end; height: clamp(260px, 30vw, 380px); margin: 1.5rem auto 3.6rem; }
+.hero h1 { font-size: clamp(1.7rem, min(5.6vw, 6.8vh), 4.4rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.04; max-width: 15em; margin: 0 auto .2em; }
+.fan { position: relative; display: flex; justify-content: center; align-items: flex-end; height: clamp(120px, 26vh, 360px); margin: clamp(.6rem, 2vh, 1.5rem) auto clamp(1.4rem, 4vh, 3.2rem); }
 .fan img {
-  width: clamp(130px, 15vw, 210px); aspect-ratio: 3 / 4; object-fit: cover; object-position: center 40%;
+  height: 100%; width: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 40%;
   border-radius: 18px; box-shadow: var(--shadow-lg); margin: 0 -1.6rem; background: #222;
   transform: translateY(var(--y)) rotate(var(--r)); transition: transform .35s ease;
 }
-.fan img:nth-of-type(1) { --r: -16deg; --y: 40px; z-index: 1; }
-.fan img:nth-of-type(2) { --r: -10deg; --y: 16px; z-index: 2; }
+.fan img:nth-of-type(1) { --r: -16deg; --y: 12%; z-index: 1; }
+.fan img:nth-of-type(2) { --r: -10deg; --y: 5%; z-index: 2; }
 .fan img:nth-of-type(3) { --r: -5deg;  --y: 4px;  z-index: 3; }
 .fan img:nth-of-type(4) { --r: 0deg;   --y: 0;    z-index: 4; }
 .fan img:nth-of-type(5) { --r: 5deg;   --y: 4px;  z-index: 3; }
-.fan img:nth-of-type(6) { --r: 10deg;  --y: 16px; z-index: 2; }
-.fan img:nth-of-type(7) { --r: 16deg;  --y: 40px; z-index: 1; }
+.fan img:nth-of-type(6) { --r: 10deg;  --y: 5%; z-index: 2; }
+.fan img:nth-of-type(7) { --r: 16deg;  --y: 12%; z-index: 1; }
 .fan img:hover { transform: translateY(calc(var(--y) - 18px)) rotate(var(--r)); z-index: 10; }
 .bubble {
   position: absolute; z-index: 20; color: #fff; font-weight: 700; font-size: .9rem;
@@ -127,26 +130,24 @@ img { max-width: 100%; }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; }
 
 /* ---------- Franja con fundido (un tercio de pantalla) ---------- */
-.showcase { position: relative; height: 33.3vh; min-height: 260px; background: #111; overflow: hidden; }
-.showcase-stage { position: absolute; inset: 0; cursor: pointer; }
-.slide {
-  position: absolute; inset: 0; margin: 0; display: grid; place-items: center;
-  opacity: 0; transition: opacity 1.2s ease;
-}
+.showcase { flex: 1 1 0; min-height: 230px; background: #111; display: flex; flex-direction: column; overflow: hidden; }
+.showcase-stage { position: relative; flex: 1; min-height: 0; cursor: pointer; overflow: hidden; }
+.slide { position: absolute; inset: 0; margin: 0; padding: 12px; opacity: 0; transition: opacity 1.2s ease; }
 .slide::before {   /* fondo desenfocado con la misma portada */
   content: ""; position: absolute; inset: -40px; background: var(--bg) center / cover no-repeat;
   filter: blur(30px) brightness(.55) saturate(1.2);
 }
-.slide img { position: relative; height: 86%; width: auto; max-width: 92%; object-fit: contain; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+/* la portada se ve siempre entera: se ajusta al hueco sin recortarse */
+.slide img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 28px rgba(0,0,0,.55)); }
 .slide.is-active { opacity: 1; }
 .showcase-bar {
-  position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-  padding: .7rem clamp(1rem, 3vw, 2rem); background: linear-gradient(transparent, rgba(0,0,0,.7)); color: #fff; pointer-events: none;
+  flex: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: .5rem clamp(1rem, 3vw, 2rem); background: #111; color: #fff;
 }
-.showcase-caption { margin: 0; font-weight: 600; font-size: .95rem; pointer-events: auto; }
+.showcase-caption { margin: 0; font-weight: 600; font-size: .95rem; }
 .showcase-toggle {
-  pointer-events: auto; border: 0; border-radius: 999px; padding: .5rem 1.1rem; min-height: 46px;
-  background: rgba(255,255,255,.92); color: var(--ink); font-weight: 700; cursor: pointer; white-space: nowrap; font-size: .9rem;
+  border: 0; border-radius: 999px; padding: .45rem 1.1rem; min-height: 46px;
+  background: #fff; color: var(--ink); font-weight: 700; cursor: pointer; white-space: nowrap; font-size: .9rem;
 }
 
 /* ---------- Grupos y secciones del catálogo ---------- */
@@ -329,6 +330,10 @@ body:has(dialog[open]) { overflow: hidden; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 .toast-btn { background: #fff; color: var(--ink); border: 0; border-radius: 999px; padding: .5rem 1.1rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
+/* En pantallas bajas se oculta la frase de la portada para que quepa todo
+   (el precio ya aparece en la franja de portadas y en cada tebeo) */
+@media (max-height: 940px) { .hero-sub { display: none; } }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1320px) { .main-nav { display: none; } .header-actions { margin-left: auto; } }
 @media (max-width: 900px) {
@@ -346,7 +351,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .bubble-blue { left: 2%; } .bubble-green { right: 2%; }
   .field-row { grid-template-columns: 1fr; }
   .grid.shape-vertical, .grid.shape-horizontal { grid-template-columns: 1fr; }
-  .hero-actions .btn { width: 100%; }
+  .hero-actions .btn { padding-inline: 1.1rem; }
   .showcase-caption { font-size: .85rem; }
 }
 @media (max-width: 480px) { .footer-inner { grid-template-columns: 1fr; } .logo-text span { display: none; } }
