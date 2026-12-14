@@ -5,6 +5,12 @@ Está pensada para que la usen sobre todo **personas mayores**: letra grande, bo
 
 ---
 
+## Ahora mismo: portada de «Muy pronto»
+
+Quien entra en reediciones.com ve la página animada «Estamos preparando algo muy especial» ([index.html](index.html), [proximamente.css](proximamente.css), [proximamente.js](proximamente.js)).
+La tienda completa está guardada en [tienda.html](tienda.html) y solo se ve entrando con «Editar» (abajo del todo) y la contraseña.
+Para abrir la tienda al público: en [functions/_middleware.js](functions/_middleware.js) poner `TIENDA_ABIERTA = true` y cambiar la portada.
+
 ## Ahora mismo
 
 **La tienda es la página principal** (`index.html`), abierta a todo el mundo (desde el 14-12-2026). La antigua página de «Muy pronto» se quitó; si algún día hace falta, está en el historial de GitHub. Las direcciones antiguas (`/tienda`) llevan a la portada.

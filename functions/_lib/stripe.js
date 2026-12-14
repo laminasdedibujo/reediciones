@@ -91,8 +91,8 @@ export async function createCheckout(request, env) {
   const session = await stripe(env, "POST", "checkout/sessions", {
     mode: "payment",
     locale: "es",
-    success_url: `${origin}/?pedido={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/?pago=cancelado`,
+    success_url: `${origin}/tienda?pedido={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/tienda?pago=cancelado`,
     allow_promotion_codes: true,                         // casilla «Añadir código promocional»
     billing_address_collection: "auto",
     shipping_address_collection: { allowed_countries: ["ES"] },
