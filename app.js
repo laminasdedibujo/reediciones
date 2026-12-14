@@ -216,10 +216,6 @@ function categoryList() {
   return list;
 }
 function renderCategories() {
-  // frase de precio de arriba: «Todos a 5 €» o «Desde 4 €», según los precios reales
-  const all = [...new Set(PRODUCTS.map((p) => p.price))];
-  const money = (n) => `${String(n).replace(".", ",")}&nbsp;€`;
-  $("#heroPrice").innerHTML = all.length === 1 ? `Todos a ${money(all[0])} la unidad.` : all.length ? `Desde ${money(Math.min(...all))} la unidad.` : "";
   $("#categories").innerHTML = categoryList().map((c, i) => {
     const items = PRODUCTS.filter((p) => c.sections.includes(p.section));
     const covers = items.filter((p) => p.img).slice(0, 3).map((p) => `<img src="${attr(p.img)}" alt="">`).join("");
