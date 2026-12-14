@@ -47,7 +47,8 @@ Al pulsar un tebeo se abre su **ficha**, con la foto en grande y el botón de co
 - Al pulsar **«Añadir al carrito»**, el botón cambia a **− 1 +** para elegir la cantidad.
 - El carrito está arriba a la derecha y muestra cuántos tebeos llevas.
 - Muestra el total y cuánto falta para el **envío gratis (desde 40 €)**.
-- **Finalizar compra** pide la dirección, el tipo de envío y la forma de pago. No hace falta registrarse.
+- **Finalizar compra** muestra el resumen y un botón amarillo **«Pagar de forma segura»** que lleva a la página de pago de **Stripe**. Allí el cliente pone su dirección, elige envío estándar o urgente, escribe su **cupón de descuento** si tiene, y paga. No hace falta registrarse.
+- Al pagar vuelve a la tienda con un «¡Gracias!», y Stripe le manda un correo con el recibo.
 - El carrito se guarda aunque se cierre la página.
 
 ---
@@ -84,6 +85,7 @@ Más cosas útiles:
 | `app.js` | El catálogo de partida (secciones y productos), la tira de portadas y el carrito. |
 | `admin.js` | El modo edición: entrar, añadir, cambiar, borrar y subir fotos y vídeos. |
 | `functions/` | La parte que funciona en Cloudflare: comprueba la contraseña y guarda el catálogo, las fotos y los vídeos. |
+| `functions/_lib/stripe.js` | El cobro con Stripe: calcula precios y envío, abre la página de pago y descuenta el stock al pagar. |
 | `img/` | Las fotos de partida de los tebeos y `compartir.jpg`, la imagen que sale al compartir. |
 
 ---
@@ -157,9 +159,11 @@ La tira muestra **todos los productos que tienen foto**, primero los más nuevos
 Se crean solas: una por cada sección, con sus portadas, cuántos productos tiene y el precio. Todas las secciones de «Cómics originales» se juntan en una sola tarjeta. En el móvil, las secciones vacías no salen arriba, para que no estorben.
 
 ### Cambiar el envío
-En `app.js`:
-- `FREE_SHIPPING_FROM = 40` es el importe a partir del cual el envío es gratis.
-- `SHIPPING` tiene los precios del envío estándar (3,95 €) y del urgente (6,95 €).
+Está en **dos sitios** y hay que cambiar los dos igual:
+- `app.js` (lo que ve el cliente en el carrito): `FREE_SHIPPING_FROM = 40` y `SHIPPING`.
+- `functions/_lib/stripe.js` (lo que de verdad se cobra): `FREE_SHIPPING_FROM` y `SHIPPING`.
+
+Ahora: estándar 3,95 € (gratis desde 40 €) y urgente 6,95 €. Solo se envía a España.
 
 ### Cambiar textos, contacto o preguntas
 En `index.html`. El contacto está al final, en el pie de página (`<footer>`).
@@ -193,9 +197,44 @@ A partir de ahí, cada cambio que se sube a GitHub se publica solo.
 
 ---
 
+## Cobrar con Stripe
+
+### Cómo funciona
+- **Los precios de cada tebeo se ponen en el modo edición** de la web (cada uno puede tener su precio). **No hace falta crear los productos también en Stripe**: la web le dice a Stripe qué se compra y a qué precio en cada pedido.
+- El precio **siempre lo calcula el servidor** con el catálogo guardado; nadie puede cambiarlo desde su navegador.
+- No deja comprar más unidades de las que hay en stock. Cuando un pedido se paga, **el stock baja solo** (si está configurado el paso 4 de abajo).
+- Los pedidos, los cobros, los recibos y los reembolsos se ven en **dashboard.stripe.com**. Stripe te avisa por correo de cada venta.
+- Formas de pago: tarjeta, y Apple Pay y Google Pay si el cliente los tiene. Se activan o desactivan en Stripe, en **Configuración › Métodos de pago**.
+
+### Cupones de descuento
+Se crean en Stripe, no en la web:
+1. En **dashboard.stripe.com**, ve a **Catálogo de productos › Cupones › Crear cupón**.
+2. Elige **porcentaje** (por ejemplo, 10 %) o **importe fijo** (por ejemplo, 2 €), y la duración «Una vez».
+3. Dentro del cupón, pulsa **Crear código promocional** y escribe el código que dirás a los clientes, por ejemplo `TEBEOS10`. Puedes limitar cuántas veces se usa, hasta qué fecha vale, o que sea solo para la primera compra.
+4. Listo: el cliente lo escribe en la página de pago, en «Añadir código promocional».
+
+Para quitar un cupón, desactiva su código promocional en Stripe.
+
+### Conectar Stripe (una sola vez, después de publicar en Cloudflare)
+1. Crea la cuenta en **stripe.com** y rellena los datos del negocio (**Activar pagos**): DNI o CIF, dirección, cuenta bancaria donde quieres recibir el dinero y el nombre que verán los clientes en el extracto (por ejemplo, `REEDICIONES`).
+2. En Stripe, ve a **Desarrolladores › Claves de API** y copia la **clave secreta** (empieza por `sk_test_…` en modo de prueba o `sk_live_…` en real). **No la compartas con nadie, ni por chat ni por correo.**
+3. En Cloudflare, dentro del proyecto: **Settings › Variables and Secrets › Add** → tipo **Secret**, nombre `STRIPE_SECRET_KEY`, y pega la clave.
+4. Para que el stock baje solo al vender: en Stripe, **Desarrolladores › Webhooks › Añadir destino**:
+   - Evento: `checkout.session.completed` (y, si quieres, `checkout.session.async_payment_succeeded`).
+   - URL: `https://TU-DIRECCION/api/stripe-webhook` (por ejemplo `https://reediciones.pages.dev/api/stripe-webhook`).
+   - Copia el **secreto de firma** (empieza por `whsec_…`) y guárdalo en Cloudflare como otro **Secret** llamado `STRIPE_WEBHOOK_SECRET`.
+5. En Cloudflare, **Deployments › Retry deployment** para que use las claves.
+
+**Primero en modo de prueba:** con la clave `sk_test_…` puedes comprar con la tarjeta de prueba `4242 4242 4242 4242` (cualquier fecha futura y cualquier CVC) sin que se cobre nada. Cuando todo vaya bien, cambia las dos claves por las de modo real (`sk_live_…` y el `whsec_…` del webhook en modo real).
+
+Mientras no esté puesta la clave, el botón de pagar dice «El pago con tarjeta todavía no está activado» y no cobra nada.
+
+---
+
 ## Pendiente antes de abrir la tienda al público
 
-- [ ] **Conectar un pago real.** Ahora el pago es de demostración y **no cobra nada**. Opciones: Redsys (la pasarela de los bancos), Stripe, Bizum o PayPal.
+- [x] **Pago real con Stripe** preparado en la web, con cupones de descuento.
+- [ ] **Crear la cuenta de Stripe y poner las claves en Cloudflare** (ver «Conectar Stripe»). Probar primero en modo de prueba.
 - [ ] **Poner tu contacto real** en el pie: correo y teléfono.
 - [ ] **Revisar el stock real** de cada tebeo; ahora todos tienen 10. Se puede hacer desde el modo edición.
 - [ ] **Añadir tebeos** a Historias independientes, Chito y Otros.

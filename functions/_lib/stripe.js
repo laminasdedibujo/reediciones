@@ -1,0 +1,191 @@
+/* =========================================================
+   Cobro con Stripe Checkout (la página de pago segura de Stripe)
+
+   Necesita en Cloudflare (Settings › Variables and Secrets):
+   - STRIPE_SECRET_KEY      → clave secreta de Stripe (sk_test_… o sk_live_…)
+   - STRIPE_WEBHOOK_SECRET  → (opcional) para descontar el stock al pagar
+
+   Los precios SIEMPRE se calculan aquí, con el catálogo guardado,
+   nunca con lo que envía el navegador.
+   ========================================================= */
+import { CATALOGO_INICIAL } from "./catalogo-inicial.js";
+
+export const FREE_SHIPPING_FROM = 40;          // euros
+export const SHIPPING = [
+  { id: "estandar", label: "Envío estándar (24/48 h)", price: 3.95, days: [1, 2], freeFromThreshold: true },
+  { id: "urgente",  label: "Envío urgente (24 h)",      price: 6.95, days: [1, 1] }
+];
+
+const cents = (euros) => Math.round(Number(euros) * 100);
+
+async function loadCatalog(env) {
+  const raw = env.DATA ? await env.DATA.get("catalog") : null;
+  if (raw) return { products: JSON.parse(raw).products || [], saved: true };
+  return { products: CATALOGO_INICIAL, saved: false };
+}
+
+// Convierte un objeto anidado al formato de formulario que pide Stripe: a[b][0][c]=valor
+function toForm(obj, prefix = "", out = new URLSearchParams()) {
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined || v === null) continue;
+    const key = prefix ? `${prefix}[${k}]` : k;
+    if (typeof v === "object") toForm(v, key, out);
+    else out.append(key, String(v));
+  }
+  return out;
+}
+
+async function stripe(env, method, path, body) {
+  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+      ...(body ? { "content-type": "application/x-www-form-urlencoded" } : {})
+    },
+    body: body ? toForm(body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.error?.message || `Stripe respondió ${res.status}`);
+  return data;
+}
+
+// ---------- 1. Crear el pago ----------
+export async function createCheckout(request, env) {
+  if (!env.STRIPE_SECRET_KEY) {
+    return { status: 503, error: "El pago con tarjeta todavía no está activado." };
+  }
+  const { items } = await request.json().catch(() => ({}));
+  if (!items || typeof items !== "object") return { status: 400, error: "El carrito está vacío." };
+
+  const { products } = await loadCatalog(env);
+  const lines = [];
+  for (const [id, qty] of Object.entries(items).slice(0, 100)) {
+    const q = Math.floor(Number(qty));
+    if (!q || q < 1) continue;
+    const p = products.find((x) => x.id === id);
+    if (!p) return { status: 409, error: "Uno de los tebeos del carrito ya no está a la venta. Quítalo y vuelve a intentarlo." };
+    if (!(p.price > 0)) return { status: 409, error: `«${p.title}» no tiene precio todavía.` };
+    if (q > (p.stock ?? 0)) {
+      return { status: 409, error: p.stock > 0
+        ? `De «${p.title}» solo quedan ${p.stock}. Cambia la cantidad en el carrito.`
+        : `«${p.title}» se ha agotado. Quítalo del carrito para continuar.` };
+    }
+    lines.push({ p, q });
+  }
+  if (!lines.length) return { status: 400, error: "El carrito está vacío." };
+
+  const origin = new URL(request.url).origin;
+  const https = origin.startsWith("https://");
+  const subtotal = lines.reduce((s, l) => s + cents(l.p.price) * l.q, 0);
+
+  const session = await stripe(env, "POST", "checkout/sessions", {
+    mode: "payment",
+    locale: "es",
+    success_url: `${origin}/tienda?pedido={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/tienda?pago=cancelado`,
+    allow_promotion_codes: true,                         // casilla «Añadir código promocional»
+    billing_address_collection: "auto",
+    shipping_address_collection: { allowed_countries: ["ES"] },
+    phone_number_collection: { enabled: true },
+    line_items: lines.map(({ p, q }) => ({
+      quantity: q,
+      price_data: {
+        currency: "eur",
+        unit_amount: cents(p.price),
+        product_data: {
+          name: p.title.slice(0, 250),
+          metadata: { id: p.id },
+          ...(https && p.img ? { images: [new URL(p.img, origin + "/").href] } : {})
+        }
+      }
+    })),
+    shipping_options: SHIPPING.map((s) => {
+      const free = s.freeFromThreshold && subtotal >= cents(FREE_SHIPPING_FROM);
+      return {
+        shipping_rate_data: {
+          type: "fixed_amount",
+          display_name: free ? `${s.label} · gratis` : s.label,
+          fixed_amount: { amount: free ? 0 : cents(s.price), currency: "eur" },
+          delivery_estimate: {
+            minimum: { unit: "business_day", value: s.days[0] },
+            maximum: { unit: "business_day", value: s.days[1] }
+          }
+        }
+      };
+    }),
+    // para descontar el stock cuando se paga (id:cantidad, separado por comas)
+    metadata: { carrito: lines.map(({ p, q }) => `${p.id}:${q}`).join(",").slice(0, 500) },
+    custom_text: { submit: { message: "Te enviaremos un correo con la confirmación de tu pedido." } }
+  });
+  return { status: 200, url: session.url };
+}
+
+// ---------- 2. Ver un pedido ya pagado (página de «Gracias») ----------
+export async function getOrder(id, env) {
+  if (!env.STRIPE_SECRET_KEY || !/^cs_[A-Za-z0-9_]{10,200}$/.test(id || "")) return { status: 404, error: "Pedido no encontrado" };
+  const s = await stripe(env, "GET", `checkout/sessions/${id}`);
+  const ship = s.collected_information?.shipping_details || s.shipping_details;
+  return {
+    status: 200,
+    paid: s.payment_status === "paid",
+    name: (ship?.name || s.customer_details?.name || "").split(" ")[0],
+    email: s.customer_details?.email || "",
+    total: (s.amount_total || 0) / 100
+  };
+}
+
+// ---------- 3. Aviso de Stripe cuando se ha pagado (webhook) ----------
+async function validSignature(body, header, secret) {
+  const parts = Object.fromEntries((header || "").split(",").map((kv) => kv.split("=")).filter((x) => x.length === 2 && x[0] === "t"));
+  const t = parts.t;
+  const sigs = (header || "").split(",").filter((kv) => kv.startsWith("v1=")).map((kv) => kv.slice(3));
+  if (!t || !sigs.length || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${t}.${body}`)));
+  const hex = [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return sigs.some((s) => {
+    if (s.length !== hex.length) return false;
+    let d = 0;
+    for (let i = 0; i < hex.length; i++) d |= hex.charCodeAt(i) ^ s.charCodeAt(i);
+    return d === 0;
+  });
+}
+
+export async function webhook(request, env) {
+  if (!env.STRIPE_WEBHOOK_SECRET) return { status: 503, error: "Webhook sin configurar" };
+  const body = await request.text();
+  if (!(await validSignature(body, request.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET))) {
+    return { status: 400, error: "Firma no válida" };
+  }
+  const event = JSON.parse(body);
+  const okTypes = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
+  const s = event.data?.object;
+  if (!okTypes.includes(event.type) || s?.payment_status !== "paid" || !env.DATA) return { status: 200, ok: true };
+
+  // cada pedido se procesa una sola vez
+  const orderKey = `order:${s.id}`;
+  if (await env.DATA.get(orderKey)) return { status: 200, ok: true };
+
+  const items = (s.metadata?.carrito || "").split(",").filter(Boolean).map((x) => {
+    const [id, q] = x.split(":");
+    return { id, q: Number(q) || 0 };
+  });
+  await env.DATA.put(orderKey, JSON.stringify({
+    fecha: new Date((s.created || Date.now() / 1000) * 1000).toISOString(),
+    total: (s.amount_total || 0) / 100,
+    email: s.customer_details?.email || "",
+    items
+  }));
+
+  // descontar el stock en el catálogo guardado
+  const raw = await env.DATA.get("catalog");
+  if (raw) {
+    const catalog = JSON.parse(raw);
+    for (const { id, q } of items) {
+      const p = catalog.products.find((x) => x.id === id);
+      if (p) p.stock = Math.max(0, (p.stock || 0) - q);
+    }
+    await env.DATA.put("catalog", JSON.stringify(catalog));
+  }
+  return { status: 200, ok: true };
+}

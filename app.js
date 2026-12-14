@@ -422,100 +422,88 @@ function orderSummaryHTML(method) {
     </dl>`;
 }
 
-function renderCheckoutForm() {
+function renderCheckoutForm(errorMsg = "") {
   $("#checkoutBody").innerHTML = `
     <button type="button" class="icon-btn modal-close" data-close aria-label="Cerrar">✕</button>
     <h2 id="coTitle">Finalizar compra</h2>
-    <p class="muted">Solo necesitamos tus datos de envío. No hace falta crear una cuenta.</p>
-    <form id="checkoutForm" class="checkout" novalidate>
+    <div class="checkout pay-step">
       <div class="checkout-main">
-        <fieldset>
-          <legend><span class="step-num small">1</span> ¿A dónde lo enviamos?</legend>
-          <div class="field"><label for="f-name">Nombre y apellidos</label><input id="f-name" name="name" autocomplete="name" required></div>
-          <div class="field-row">
-            <div class="field"><label for="f-email">Correo electrónico</label><input id="f-email" name="email" type="email" autocomplete="email" required><small>Te enviaremos aquí la confirmación.</small></div>
-            <div class="field"><label for="f-phone">Teléfono</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +]{9,15}"><small>Solo para el repartidor.</small></div>
-          </div>
-          <div class="field"><label for="f-address">Dirección</label><input id="f-address" name="address" autocomplete="street-address" placeholder="Calle, número, piso" required></div>
-          <div class="field-row">
-            <div class="field"><label for="f-zip">Código postal</label><input id="f-zip" name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required></div>
-            <div class="field"><label for="f-city">Población</label><input id="f-city" name="city" autocomplete="address-level2" required></div>
-          </div>
-          <div class="field"><label for="f-notes">Notas (opcional)</label><textarea id="f-notes" name="notes" rows="2" placeholder="Por ejemplo: «Es para regalo»"></textarea></div>
-        </fieldset>
-
-        <fieldset>
-          <legend><span class="step-num small">2</span> Tipo de envío</legend>
-          <div class="options">
-            ${Object.entries(SHIPPING).map(([key, s], i) => `
-              <label class="option"><input type="radio" name="shipping" value="${key}" ${i === 0 ? "checked" : ""}>
-                <span><strong>${s.label}</strong><em>${key === "estandar" && subtotal() >= FREE_SHIPPING_FROM ? "Gratis" : fmt(s.price)}</em></span></label>`).join("")}
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend><span class="step-num small">3</span> ¿Cómo quieres pagar?</legend>
-          <div class="options">
-            <label class="option"><input type="radio" name="payment" value="tarjeta" checked><span><strong>Tarjeta</strong><em>Visa, Mastercard</em></span></label>
-            <label class="option"><input type="radio" name="payment" value="bizum"><span><strong>Bizum</strong><em>Con tu móvil</em></span></label>
-            <label class="option"><input type="radio" name="payment" value="transferencia"><span><strong>Transferencia</strong><em>Te enviamos los datos</em></span></label>
-          </div>
-        </fieldset>
+        <ol class="pay-steps">
+          <li><span class="step-num small">1</span> <span>Pulsa el botón amarillo <strong>«Pagar de forma segura»</strong>.</span></li>
+          <li><span class="step-num small">2</span> <span>Se abrirá la página de pago de <strong>Stripe</strong>, la que usan miles de tiendas. Allí pones tu <strong>dirección</strong> y tu <strong>tarjeta</strong>.</span></li>
+          <li><span class="step-num small">3</span> <span>Al terminar, vuelves aquí y te llega un <strong>correo de confirmación</strong>.</span></li>
+        </ol>
+        <p class="pay-note">🎟️ ¿Tienes un <strong>cupón de descuento</strong>? Lo podrás escribir en la página de pago, donde pone «Añadir código promocional».</p>
+        <p class="pay-note">🔒 Nosotros nunca vemos los datos de tu tarjeta. No hace falta crear una cuenta.</p>
       </div>
-
       <aside class="checkout-summary">
         <h3>Resumen del pedido</h3>
         <div id="coSummary">${orderSummaryHTML("estandar")}</div>
-        <label class="check"><input type="checkbox" name="terms" required> Acepto las <a href="#" target="_blank">condiciones de compra</a></label>
-        <p class="form-error" id="formError" role="alert"></p>
-        <button type="submit" class="btn btn-buy btn-lg btn-block">✓ Confirmar pedido</button>
-        <p class="demo-note">Tienda de demostración: no se realiza ningún cargo.</p>
+        <p class="muted small-print">El envío urgente (24 h) se puede elegir en la página de pago.</p>
+        <p class="form-error" id="formError" role="alert">${escapeHTML(errorMsg)}</p>
+        <button type="button" class="btn btn-buy btn-lg btn-block" id="payBtn">🔒 Pagar de forma segura →</button>
+        <button type="button" class="btn btn-soft btn-block" data-open-cart>← Volver al carrito</button>
       </aside>
-    </form>`;
-
-  const form = $("#checkoutForm");
-  form.addEventListener("change", (e) => {
-    if (e.target.name === "shipping") $("#coSummary").innerHTML = orderSummaryHTML(e.target.value);
-    if (e.target.matches("input, textarea")) e.target.closest(".field")?.classList.remove("invalid");
-  });
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    form.querySelectorAll(".field").forEach((f) => f.classList.remove("invalid"));
-    const invalid = [...form.elements].filter((el) => el.willValidate && !el.checkValidity());
-    if (invalid.length) {
-      invalid.forEach((el) => el.closest(".field")?.classList.add("invalid"));
-      $("#formError").textContent = invalid.length === 1 && invalid[0].name === "terms"
-        ? "Marca la casilla de las condiciones de compra para continuar."
-        : "Revisa los campos marcados en rojo.";
-      invalid[0].focus();
-      return;
-    }
-    renderConfirmation(Object.fromEntries(new FormData(form)));
-  });
+    </div>`;
 }
 
-function renderConfirmation(data) {
-  const total = subtotal() + shippingCost(data.shipping);
-  const orderNo = "RE-" + Date.now().toString().slice(-6);
-  const payText = {
-    tarjeta: "En una tienda real, ahora pasarías a la pasarela de pago segura del banco.",
-    bizum: "En una tienda real, recibirías una notificación de Bizum en tu móvil.",
-    transferencia: "Te enviaremos por correo los datos bancarios para hacer la transferencia."
-  }[data.payment];
+async function startPayment() {
+  const btn = $("#payBtn");
+  const err = $("#formError");
+  err.textContent = "";
+  if (location.protocol === "file:") {
+    err.textContent = "El pago solo funciona con la web publicada en internet.";
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "Abriendo la página de pago…";
+  try {
+    const res = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items: cart })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) throw new Error(data.error || "No se ha podido abrir la página de pago. Inténtalo de nuevo.");
+    location.href = data.url;
+  } catch (e) {
+    err.textContent = e.message;
+    btn.disabled = false;
+    btn.textContent = "🔒 Pagar de forma segura →";
+  }
+}
 
+// ---------- Vuelta desde Stripe ----------
+async function handlePaymentReturn() {
+  const params = new URLSearchParams(location.search);
+  const orderId = params.get("pedido");
+  const cancelled = params.get("pago") === "cancelado";
+  if (!orderId && !cancelled) return;
+  history.replaceState(null, "", location.pathname + location.hash);
+
+  if (cancelled) {
+    toast("No se ha cobrado nada. Tu carrito sigue aquí.", true);
+    return;
+  }
+  cart = {};
+  saveCart();
+  renderAll();
+  let info = {};
+  try {
+    const res = await fetch(`/api/order?id=${encodeURIComponent(orderId)}`);
+    if (res.ok) info = await res.json();
+  } catch {}
   $("#checkoutBody").innerHTML = `
     <button type="button" class="icon-btn modal-close" data-close aria-label="Cerrar">✕</button>
     <div class="confirm">
       <div class="confirm-icon" aria-hidden="true">✓</div>
-      <h2 id="coTitle">¡Gracias, ${escapeHTML(data.name.split(" ")[0])}!</h2>
-      <p>Hemos recibido tu pedido <strong>${orderNo}</strong> por <strong>${fmt(total)}</strong>.</p>
-      <p>Te enviaremos la confirmación a <strong>${escapeHTML(data.email)}</strong> y lo mandaremos a:<br>${escapeHTML(data.address)}, ${escapeHTML(data.zip)} ${escapeHTML(data.city)}.</p>
-      <p class="muted">${payText}</p>
+      <h2 id="coTitle">¡Gracias${info.name ? ", " + escapeHTML(info.name) : ""}!</h2>
+      <p>Hemos recibido tu pedido${info.total ? ` por <strong>${fmt(info.total)}</strong>` : ""}.</p>
+      <p>${info.email ? `Te hemos enviado la confirmación a <strong>${escapeHTML(info.email)}</strong>.` : "Te llegará un correo con la confirmación."}</p>
+      <p class="muted">Lo preparamos con mucho cariño y te lo enviamos lo antes posible.</p>
       <button type="button" class="btn btn-primary btn-lg" data-close>Volver a la tienda</button>
     </div>`;
-  cart = {};
-  saveCart();
-  renderAll();
+  $("#checkoutDialog").showModal();
 }
 
 // ---------- Avisos ----------
@@ -562,6 +550,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (el.id === "goCheckout") return openCheckout();
+  if (el.id === "payBtn") return startPayment();
 
   if ("close" in d) {
     el.closest("dialog")?.close();
@@ -603,4 +592,4 @@ async function loadCatalog() {
 
 initStrip();
 renderAll();
-loadCatalog().then(renderAll);
+loadCatalog().then(() => { renderAll(); handlePaymentReturn(); });

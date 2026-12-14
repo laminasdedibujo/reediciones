@@ -13,7 +13,14 @@
    POST /api/logout    → cierra sesión
    GET  /api/session   → { admin: true|false }
    POST /api/upload    → sube una foto o vídeo          (requiere sesión)
+
+   Pago con Stripe (ver functions/_lib/stripe.js):
+   POST /api/checkout        → { items: {id: cantidad} } → { url } de la página de pago
+   GET  /api/order?id=cs_…   → datos del pedido pagado, para dar las gracias
+   POST /api/stripe-webhook  → aviso de Stripe al pagar: descuenta el stock
    ========================================================= */
+
+import { createCheckout, getOrder, webhook } from "../_lib/stripe.js";
 
 const COOKIE = "reed_admin";
 const SESSION_HOURS = 12;
@@ -92,6 +99,20 @@ export async function onRequest({ request, env, params }) {
                   : json({ empty: true });   // aún no se ha guardado nada: la web usa su catálogo de partida
     }
 
+    // --- pago con Stripe (abierto a los clientes) ---
+    if (path === "checkout" && method === "POST") {
+      const { status, ...body } = await createCheckout(request, env);
+      return json(body, status);
+    }
+    if (path === "order" && method === "GET") {
+      const { status, ...body } = await getOrder(new URL(request.url).searchParams.get("id"), env);
+      return json(body, status);
+    }
+    if (path === "stripe-webhook" && method === "POST") {
+      const { status, ...body } = await webhook(request, env);
+      return json(body, status);
+    }
+
     if (path === "session" && method === "GET") {
       return json({ admin: await isAdmin(request, env), configured: Boolean(env.ADMIN_PASSWORD && env.DATA && env.MEDIA) });
     }
@@ -108,12 +129,12 @@ export async function onRequest({ request, env, params }) {
       const value = `${exp}.${await hmac(env.ADMIN_PASSWORD, exp)}`;
       const secure = new URL(request.url).protocol === "https:" ? " Secure;" : "";
       return json({ ok: true }, 200, {
-        "set-cookie": `${COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly;${secure} SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}`
+        "set-cookie": `${COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly;${secure} SameSite=Lax; Max-Age=${SESSION_HOURS * 3600}`
       });
     }
 
     if (path === "logout" && method === "POST") {
-      return json({ ok: true }, 200, { "set-cookie": `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0` });
+      return json({ ok: true }, 200, { "set-cookie": `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0` });
     }
 
     // --- a partir de aquí, solo con sesión de edición ---

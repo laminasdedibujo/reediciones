@@ -194,7 +194,10 @@ img { max-width: 100%; }
 .shape-vertical .card-cover { aspect-ratio: 4 / 5; }
 .shape-horizontal .card-cover { aspect-ratio: 4 / 3; }
 .photo { display: block; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; transition: transform .25s ease; }
-.card-cover .photo { height: 100%; box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); }
+/* La foto se centra dentro del recuadro y nunca se sale de él (en el iPhone,
+   «height: 100%» no funcionaba y la foto tapaba el precio y el botón de comprar) */
+.card-cover .photo { position: absolute; inset: 0; margin: auto; width: auto; height: auto;
+  max-width: calc(100% - 2rem); max-height: calc(100% - 2rem); box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); }
 .card-cover:hover .photo { transform: scale(1.03) rotate(-1deg); }
 .buy-box { padding: .9rem 1.1rem 1rem; background: #fffbe6; border-top: 1.5px solid #f1e3a0; border-bottom: 1.5px solid #f1e3a0; }
 .card-body { padding: .9rem 1.2rem 1.2rem; display: flex; flex-direction: column; flex: 1; }
@@ -345,6 +348,19 @@ body:has(dialog[open]) { overflow: hidden; }
 .form-error { color: var(--red); font-weight: 700; margin: 0; }
 .form-error:empty { display: none; }
 .demo-note { font-size: .8rem; color: var(--muted); text-align: center; margin: 0; }
+.pay-steps { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .9rem; font-size: 1.1rem; }
+.pay-steps li { display: flex; gap: .7rem; align-items: flex-start; line-height: 1.45; }
+.pay-steps .step-num { flex: none; }
+.pay-note { background: #fff8d6; border-radius: 14px; padding: .8rem 1rem; margin: 0 0 .7rem; font-size: 1.02rem; line-height: 1.45; }
+.small-print { font-size: .9rem; margin: 0; }
+#coTitle { padding-right: 3.6rem; }
+.confirm #coTitle { padding: 0; }
+@media (max-width: 900px) {
+  .pay-step .checkout-summary { order: -1; }   /* en el móvil, el botón de pagar sale primero */
+  .pay-step #payBtn { order: -2; }               /* y dentro, el botón amarillo arriba del todo */
+  .pay-step #formError { order: -3; }
+  .pay-step { display: flex; flex-direction: column; gap: 1.2rem; }
+}
 .confirm { text-align: center; padding: 1.5rem 0 .5rem; max-width: 540px; margin: auto; }
 .confirm-icon { width: 84px; height: 84px; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; font-size: 2.6rem; }
 
