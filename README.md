@@ -5,25 +5,15 @@ Está pensada para que la usen sobre todo **personas mayores**: letra grande, bo
 
 ---
 
-## Ahora mismo: página de «Muy pronto»
+## Ahora mismo
 
-Mientras se prepara la tienda, quien entra en la web ve **solo una página de «Muy pronto»** (`index.html`). **No se puede comprar nada.** La página tiene:
-- El titular **«Estamos preparando algo muy especial»**.
-- Un **escenario animado** con escenas que entran y salen con movimiento exponencial (estilo motion graphics): portadas que vuelan con la estrella «¡MUY PRONTO!», un abuelo y una abuela leyendo tebeos, y una rejilla de portadas.
-- La **«imprenta trabajando»**: frases que van cambiando («Entintando las planchas…», «Grapando los almanaques…») con su barra de progreso.
-- El botón **«Avisar a un amigo por WhatsApp»**.
-- Una tira de portadas **solo para mirar**, sin precios.
-- Abajo del todo, el botón **«Editar»**.
+**La tienda es la página principal** (`index.html`), abierta a todo el mundo (desde el 14-12-2026). La antigua página de «Muy pronto» se quitó; si algún día hace falta, está en el historial de GitHub. Las direcciones antiguas (`/tienda`) llevan a la portada.
 
-**La tienda sigue preparada, pero escondida** (`tienda.html`). Solo la ve quien pulsa «Editar» y pone la contraseña; allí puedes seguir añadiendo productos y fotos. Si otra persona intenta abrir `/tienda`, vuelve a la página de «Muy pronto». Las portadas que subes en la tienda también salen en la animación. La animación usa las portadas de los almanaques.
-
-**Para abrir la tienda al público:** en `functions/_middleware.js` cambia `TIENDA_ABIERTA = false` por `true` y pon la tienda como portada (renombra `tienda.html` a `index.html`). O pídelo y se hace en un momento.
-
-Archivos de la página «Muy pronto»: `index.html`, `proximamente.css` (aspecto y animaciones) y `proximamente.js` (escenas, frases y entrada para editar).
+El pago con tarjeta funcionará cuando la web esté publicada en Cloudflare y tenga la clave de Stripe (ver «Cobrar con Stripe»).
 
 ---
 
-## Qué hay en la tienda (escondida de momento)
+## Qué hay en la tienda
 
 De arriba abajo:
 
@@ -34,8 +24,9 @@ De arriba abajo:
 5. **Cómics originales**: Chito y Otros.
 
    **Ahora hay 10 almanaques** (desde el 14-12-2026), todos a **8 €** y con **5 unidades**: Julio y Ricardo 1946, El Pequeño Luchador 1950, 1952 y 1955, Jorge y Fernando 1950 y 1951, El Hombre de Piedra 1953 y 1956, y Pantera Negra 1957 y 1960. Sus fotos están en `img/almanaques/` (una de la portada y otra del interior de cada uno). El resto de secciones muestran «Próximamente» hasta que tengan tebeos.
-6. **Cómo comprar** (3 pasos) y **Preguntas frecuentes**.
-7. **Pie** con el contacto, los enlaces legales y el botón **«Editar»**.
+6. **«Un adelanto de lo que llega…»**: una sola fila de portadas un poco inclinadas que pasan despacio. Al pulsar una se abre su ficha. Se para al pasar el ratón por encima.
+7. **Cómo comprar** (3 pasos) y **Preguntas frecuentes**.
+8. **Pie** con el contacto, los enlaces legales y el botón **«Editar»**.
 
 Al pulsar un tebeo se abre su **ficha**, con la foto en grande y el botón de compra. Si el tebeo tiene **foto del interior**, la ficha va **alternando sola la portada y el interior cada 4 segundos**, con un fundido. Arriba hay dos botones grandes, **«Portada»** y **«Por dentro»**, para elegir una. En su tarjeta aparece la etiqueta «📖 Ver por dentro». (Los segundos se cambian en `app.js`, en `FLIP_SECONDS`.)
 
@@ -76,8 +67,7 @@ Más cosas útiles:
 
 | Archivo | Qué contiene |
 |---|---|
-| `index.html` | La página de «Muy pronto», con la vista previa para WhatsApp. |
-| `tienda.html` | La tienda (escondida de momento): titular, secciones, preguntas y pie. |
+| `index.html` | La tienda: titular, secciones, preguntas, pie y la vista previa para WhatsApp. |
 | `styles.css` | El aspecto: colores, letra, tamaños y diseño en móvil. |
 | `app.js` | El catálogo de partida (secciones y productos), la tira de portadas y el carrito. |
 | `admin.js` | El modo edición: entrar, añadir, cambiar, borrar y subir fotos y vídeos. |
@@ -89,7 +79,7 @@ Más cosas útiles:
 
 ## Al compartir por WhatsApp
 
-Al enviar el enlace por WhatsApp, Telegram o Facebook, sale una **tarjeta con imagen**: tres portadas, el titular y «5 € cada uno». La imagen es `img/compartir.jpg`, de 1200 × 630 píxeles; si la cambias, mantén ese tamaño. El título y la frase están al principio de `index.html`, en las líneas `og:title` y `og:description`.
+Al enviar el enlace por WhatsApp, Telegram o Facebook, sale una **tarjeta con imagen**: tres portadas, el titular y «Almanaques a 8 €». La imagen es `img/compartir.jpg`, de 1200 × 630 píxeles; si la cambias, mantén ese tamaño. El título y la frase están al principio de `index.html`, en las líneas `og:title` y `og:description`.
 
 WhatsApp guarda la vista previa durante un tiempo. Si cambias la imagen, la nueva puede tardar unos días en salir en enlaces que ya se habían enviado.
 
@@ -101,7 +91,7 @@ La web se adapta sola a móviles, tablets, portátiles y pantallas grandes. Se h
 
 ## Cómo ver la página en tu ordenador
 
-Haz **doble clic en `index.html`** (página de «Muy pronto») o en `tienda.html` (la tienda) y se abrirá en el navegador. No hace falta instalar nada.
+Haz **doble clic en `index.html`** y se abrirá la tienda en el navegador. No hace falta instalar nada.
 
 ---
 

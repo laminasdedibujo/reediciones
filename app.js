@@ -219,18 +219,18 @@ function renderCategories() {
   // frase de precio de arriba: «Todos a 5 €» o «Desde 4 €», según los precios reales
   const all = [...new Set(PRODUCTS.map((p) => p.price))];
   const money = (n) => `${String(n).replace(".", ",")}&nbsp;€`;
-  $("#heroPrice").innerHTML = all.length === 1 ? `Todos a ${money(all[0])}.` : all.length ? `Desde ${money(Math.min(...all))}.` : "";
+  $("#heroPrice").innerHTML = all.length === 1 ? `Todos a ${money(all[0])} la unidad.` : all.length ? `Desde ${money(Math.min(...all))} la unidad.` : "";
   $("#categories").innerHTML = categoryList().map((c, i) => {
     const items = PRODUCTS.filter((p) => c.sections.includes(p.section));
     const covers = items.filter((p) => p.img).slice(0, 3).map((p) => `<img src="${attr(p.img)}" alt="">`).join("");
     const prices = [...new Set(items.map((p) => p.price))];
-    const priceText = prices.length === 1 ? `${String(prices[0]).replace(".", ",")}&nbsp;€` : prices.length ? `desde ${String(Math.min(...prices)).replace(".", ",")}&nbsp;€` : "";
+    const priceText = prices.length === 1 ? `${String(prices[0]).replace(".", ",")}&nbsp;€ la unidad` : prices.length ? `Desde ${String(Math.min(...prices)).replace(".", ",")}&nbsp;€ la unidad` : "";
     return `
       <a class="category cat-${COLORS[i % COLORS.length]}${items.length ? "" : " is-empty"}" href="#${attr(c.target)}">
         <span class="category-covers" aria-hidden="true">${covers || "<span></span><span></span><span></span>"}</span>
         <span class="category-title">${escapeHTML(c.title)}</span>
         <span class="category-info">${items.length
-          ? `${items.length} ${items.length === 1 ? "artículo" : "artículos"} · ${priceText} <span class="arrow" aria-hidden="true">→</span>`
+          ? `${priceText} <span class="arrow" aria-hidden="true">→</span>`
           : "Próximamente"}</span>
       </a>`;
   }).join("");
@@ -252,6 +252,22 @@ function renderStrip() {
   viewport.innerHTML = `<div class="strip-track" style="--duration:${Math.max(items.length, 6) * STRIP.secondsPerCover}s">
     ${items.map((p) => itemHTML(p, false)).join("")}${items.map((p) => itemHTML(p, true)).join("")}
   </div>`;
+}
+
+// Fila «Un adelanto de lo que llega…»: todas las portadas en una sola línea, pasando despacio.
+// Al pulsar una se abre su ficha para comprarla.
+function renderPeek() {
+  const items = PRODUCTS.filter((p) => p.img);
+  const section = $(".peek");
+  section.hidden = !items.length;
+  if (!items.length) return;
+  const one = (p, copy) => `<button type="button" data-detail="${attr(p.id)}" ${copy ? 'tabindex="-1" aria-hidden="true"' : `aria-label="${escapeHTML(p.title)}. Ver y comprar"`}><img src="${attr(p.img)}" alt="" loading="lazy"></button>`;
+  const track = $("#peekTrack");
+  const key = items.map((p) => p.id + p.img).join("|");
+  if (track.dataset.key === key) return;      // sin cambios: no se reinicia el movimiento
+  track.dataset.key = key;
+  track.style.setProperty("--peek-duration", `${Math.max(items.length, 6) * 6}s`);
+  track.innerHTML = items.map((p) => one(p, false)).join("") + items.map((p) => one(p, true)).join("");  // dos veces: la fila no tiene fin
 }
 
 function initStrip() {
@@ -535,6 +551,7 @@ function renderAll() {
   renderCategories();
   renderStrip();
   renderCatalog();
+  renderPeek();
   renderCart();
   if ($("#productDialog").open) renderDetail();
 }

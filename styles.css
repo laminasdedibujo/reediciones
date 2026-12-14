@@ -560,3 +560,20 @@ body.is-admin .edit-link { display: none; }
 /* Sin tebeos todavía: no se enseña la franja de portadas */
 .strip[hidden] { display: none !important; }
 .first-screen:has(.strip[hidden]) { min-height: 0; grid-template-rows: auto; }
+
+/* ---------- «Un adelanto de lo que llega…»: una fila de portadas que pasan ---------- */
+.peek { padding: 2.5rem 0 1.5rem; overflow: hidden; }
+.peek[hidden] { display: none; }
+.peek-title { text-align: center; font-weight: 800; font-size: clamp(1.4rem, 3vw, 2rem); margin: 0 0 1.2rem; }
+.peek-viewport { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.peek-track { display: flex; gap: 22px; width: max-content; padding: 10px 0 24px;
+  animation: peek var(--peek-duration, 60s) linear infinite; }
+.peek-viewport:hover .peek-track { animation-play-state: paused; }
+.peek-track button { border: 0; padding: 0; background: none; cursor: pointer; flex: none; }
+.peek-track img { display: block; height: clamp(150px, 22vh, 230px); width: auto; border-radius: 10px; border: 4px solid #fff;
+  box-shadow: 0 16px 26px -14px rgba(0,0,0,.6); transition: transform .7s cubic-bezier(.16,1,.3,1); }
+.peek-track button:nth-child(odd) img { transform: rotate(-2.5deg); }
+.peek-track button:nth-child(even) img { transform: rotate(2deg) translateY(8px); }
+.peek-track button:hover img, .peek-track button:focus-visible img { transform: scale(1.08) rotate(0); }
+@keyframes peek { to { transform: translateX(calc(-50% - 11px)); } }
+@media (prefers-reduced-motion: reduce) { .peek-track { animation: none; } .peek-viewport { overflow-x: auto; } }

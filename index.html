@@ -3,195 +3,215 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reediciones · Muy pronto, los tebeos de siempre</title>
-  <meta name="description" content="Estamos preparando algo muy especial: reediciones de tebeos clásicos de los años 40 y 50, como recién salidos del quiosco. Muy pronto.">
-
+  <title>Reediciones · Tebeos clásicos de los años 40 y 50</title>
+  <meta name="description" content="Reediciones facsímil de tebeos clásicos: almanaques, colecciones como Águila Negra, El misterioso Doctor Satán o Los Tres Mosqueteros, y cómics originales. A 5 € cada uno.">
   <!-- Vista previa al compartir (WhatsApp, Facebook, Telegram…) -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="Reediciones">
-  <meta property="og:title" content="Muy pronto: los tebeos de siempre vuelven al quiosco">
-  <meta property="og:description" content="Estamos preparando algo muy especial: almanaques y aventuras de los años 40 y 50, como recién salidos del quiosco.">
+  <meta property="og:title" content="Tebeos clásicos de los años 40 y 50 · Almanaques a 8 €">
+  <meta property="og:description" content="Almanaques y colecciones de aventuras reeditados como recién salidos del quiosco. Compra fácil y envío a casa.">
   <meta property="og:image" content="/img/compartir.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Portadas de almanaques clásicos y el texto «Muy pronto»">
+  <meta property="og:image:alt" content="Portadas de almanaques clásicos y el texto «Almanaques a 8 €»">
   <meta property="og:url" content="/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f6f1e4">
-
+  <meta name="theme-color" content="#f1f1ec">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='16' height='21' rx='3' fill='%232f8a5f' transform='rotate(-12 11 17)'/%3E%3Crect x='13' y='4' width='16' height='21' rx='3' fill='%232563eb' transform='rotate(8 21 14)'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="proximamente.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- formas que flotan por el fondo -->
-  <div class="decor" aria-hidden="true">
-    <span class="d d1"></span><span class="d d2"></span><span class="d d3"></span>
-    <span class="d d4"></span><span class="d d5"></span><span class="d d6"></span>
-  </div>
+  <a class="skip-link" href="#reediciones">Saltar al catálogo</a>
 
-  <main class="hero">
-    <!-- TEXTO (siempre fijo, para que se pueda leer con calma) -->
-    <section class="copy">
-      <p class="pill rise" style="--d:.1s">📚 Tebeos clásicos de los años 40 y 50</p>
-      <h1 class="rise" style="--d:.25s">Estamos preparando <span class="marker">algo muy especial</span></h1>
-      <p class="lead rise" style="--d:.45s">Muy pronto vuelven los tebeos de siempre: almanaques y aventuras <strong>como recién salidos del quiosco</strong>.</p>
-
-      <!-- «la imprenta» trabajando: frases que van cambiando -->
-      <div class="press rise" style="--d:.65s" aria-hidden="true">
-        <div class="press-top">
-          <span class="press-icon">🖨️</span>
-          <div class="press-lines" id="pressLines"></div>
-        </div>
-        <div class="press-bar"><span id="pressFill"></span></div>
+  <!-- CABECERA -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="mainNav">
+        <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span> Menú
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Principal">
+        <a href="#almanaques">Almanaques</a>
+        <a href="#colecciones">Colecciones</a>
+        <a href="#historias">Historias</a>
+        <a href="#originales">Cómics originales</a>
+        <a href="#como-comprar">Cómo comprar</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cart-button" id="openCart" type="button" aria-label="Abrir carrito">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-button-label">Carrito</span>
+          <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+        </button>
       </div>
+    </div>
+  </header>
 
-      <div class="actions rise" style="--d:.85s">
-        <a class="btn-share" id="shareBtn" href="#" target="_blank" rel="noopener">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
-          Avisar a un amigo por WhatsApp
-        </a>
+  <main>
+    <!-- PRIMERA PANTALLA: 2/3 portada + 1/3 franja de portadas -->
+    <div class="first-screen">
+    <section class="hero">
+      <div class="container hero-inner">
+        <h1>Los tebeos de siempre,<br>como recién salidos del quiosco.</h1>
+
+        <p class="hero-sub">Elige qué tipo de tebeo buscas. <strong id="heroPrice">Todos a 5&nbsp;€.</strong></p>
+        <nav class="categories" id="categories" aria-label="Tipos de tebeo"></nav>
       </div>
     </section>
 
-    <!-- ESCENARIO ANIMADO: escenas que entran y salen -->
-    <section class="stage rise" style="--d:.2s" aria-label="Animación: abuelos leyendo tebeos y portadas de almanaques">
-      <!-- Escena 1: portadas que vuelan -->
-      <div class="scene" data-color="#ffd60a">
-        <div class="cover-fly a" style="--from: translate(-120%, 60%) rotate(-40deg); --to: translate(-140%, -20%) rotate(-30deg); --d:.05s; --od:0s"><img data-cover="0" alt=""></div>
-        <div class="cover-fly c" style="--from: translate(140%, 70%) rotate(40deg); --to: translate(150%, -10%) rotate(30deg); --d:.15s; --od:.05s"><img data-cover="2" alt=""></div>
-        <div class="cover-fly b" style="--from: translate(0, 140%) scale(.6); --to: translate(0, -160%) scale(.8); --d:.25s; --od:.1s"><img data-cover="1" alt=""></div>
-        <div class="burst anim" style="--from: scale(0) rotate(-120deg); --to: scale(0) rotate(90deg); --d:.6s; --od:0s">
-          <svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100,4 118,52 168,30 150,80 196,100 150,120 168,170 118,148 100,196 82,148 32,170 50,120 4,100 50,80 32,30 82,52" fill="#e63946" stroke="#111" stroke-width="6" stroke-linejoin="round"/></svg>
-          <span>¡MUY<br>PRONTO!</span>
-        </div>
+    <!-- TIRA DE PORTADAS QUE VAN PASANDO -->
+    <section class="strip" aria-label="Tebeos a la venta">
+      <div class="strip-viewport" id="strip"></div>
+      <div class="strip-bar">
+        <p class="strip-hint">👆 Pulsa en un tebeo para verlo y comprarlo</p>
+        <button type="button" class="strip-toggle" id="stripToggle" aria-pressed="false">❚❚ Pausa</button>
       </div>
+    </section>
+    </div>
 
-      <!-- Escena 2: el abuelo leyendo -->
-      <div class="scene" data-color="#8fb8ff">
-        <div class="figure anim" style="--from: translateX(-130%); --to: translateX(130%); --d:.1s; --od:.1s">
-          <svg viewBox="0 0 400 400" aria-hidden="true" class="person grandpa">
-            <ellipse cx="200" cy="388" rx="150" ry="10" fill="rgba(0,0,0,.15)"/>
-            <rect x="92" y="112" width="216" height="236" rx="46" fill="#d94b3d"/>
-            <rect x="58" y="226" width="66" height="140" rx="30" fill="#c13f32"/>
-            <rect x="276" y="226" width="66" height="140" rx="30" fill="#c13f32"/>
-            <rect x="96" y="290" width="208" height="76" rx="20" fill="#b03628"/>
-            <rect x="140" y="296" width="52" height="84" rx="22" fill="#3b3f58"/>
-            <rect x="208" y="296" width="52" height="84" rx="22" fill="#3b3f58"/>
-            <ellipse cx="160" cy="382" rx="30" ry="12" fill="#1d1d1b"/>
-            <ellipse cx="240" cy="382" rx="30" ry="12" fill="#1d1d1b"/>
-            <rect x="128" y="186" width="144" height="128" rx="54" fill="#2f6fb0"/>
-            <path d="M178 190 L200 236 L222 190 Z" fill="#fff"/>
-            <g class="head">
-              <circle cx="158" cy="152" r="10" fill="#e8b48c"/><circle cx="242" cy="152" r="10" fill="#e8b48c"/>
-              <circle cx="200" cy="148" r="44" fill="#f2c29b"/>
-              <ellipse cx="164" cy="126" rx="15" ry="20" fill="#f1f1f1"/><ellipse cx="236" cy="126" rx="15" ry="20" fill="#f1f1f1"/>
-              <circle cx="186" cy="154" r="3.5" fill="#222"/><circle cx="214" cy="154" r="3.5" fill="#222"/>
-              <circle cx="184" cy="152" r="13" fill="rgba(255,255,255,.35)" stroke="#1d1d1b" stroke-width="4"/>
-              <circle cx="216" cy="152" r="13" fill="rgba(255,255,255,.35)" stroke="#1d1d1b" stroke-width="4"/>
-              <path d="M197 152 h6" stroke="#1d1d1b" stroke-width="4"/>
-              <path d="M180 174 q20 -10 40 0 q-20 12 -40 0 Z" fill="#e6e6e6"/>
-              <path d="M190 182 q10 7 20 0" stroke="#a5574a" stroke-width="3" fill="none" stroke-linecap="round"/>
-            </g>
-            <g class="comic">
-              <rect x="136" y="204" width="64" height="84" rx="4" fill="#ffd60a" stroke="#1d1d1b" stroke-width="4"/>
-              <rect x="142" y="212" width="52" height="16" fill="#e63946"/>
-              <circle cx="168" cy="256" r="16" fill="#2f8a5f"/>
-              <g class="page">
-                <rect x="200" y="204" width="64" height="84" rx="4" fill="#fff" stroke="#1d1d1b" stroke-width="4"/>
-                <path d="M206 214 h52 v30 h-52 Z M206 250 h24 v30 h-24 Z M234 250 h24 v30 h-24 Z" fill="none" stroke="#1d1d1b" stroke-width="2.5"/>
-              </g>
-              <circle cx="134" cy="266" r="12" fill="#f2c29b"/><circle cx="266" cy="266" r="12" fill="#f2c29b"/>
-            </g>
-          </svg>
-        </div>
-        <div class="bubble anim right" style="--from: scale(0) translateY(40%); --to: scale(0); --d:.75s; --od:0s">¡Como cuando era un chaval!</div>
+    <!-- CATÁLOGO: lo dibuja app.js a partir de las secciones y productos -->
+    <div id="catalog"></div>
+
+    <!-- UN ADELANTO: una fila de portadas que pasan despacio (como en la antigua página de «Muy pronto») -->
+    <section class="peek" aria-label="Un adelanto de nuestros tebeos" hidden>
+      <p class="peek-title">Un adelanto de lo que llega…</p>
+      <div class="peek-viewport"><div class="peek-track" id="peekTrack"></div></div>
+    </section>
+
+    <!-- CÓMO COMPRAR -->
+    <section class="how" id="como-comprar" aria-labelledby="como-titulo">
+      <div class="container">
+        <header class="group-head center">
+          <p class="eyebrow">Fácil y sin registros</p>
+          <h2 id="como-titulo">Comprar es muy fácil</h2>
+        </header>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <h3>Elige</h3>
+            <p>Pulsa <strong>«Añadir al carrito»</strong> en los tebeos que te gusten. Con <strong>−</strong> y <strong>+</strong> eliges cuántos quieres.</p>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <h3>Revisa tu carrito</h3>
+            <p>Arriba a la derecha está el <strong>carrito</strong>. Ábrelo para ver el total o quitar lo que no quieras.</p>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <h3>Recíbelo en casa</h3>
+            <p>Pulsa <strong>«Finalizar compra»</strong> y después <strong>«Pagar de forma segura»</strong>. Allí pones tu dirección y tu tarjeta. Llega en 24/48 horas.</p>
+          </li>
+        </ol>
       </div>
+    </section>
 
-      <!-- Escena 3: la abuela leyendo -->
-      <div class="scene" data-color="#ffb3a7">
-        <div class="figure anim" style="--from: translateX(130%); --to: translateY(130%); --d:.1s; --od:.1s">
-          <svg viewBox="0 0 400 400" aria-hidden="true" class="person grandma">
-            <ellipse cx="200" cy="388" rx="150" ry="10" fill="rgba(0,0,0,.15)"/>
-            <rect x="92" y="112" width="216" height="236" rx="46" fill="#2f8a5f"/>
-            <rect x="58" y="226" width="66" height="140" rx="30" fill="#257450"/>
-            <rect x="276" y="226" width="66" height="140" rx="30" fill="#257450"/>
-            <rect x="96" y="290" width="208" height="76" rx="20" fill="#1f6445"/>
-            <path d="M128 300 h144 l14 80 h-172 Z" fill="#7c3aed"/>
-            <ellipse cx="164" cy="384" rx="24" ry="10" fill="#1d1d1b"/>
-            <ellipse cx="236" cy="384" rx="24" ry="10" fill="#1d1d1b"/>
-            <rect x="128" y="186" width="144" height="128" rx="54" fill="#8b5cf6"/>
-            <path d="M176 192 q24 22 48 0" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="1 11" stroke-linecap="round"/>
-            <g class="head">
-              <circle cx="200" cy="92" r="22" fill="#cfcfcf"/>
-              <circle cx="200" cy="148" r="44" fill="#f2c29b"/>
-              <path d="M156 146 q2 -50 44 -50 q42 0 44 50 q-14 -24 -44 -26 q-30 2 -44 26 Z" fill="#d6d6d6"/>
-              <circle cx="157" cy="162" r="5" fill="#ffd60a"/><circle cx="243" cy="162" r="5" fill="#ffd60a"/>
-              <circle cx="186" cy="154" r="3.5" fill="#222"/><circle cx="214" cy="154" r="3.5" fill="#222"/>
-              <circle cx="184" cy="152" r="13" fill="rgba(255,255,255,.35)" stroke="#e63946" stroke-width="4"/>
-              <circle cx="216" cy="152" r="13" fill="rgba(255,255,255,.35)" stroke="#e63946" stroke-width="4"/>
-              <path d="M197 152 h6" stroke="#e63946" stroke-width="4"/>
-              <circle cx="176" cy="172" r="7" fill="#f4a48c" opacity=".7"/><circle cx="224" cy="172" r="7" fill="#f4a48c" opacity=".7"/>
-              <path d="M186 176 q14 12 28 0" stroke="#a5574a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-            </g>
-            <g class="comic">
-              <rect x="136" y="204" width="64" height="84" rx="4" fill="#8fb8ff" stroke="#1d1d1b" stroke-width="4"/>
-              <rect x="142" y="212" width="52" height="16" fill="#ffd60a"/>
-              <path d="M150 276 l18 -36 l18 36 Z" fill="#e63946"/>
-              <g class="page">
-                <rect x="200" y="204" width="64" height="84" rx="4" fill="#fff" stroke="#1d1d1b" stroke-width="4"/>
-                <path d="M206 214 h24 v30 h-24 Z M234 214 h24 v30 h-24 Z M206 250 h52 v30 h-52 Z" fill="none" stroke="#1d1d1b" stroke-width="2.5"/>
-              </g>
-              <circle cx="134" cy="266" r="12" fill="#f2c29b"/><circle cx="266" cy="266" r="12" fill="#f2c29b"/>
-            </g>
-          </svg>
-        </div>
-        <div class="bubble anim left" style="--from: scale(0) translateY(40%); --to: scale(0); --d:.75s; --od:0s">¡Qué recuerdos!</div>
+    <!-- PREGUNTAS -->
+    <section class="faq" id="preguntas" aria-labelledby="faq-titulo">
+      <div class="container narrow">
+        <h2 id="faq-titulo">Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Qué diferencia hay entre una reedición y un original?</summary>
+          <p>Una <strong>reedición facsímil</strong> es una copia nueva y fiel del tebeo de la época, impresa hoy en buen papel. Los <strong>cómics originales</strong> son ejemplares auténticos de aquellos años, pensados para coleccionistas.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto cuesta el envío?</summary>
+          <p>El envío estándar cuesta 3,95 € y es <strong>gratis en pedidos desde 40 €</strong>. El carrito te dice cuánto te falta.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto tarda en llegar?</summary>
+          <p>Entre 24 y 48 horas laborables en la península. Baleares, Canarias, Ceuta y Melilla: de 3 a 5 días.</p>
+        </details>
+        <details>
+          <summary>¿Cómo puedo pagar?</summary>
+          <p>Con tarjeta (Visa, Mastercard…), y también con Apple Pay o Google Pay si los usas en tu móvil. El pago se hace en la página segura de Stripe: nosotros nunca vemos los datos de tu tarjeta.</p>
+        </details>
+        <details>
+          <summary>Tengo un cupón de descuento, ¿dónde lo pongo?</summary>
+          <p>En la página de pago, pulsa <strong>«Añadir código promocional»</strong>, escribe tu código y pulsa «Aplicar». Verás el descuento antes de pagar.</p>
+        </details>
+        <details>
+          <summary>¿Y si no me gusta o llega dañado?</summary>
+          <p>Tienes 14 días para devolverlo. Si llega dañado, escríbenos con una foto y te enviamos otro sin coste.</p>
+        </details>
       </div>
-
-      <!-- Escena 4: muchas portadas que aparecen una a una -->
-      <div class="scene" data-color="#9fdcc0">
-        <div class="grid">
-          <div class="tile anim" style="--from: translateY(-140%) rotate(-12deg); --to: translateX(-160%); --d:.05s; --od:0s"><img data-cover="3" alt=""></div>
-          <div class="tile anim" style="--from: scale(0) rotate(30deg); --to: translateY(-160%); --d:.15s; --od:.04s"><img data-cover="4" alt=""></div>
-          <div class="tile anim" style="--from: translateX(160%) rotate(12deg); --to: translateX(160%); --d:.25s; --od:.08s"><img data-cover="5" alt=""></div>
-          <div class="tile anim" style="--from: translateX(-160%) rotate(-12deg); --to: translateX(-160%); --d:.35s; --od:.12s"><img data-cover="6" alt=""></div>
-          <div class="tile anim" style="--from: scale(0) rotate(-30deg); --to: translateY(160%); --d:.45s; --od:.16s"><img data-cover="7" alt=""></div>
-          <div class="tile anim" style="--from: translateY(140%) rotate(12deg); --to: translateX(160%); --d:.55s; --od:.2s"><img data-cover="8" alt=""></div>
-        </div>
-        <div class="tag anim" style="--from: translateY(200%); --to: translateY(200%); --d:.8s; --od:0s">Almanaques · Aventuras · Colecciones</div>
-      </div>
-
-      <div class="stage-bg" id="stageBg" aria-hidden="true"></div>
     </section>
   </main>
 
-  <!-- ADELANTO: portadas que pasan (solo para mirar) -->
-  <section class="peek" aria-label="Un adelanto de los tebeos que llegarán">
-    <p class="peek-title">Un adelanto de lo que llega…</p>
-    <div class="peek-viewport"><div class="peek-track" id="peekTrack"></div></div>
-  </section>
-
-  <footer class="foot">
-    <p>Reediciones · Tebeos clásicos para lectores de todas las edades</p>
-    <button type="button" class="edit-link" id="editLogin">Editar</button>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-logo">reediciones<span>.com</span></p>
+        <p>Tebeos clásicos para lectores de todas las edades.</p>
+      </div>
+      <div>
+        <p class="footer-title">Contacto</p>
+        <p>hola@tudominio.es<br>Tel. 600 000 000<br>Lunes a viernes, de 9 a 14 h</p>
+      </div>
+      <div>
+        <p class="footer-title">Información</p>
+        <p><a href="#">Envíos y devoluciones</a><br><a href="#">Aviso legal</a><br><a href="#">Privacidad y cookies</a></p>
+      </div>
+    </div>
+    <div class="container footer-edit">
+      <button type="button" class="edit-link" id="editLogin">Editar</button>
+    </div>
   </footer>
 
-  <!-- Entrada de la dueña o el dueño (para preparar la tienda) -->
-  <dialog class="login" id="loginDialog" aria-labelledby="loginTitle">
-    <form id="loginForm">
-      <button type="button" class="login-close" id="loginClose" aria-label="Cerrar">✕</button>
+  <!-- DETALLE DE PRODUCTO -->
+  <dialog class="modal" id="productDialog" aria-labelledby="pdTitle">
+    <div class="modal-body product-detail" id="productDetail"></div>
+  </dialog>
+
+  <!-- CARRITO -->
+  <dialog class="drawer" id="cartDrawer" aria-labelledby="cartTitle">
+    <div class="drawer-inner">
+      <header class="drawer-head">
+        <h2 id="cartTitle">Tu carrito</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar carrito">✕</button>
+      </header>
+      <div class="drawer-content" id="cartContent"></div>
+      <footer class="drawer-foot" id="cartFoot"></footer>
+    </div>
+  </dialog>
+
+  <!-- FINALIZAR COMPRA -->
+  <dialog class="modal" id="checkoutDialog" aria-labelledby="coTitle">
+    <div class="modal-body" id="checkoutBody"></div>
+  </dialog>
+
+  <!-- MODO EDICIÓN (solo para la dueña o el dueño de la tienda) -->
+  <div class="admin-bar admin-only" role="region" aria-label="Modo edición">
+    <span class="admin-bar-title">✏️ Modo edición</span>
+    <button type="button" class="btn btn-admin add" data-add-product=""><span class="lbl-long">＋ Añadir producto</span><span class="lbl-short">＋ Producto</span></button>
+    <button type="button" class="btn btn-admin" id="addSection"><span class="lbl-long">＋ Nueva sección</span><span class="lbl-short">＋ Sección</span></button>
+    <button type="button" class="btn btn-admin" id="adminLogout">Salir</button>
+  </div>
+
+  <dialog class="modal modal-sm" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="modal-body admin-form" id="loginForm">
+      <button type="button" class="icon-btn modal-close" data-close aria-label="Cerrar">✕</button>
       <h2 id="loginTitle">Entrar a editar</h2>
-      <label for="loginPassword">Contraseña</label>
-      <input id="loginPassword" type="password" autocomplete="current-password" required>
-      <p class="login-error" id="loginError" role="alert"></p>
-      <button type="submit" class="login-btn">Entrar</button>
+      <div class="field"><label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required></div>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Entrar</button>
     </form>
   </dialog>
 
-  <script src="proximamente.js"></script>
+  <dialog class="modal" id="productEditDialog" aria-labelledby="peTitle">
+    <form class="modal-body admin-form" id="productEditForm"></form>
+  </dialog>
+
+  <dialog class="modal modal-sm" id="sectionEditDialog" aria-labelledby="seTitle">
+    <form class="modal-body admin-form" id="sectionEditForm"></form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>
