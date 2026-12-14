@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Reediciones · Tebeos clásicos de los años 40 y 50</title>
+  <meta name="description" content="Reediciones facsímil de tebeos clásicos: almanaques, colecciones como Águila Negra, El misterioso Doctor Satán o Los Tres Mosqueteros, y cómics originales. A 5 € cada uno.">
+  <!-- Vista previa al compartir (WhatsApp, Facebook, Telegram…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Reediciones">
+  <meta property="og:title" content="Tebeos clásicos de los años 40 y 50 · 5 € cada uno">
+  <meta property="og:description" content="Almanaques y colecciones de aventuras reeditados como recién salidos del quiosco. Compra fácil y envío a casa.">
+  <meta property="og:image" content="/img/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Portadas de almanaques clásicos y el texto «5 € cada uno»">
+  <meta property="og:url" content="/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f1f1ec">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='16' height='21' rx='3' fill='%232f8a5f' transform='rotate(-12 11 17)'/%3E%3Crect x='13' y='4' width='16' height='21' rx='3' fill='%232563eb' transform='rotate(8 21 14)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-private="true">
+  <a class="skip-link" href="#reediciones">Saltar al catálogo</a>
+
+  <!-- CABECERA -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="mainNav">
+        <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span> Menú
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Principal">
+        <a href="#almanaques">Almanaques</a>
+        <a href="#colecciones">Colecciones</a>
+        <a href="#historias">Historias</a>
+        <a href="#originales">Cómics originales</a>
+        <a href="#como-comprar">Cómo comprar</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cart-button" id="openCart" type="button" aria-label="Abrir carrito">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="cart-button-label">Carrito</span>
+          <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- PRIMERA PANTALLA: 2/3 portada + 1/3 franja de portadas -->
+    <div class="first-screen">
+    <section class="hero">
+      <div class="container hero-inner">
+        <h1>Los tebeos de siempre,<br>como recién salidos del quiosco.</h1>
+
+        <p class="hero-sub">Elige qué tipo de tebeo buscas. <strong id="heroPrice">Todos a 5&nbsp;€.</strong></p>
+        <nav class="categories" id="categories" aria-label="Tipos de tebeo"></nav>
+      </div>
+    </section>
+
+    <!-- TIRA DE PORTADAS QUE VAN PASANDO -->
+    <section class="strip" aria-label="Tebeos a la venta">
+      <div class="strip-viewport" id="strip"></div>
+      <div class="strip-bar">
+        <p class="strip-hint">👆 Pulsa en un tebeo para verlo y comprarlo</p>
+        <button type="button" class="strip-toggle" id="stripToggle" aria-pressed="false">❚❚ Pausa</button>
+      </div>
+    </section>
+    </div>
+
+    <!-- CATÁLOGO: lo dibuja app.js a partir de las secciones y productos -->
+    <div id="catalog"></div>
+
+    <!-- CÓMO COMPRAR -->
+    <section class="how" id="como-comprar" aria-labelledby="como-titulo">
+      <div class="container">
+        <header class="group-head center">
+          <p class="eyebrow">Fácil y sin registros</p>
+          <h2 id="como-titulo">Comprar es muy fácil</h2>
+        </header>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <h3>Elige</h3>
+            <p>Pulsa <strong>«Añadir al carrito»</strong> en los tebeos que te gusten. Con <strong>−</strong> y <strong>+</strong> eliges cuántos quieres.</p>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <h3>Revisa tu carrito</h3>
+            <p>Arriba a la derecha está el <strong>carrito</strong>. Ábrelo para ver el total o quitar lo que no quieras.</p>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <h3>Recíbelo en casa</h3>
+            <p>Pulsa <strong>«Finalizar compra»</strong>, escribe tu dirección y elige cómo pagar. Llega en 24/48 horas.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS -->
+    <section class="faq" id="preguntas" aria-labelledby="faq-titulo">
+      <div class="container narrow">
+        <h2 id="faq-titulo">Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Qué diferencia hay entre una reedición y un original?</summary>
+          <p>Una <strong>reedición facsímil</strong> es una copia nueva y fiel del tebeo de la época, impresa hoy en buen papel. Los <strong>cómics originales</strong> son ejemplares auténticos de aquellos años, pensados para coleccionistas.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto cuesta el envío?</summary>
+          <p>El envío estándar cuesta 3,95 € y es <strong>gratis en pedidos desde 40 €</strong>. El carrito te dice cuánto te falta.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto tarda en llegar?</summary>
+          <p>Entre 24 y 48 horas laborables en la península. Baleares, Canarias, Ceuta y Melilla: de 3 a 5 días.</p>
+        </details>
+        <details>
+          <summary>¿Cómo puedo pagar?</summary>
+          <p>Con tarjeta, Bizum o transferencia bancaria. Tú eliges al finalizar la compra.</p>
+        </details>
+        <details>
+          <summary>¿Y si no me gusta o llega dañado?</summary>
+          <p>Tienes 14 días para devolverlo. Si llega dañado, escríbenos con una foto y te enviamos otro sin coste.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-logo">reediciones<span>.com</span></p>
+        <p>Tebeos clásicos para lectores de todas las edades.</p>
+      </div>
+      <div>
+        <p class="footer-title">Contacto</p>
+        <p>hola@tudominio.es<br>Tel. 600 000 000<br>Lunes a viernes, de 9 a 14 h</p>
+      </div>
+      <div>
+        <p class="footer-title">Información</p>
+        <p><a href="#">Envíos y devoluciones</a><br><a href="#">Aviso legal</a><br><a href="#">Privacidad y cookies</a></p>
+      </div>
+    </div>
+    <div class="container footer-edit">
+      <button type="button" class="edit-link" id="editLogin">Editar</button>
+    </div>
+  </footer>
+
+  <!-- DETALLE DE PRODUCTO -->
+  <dialog class="modal" id="productDialog" aria-labelledby="pdTitle">
+    <div class="modal-body product-detail" id="productDetail"></div>
+  </dialog>
+
+  <!-- CARRITO -->
+  <dialog class="drawer" id="cartDrawer" aria-labelledby="cartTitle">
+    <div class="drawer-inner">
+      <header class="drawer-head">
+        <h2 id="cartTitle">Tu carrito</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar carrito">✕</button>
+      </header>
+      <div class="drawer-content" id="cartContent"></div>
+      <footer class="drawer-foot" id="cartFoot"></footer>
+    </div>
+  </dialog>
+
+  <!-- FINALIZAR COMPRA -->
+  <dialog class="modal" id="checkoutDialog" aria-labelledby="coTitle">
+    <div class="modal-body" id="checkoutBody"></div>
+  </dialog>
+
+  <!-- MODO EDICIÓN (solo para la dueña o el dueño de la tienda) -->
+  <div class="admin-bar admin-only" role="region" aria-label="Modo edición">
+    <span class="admin-bar-title">✏️ Modo edición</span>
+    <button type="button" class="btn btn-admin add" data-add-product=""><span class="lbl-long">＋ Añadir producto</span><span class="lbl-short">＋ Producto</span></button>
+    <button type="button" class="btn btn-admin" id="addSection"><span class="lbl-long">＋ Nueva sección</span><span class="lbl-short">＋ Sección</span></button>
+    <button type="button" class="btn btn-admin" id="adminLogout">Salir</button>
+  </div>
+
+  <dialog class="modal modal-sm" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="modal-body admin-form" id="loginForm">
+      <button type="button" class="icon-btn modal-close" data-close aria-label="Cerrar">✕</button>
+      <h2 id="loginTitle">Entrar a editar</h2>
+      <div class="field"><label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required></div>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Entrar</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="productEditDialog" aria-labelledby="peTitle">
+    <form class="modal-body admin-form" id="productEditForm"></form>
+  </dialog>
+
+  <dialog class="modal modal-sm" id="sectionEditDialog" aria-labelledby="seTitle">
+    <form class="modal-body admin-form" id="sectionEditForm"></form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

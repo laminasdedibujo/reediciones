@@ -52,6 +52,8 @@
     await api("logout", { method: "POST" }).catch(() => {});
     setAdmin(false);
     toast("Has salido del modo edición");
+    // la tienda aún está cerrada al público: al salir se vuelve a la página de «Muy pronto»
+    if (location.protocol !== "file:" && document.body.dataset.private === "true") setTimeout(() => location.href = "/", 900);
   });
 
   // al cargar, si la sesión sigue abierta, se entra directamente

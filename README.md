@@ -5,7 +5,25 @@ Está pensada para que la usen sobre todo **personas mayores**: letra grande, bo
 
 ---
 
-## Qué hay en la página
+## Ahora mismo: página de «Muy pronto»
+
+Mientras se prepara la tienda, quien entra en la web ve **solo una página de «Muy pronto»** (`index.html`). **No se puede comprar nada.** La página tiene:
+- El titular **«Estamos preparando algo muy especial»**.
+- Un **escenario animado** con escenas que entran y salen con movimiento exponencial (estilo motion graphics): portadas que vuelan con la estrella «¡MUY PRONTO!», un abuelo y una abuela leyendo tebeos, y una rejilla de portadas.
+- La **«imprenta trabajando»**: frases que van cambiando («Entintando las planchas…», «Grapando los almanaques…») con su barra de progreso.
+- El botón **«Avisar a un amigo por WhatsApp»**.
+- Una tira de portadas **solo para mirar**, sin precios.
+- Abajo del todo, el botón **«Editar»**.
+
+**La tienda sigue preparada, pero escondida** (`tienda.html`). Solo la ve quien pulsa «Editar» y pone la contraseña; allí puedes seguir añadiendo productos y fotos. Si otra persona intenta abrir `/tienda`, vuelve a la página de «Muy pronto». Las portadas que subes en la tienda también salen en la animación.
+
+**Para abrir la tienda al público:** en `functions/_middleware.js` cambia `TIENDA_ABIERTA = false` por `true` y pon la tienda como portada (renombra `tienda.html` a `index.html`). O pídelo y se hace en un momento.
+
+Archivos de la página «Muy pronto»: `index.html`, `proximamente.css` (aspecto y animaciones) y `proximamente.js` (escenas, frases y entrada para editar).
+
+---
+
+## Qué hay en la tienda (escondida de momento)
 
 De arriba abajo:
 
@@ -36,7 +54,7 @@ Al pulsar un tebeo se abre su **ficha**, con la foto en grande y el botón de co
 
 ## Modo edición: cambiar la tienda desde la propia web
 
-Abajo del todo de la página hay un botón discreto **«Editar»**. Al pulsarlo pide la **contraseña de edición**.
+Abajo del todo de la página hay un botón discreto **«Editar»**. Al pulsarlo pide la **contraseña de edición** y te lleva a la tienda.
 
 Con la contraseña correcta se entra en el **modo edición**. Abajo aparece una barra negra con **«＋ Añadir producto»**, **«＋ Nueva sección»** y **«Salir»**.
 
@@ -60,7 +78,8 @@ Más cosas útiles:
 
 | Archivo | Qué contiene |
 |---|---|
-| `index.html` | Los textos de la página: titular, secciones, preguntas y pie. También la vista previa para WhatsApp. |
+| `index.html` | La página de «Muy pronto», con la vista previa para WhatsApp. |
+| `tienda.html` | La tienda (escondida de momento): titular, secciones, preguntas y pie. |
 | `styles.css` | El aspecto: colores, letra, tamaños y diseño en móvil. |
 | `app.js` | El catálogo de partida (secciones y productos), la tira de portadas y el carrito. |
 | `admin.js` | El modo edición: entrar, añadir, cambiar, borrar y subir fotos y vídeos. |
@@ -83,7 +102,7 @@ La web se adapta sola a móviles, tablets, portátiles y pantallas grandes. Se h
 
 ## Cómo ver la página en tu ordenador
 
-Haz **doble clic en `index.html`** y se abrirá en el navegador. No hace falta instalar nada.
+Haz **doble clic en `index.html`** (página de «Muy pronto») o en `tienda.html` (la tienda) y se abrirá en el navegador. No hace falta instalar nada.
 
 ---
 
