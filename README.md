@@ -1,6 +1,6 @@
 # reediciones.com
 
-Tienda web de tebeos clásicos: reediciones facsímil de los años 40 y 50 y cómics originales.
+Tienda web de tebeos clásicos: reediciones facsímil de los años 40 y 50 y cómics infantiles.
 Está pensada para que la usen sobre todo **personas mayores**: letra grande, botones grandes y pasos muy claros.
 
 ---
@@ -18,10 +18,10 @@ El pago con tarjeta funcionará cuando la web esté publicada en Cloudflare y te
 De arriba abajo:
 
 1. **Cabecera**: el menú, con letra grande, y el **carrito**. En móviles, tablets y portátiles pequeños, el menú se abre con el botón **«☰ Menú»**.
-2. **Portada** (dos tercios de la primera pantalla): el titular y **una tarjeta grande por tipo de tebeo** (Almanaques, Colecciones, Historias independientes, Cómics originales y las que añadas). Al pulsar una, la página baja a esa sección.
+2. **Portada** (dos tercios de la primera pantalla): el titular y **una tarjeta grande por tipo de tebeo** (Almanaques, Colecciones, Historias independientes, Cómics infantiles y las que añadas). Al pulsar una, la página baja a esa sección.
 3. **Tira de portadas** (el tercio de abajo): varias portadas en fila que van pasando despacio, cada una con su precio. Al pulsar una se abre su ficha para comprarla. Se para al pasar el ratón por encima y tiene un botón de **Pausa**.
 4. **Reediciones**: Almanaques, Colecciones e Historias independientes.
-5. **Cómics originales**: Chito y Otros.
+5. **Cómics infantiles**: Chito y Otros.
 
    **Ahora hay 20 almanaques** (desde el 14-12-2026), todos a **8 €** y con **5 unidades**: Julio y Ricardo 1944 y 1946, El Pequeño Luchador 1950, 1952 y 1955, Jorge y Fernando 1950 y 1951, El Hombre de Piedra 1953 y 1956, Chispita 1953 y 1957, El As de Espadas 1955, El Espadachín Enmascarado 1956, Juan Centella 1956, Pantera Negra 1957 y 1960, El Pequeño Héroe 1958 y 1959, Puño de Hierro 1958 y Almanaques Unidos 1961 (Rayo de la Selva y Piel de Lobo). Sus fotos están en `img/almanaques/` (una de la portada y otra del interior de cada uno). El resto de secciones muestran «Próximamente» hasta que tengan tebeos.
 6. **«Un adelanto de lo que llega…»**: una sola fila de portadas un poco inclinadas que pasan despacio. Al pulsar una se abre su ficha. Se para al pasar el ratón por encima.
@@ -111,7 +111,7 @@ La tira muestra **todos los productos que tienen foto**, primero los más nuevos
 - En `app.js`, `STRIP = { secondsPerCover: 4 }` controla la velocidad: con un número más alto, la tira va más despacio.
 
 ### Las tarjetas de tipos de arriba
-Se crean solas: una por cada sección, con sus portadas, cuántos productos tiene y el precio. Todas las secciones de «Cómics originales» se juntan en una sola tarjeta. En el móvil, las secciones vacías no salen arriba, para que no estorben.
+Se crean solas: una por cada sección, con sus portadas, cuántos productos tiene y el precio. Todas las secciones de «Cómics infantiles» se juntan en una sola tarjeta. En el móvil, las secciones vacías no salen arriba, para que no estorben.
 
 ### Cambiar el envío
 Está en **dos sitios** y hay que cambiar los dos igual:

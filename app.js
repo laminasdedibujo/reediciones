@@ -8,8 +8,8 @@
 const GROUPS = [
   { id: "reediciones", eyebrow: "Catálogo", title: "Reediciones",
     desc: "Copias nuevas y fieles de los tebeos originales. Pulsa «Comprar» en los que quieras." },
-  { id: "originales", eyebrow: "Para coleccionistas", title: "Cómics originales",
-    desc: "Ejemplares auténticos de la época, no reediciones." },
+  { id: "originales", eyebrow: "Para los pequeños", title: "Cómics infantiles",
+    desc: "Tebeos para los más pequeños de la casa." },
   { id: "extra", eyebrow: "Más cosas", title: "Láminas y más",
     desc: "Láminas, ilustraciones y otros artículos." }
 ];
@@ -26,9 +26,9 @@ let SECTIONS = [
   { id: "historias", group: "reediciones", title: "Historias independientes", shape: "vertical",
     desc: "Aventuras completas en un solo cuaderno." },
   { id: "chito", group: "originales", title: "Chito", shape: "vertical",
-    desc: "Ejemplares originales de Chito." },
+    desc: "Los tebeos de Chito." },
   { id: "otros", group: "originales", title: "Otros", shape: "vertical",
-    desc: "Otros tebeos originales de la época." }
+    desc: "Otros tebeos infantiles de la época." }
 ];
 
 // ---------- Catálogo (edita aquí productos, precios y stock) ----------
@@ -214,12 +214,12 @@ function renderCatalog() {
 // ---------- Tarjetas de tipos de tebeo ----------
 const COLORS = ["blue", "green", "orange", "red", "purple", "teal"];
 function categoryList() {
-  // una tarjeta por sección; las de «Cómics originales» se juntan en una sola
+  // una tarjeta por sección; las de «Cómics infantiles» se juntan en una sola
   const list = [];
   SECTIONS.forEach((s) => {
     if (s.group === "originales") {
       let c = list.find((x) => x.target === "originales");
-      if (!c) list.push(c = { title: "Cómics originales", target: "originales", sections: [] });
+      if (!c) list.push(c = { title: "Cómics infantiles", target: "originales", sections: [] });
       c.sections.push(s.id);
     } else list.push({ title: s.title, target: s.id, sections: [s.id] });
   });
@@ -354,7 +354,7 @@ function renderDetail() {
       <p>${escapeHTML(p.long)}</p>
       ${p.video ? `<video class="pd-video" src="${attr(p.video)}" controls playsinline preload="metadata"></video>` : ""}
       <ul class="pd-specs">
-        <li><strong>Formato:</strong> ${({ originales: "Ejemplar original", reediciones: "Reedición facsímil" })[sectionOf(p)?.group] || escapeHTML(sectionOf(p)?.title || "")}</li>
+        <li><strong>Formato:</strong> ${({ originales: "Cómic infantil", reediciones: "Reedición facsímil" })[sectionOf(p)?.group] || escapeHTML(sectionOf(p)?.title || "")}</li>
         <li><strong>Envío:</strong> 24/48 h · gratis desde ${fmt(FREE_SHIPPING_FROM)}</li>
       </ul>
     </div>`;
