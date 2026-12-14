@@ -128,14 +128,14 @@
       </div>
 
       <div class="field">
-        <label>Contraportada (opcional)</label>
+        <label>Foto del interior (opcional)</label>
         <div class="upload-box">
           <img class="upload-preview" id="pePreview2" src="${attr(p.img2)}" alt="" ${p.img2 ? "" : "hidden"}>
-          <label class="btn btn-soft upload-btn">📷 ${p.img2 ? "Cambiar contraportada" : "Añadir contraportada"}
+          <label class="btn btn-soft upload-btn">📷 ${p.img2 ? "Cambiar foto del interior" : "Añadir foto del interior"}
             <input type="file" name="photo2" accept="image/*" hidden></label>
-          ${p.img2 ? '<label class="check"><input type="checkbox" name="removePhoto2"> Quitar contraportada</label>' : ""}
+          ${p.img2 ? '<label class="check"><input type="checkbox" name="removePhoto2"> Quitar foto del interior</label>' : ""}
         </div>
-        <small>La foto de la parte de atrás del tebeo.</small>
+        <small>Una página de dentro del tebeo. En la ficha se va alternando con la portada.</small>
       </div>
 
       <div class="field">
@@ -224,8 +224,8 @@
         img = await upload(photo, (n) => prog.textContent = `Subiendo foto… ${n} %`);
       }
       if (photo2) {
-        prog.hidden = false; prog.textContent = "Subiendo contraportada…";
-        img2 = await upload(photo2, (n) => prog.textContent = `Subiendo contraportada… ${n} %`);
+        prog.hidden = false; prog.textContent = "Subiendo foto del interior…";
+        img2 = await upload(photo2, (n) => prog.textContent = `Subiendo foto del interior… ${n} %`);
       }
       if (video) {
         prog.hidden = false; prog.textContent = "Subiendo vídeo…";

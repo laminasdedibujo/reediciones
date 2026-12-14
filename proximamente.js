@@ -11,11 +11,10 @@
 
   // Portadas de partida; si la web está en Cloudflare se usan las del catálogo guardado
   let covers = [
-    "almanaque-safari-1954", "almanaque-chispita-1957", "almanaque-pantera-negra-1960",
-    "almanaque-duque-negro-1959", "aguila-negra-reina-muertos", "almanaque-pequeno-heroe-1958",
-    "doctor-satan-1", "tres-mosqueteros-1", "almanaque-hombre-de-piedra-1953",
-    "almanaque-pequeno-luchador-1955", "aguila-negra-caseron-siniestro", "doctor-satan-2", "tres-mosqueteros-4"
-  ].map((n) => `img/${n}.jpg`);
+    "pantera-negra-1960", "pequeno-luchador-1955", "jorge-y-fernando-1951", "hombre-de-piedra-1956",
+    "julio-y-ricardo-1946", "pequeno-luchador-1952", "pantera-negra-1957", "hombre-de-piedra-1953",
+    "jorge-y-fernando-1950", "pequeno-luchador-1950"
+  ].map((n) => `img/almanaques/${n}-portada.jpg`);
 
   function fillCovers() {
     document.querySelectorAll("[data-cover]").forEach((img) => {

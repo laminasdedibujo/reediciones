@@ -32,9 +32,26 @@ let SECTIONS = [
 ];
 
 // ---------- Catálogo (edita aquí productos, precios y stock) ----------
-// Vacío: los tebeos se añaden desde el modo edición de la web («Editar» abajo del todo).
-// (Los 13 tebeos de prueba del principio se quitaron el 14-12-2026.)
-let PRODUCTS = [];
+// Catálogo de partida. En cuanto se guarda algo desde el modo edición de la web
+// («Editar» abajo del todo), manda lo guardado y esta lista deja de usarse.
+// img = portada · img2 = foto del interior (en la ficha se van alternando solas)
+const ALM = (id, year, title, interior, short) => ({
+  id: `alm-${id}`, section: "almanaques", year, title,
+  img: `img/almanaques/${id}-portada.jpg`, img2: `img/almanaques/${id}-interior.jpg`,
+  short, long: `Reedición facsímil del ${title}, con su portada a todo color y sus historietas en blanco y negro.${interior ? ` Dentro, entre otras, la aventura «${interior}».` : ""}`
+});
+let PRODUCTS = [
+  ALM("julio-y-ricardo-1946", 1946, "Almanaque Julio y Ricardo para 1946", "El explorador perdido", "Julio y Ricardo, en busca de un explorador perdido en la selva."),
+  ALM("pequeno-luchador-1950", 1950, "Almanaque El Pequeño Luchador 1950", "Una aventura de Fred y «Matón»", "Fred y «Matón» en el Oeste, entre indios iroqueses."),
+  ALM("jorge-y-fernando-1950", 1950, "Almanaque Jorge y Fernando 1950", "", "Jorge y Fernando, aventuras en la selva africana."),
+  ALM("jorge-y-fernando-1951", 1951, "Almanaque Jorge y Fernando 1951", "", "Jorge y Fernando, a lomos de un elefante en plena jungla."),
+  ALM("pequeno-luchador-1952", 1952, "Almanaque El Pequeño Luchador 1952", "Aguas turbulentas", "Tiroteo en el Oeste con El Pequeño Luchador y «Matón»."),
+  ALM("hombre-de-piedra-1953", 1953, "Almanaque de El Hombre de Piedra 1953", "El monstruo", "Purk, El Hombre de Piedra, contra un monstruo de la selva."),
+  ALM("pequeno-luchador-1955", 1955, "Almanaque El Pequeño Luchador 1955", "El Búfalo Negro", "El Pequeño Luchador frente al bandido Búfalo Negro."),
+  ALM("hombre-de-piedra-1956", 1956, "Almanaque El Hombre de Piedra 1956", "El rey monstruo", "El Hombre de Piedra se enfrenta al monstruoso hombre-tiburón."),
+  ALM("pantera-negra-1957", 1957, "Almanaque Pantera Negra de 1957", "El volcán rojo", "Pantera Negra dentro de un volcán. Con pasatiempos y «Cómo aprender a dibujar»."),
+  ALM("pantera-negra-1960", 1960, "Almanaque Pantera Negra 1960", "", "Pantera Negra y su pantera, aventuras en la jungla.")
+].map((p) => ({ price: 8, stock: 5, ...p }));
 
 // ---------- Tira de portadas que van pasando ----------
 // Pasan todos los productos con foto, los más nuevos primero.
@@ -125,7 +142,7 @@ function cardHTML(p) {
         <button type="button" class="btn btn-admin danger" data-delete-product="${attr(p.id)}">🗑 Borrar</button>
       </div>
       <button type="button" class="card-cover" data-detail="${attr(p.id)}" aria-label="Ver detalles de ${escapeHTML(p.title)}">
-        ${coverHTML(p)}${p.img2 ? `<span class="two-photos">📖 2 fotos</span>` : ""}
+        ${coverHTML(p)}${p.img2 ? `<span class="two-photos">📖 Ver por dentro</span>` : ""}
         ${p.video ? '<span class="video-badge">▶ Con vídeo</span>' : ""}
       </button>
       <div class="buy-box">
@@ -258,10 +275,29 @@ function initStrip() {
 
 // ---------- Detalle de producto ----------
 let detailId = null;
-let detailSide = "front";      // "front" = portada · "back" = contraportada
+let detailSide = "front";      // "front" = portada · "back" = foto del interior
+let flipTimer;
+const FLIP_SECONDS = 4;        // cada cuántos segundos cambia entre portada e interior
+function setSide(side) {
+  detailSide = side;
+  const box = $("#productDetail");
+  box.querySelectorAll(".pd-flip .photo").forEach((img) => img.classList.toggle("is-on", img.dataset.face === side));
+  box.querySelectorAll("[data-side]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.side === side)));
+  const on = box.querySelector(".pd-flip .photo.is-on");
+  if (on) box.querySelector(".pd-flip").href = on.getAttribute("src");
+}
+function startFlip() {
+  clearInterval(flipTimer);
+  if (!byId(detailId)?.img2) return;
+  flipTimer = setInterval(() => {
+    if (!$("#productDialog").open) return clearInterval(flipTimer);
+    setSide(detailSide === "front" ? "back" : "front");
+  }, FLIP_SECONDS * 1000);
+}
 function openDetail(id) {
   detailId = id;
   detailSide = "front";
+  startFlip();
   renderDetail();
   $("#productDialog").showModal();
 }
@@ -278,14 +314,14 @@ function renderDetail() {
       ${p.img2 ? `
       <div class="side-switch" role="group" aria-label="Elegir foto">
         <button type="button" data-side="front" aria-pressed="${detailSide === "front"}">Portada</button>
-        <button type="button" data-side="back" aria-pressed="${detailSide === "back"}">Contraportada</button>
-      </div>` : ""}
-      ${(() => {
-        const back = detailSide === "back" && p.img2;
-        const src = back ? p.img2 : p.img;
-        const img = p.img ? `<img class="photo" src="${attr(src)}" alt="${back ? "Contraportada" : "Portada"} de ${escapeHTML(p.title)}">` : coverHTML(p);
-        return `<a class="pd-cover" href="${attr(src)}" target="_blank" rel="noopener" title="Ver la foto en grande">${img}<span class="zoom-hint">🔍 Ver en grande</span></a>`;
-      })()}
+        <button type="button" data-side="back" aria-pressed="${detailSide === "back"}">Por dentro</button>
+      </div>
+      <a class="pd-cover pd-flip" href="${attr(detailSide === "back" ? p.img2 : p.img)}" target="_blank" rel="noopener" title="Ver la foto en grande">
+        <img class="photo ${detailSide === "front" ? "is-on" : ""}" data-face="front" src="${attr(p.img)}" alt="Portada de ${escapeHTML(p.title)}">
+        <img class="photo ${detailSide === "back" ? "is-on" : ""}" data-face="back" src="${attr(p.img2)}" alt="Páginas del interior de ${escapeHTML(p.title)}">
+        <span class="zoom-hint">🔍 Ver en grande</span>
+      </a>` : `
+      <a class="pd-cover" href="${attr(p.img)}" target="_blank" rel="noopener" title="Ver la foto en grande">${coverHTML(p)}<span class="zoom-hint">🔍 Ver en grande</span></a>`}
       <div class="buy-box pd-buy">
         <div class="card-price"><span class="price">${fmt(p.price)}</span>${stockHTML(p)}</div>
         ${buyControlsHTML(p, "btn-lg")}
@@ -514,7 +550,7 @@ document.addEventListener("click", (e) => {
   if (d.dec) return setQty(d.dec, (cart[d.dec] || 0) - 1);
   if (d.remove) return setQty(d.remove, 0);
   if (d.detail) { e.stopPropagation(); return openDetail(d.detail); }
-  if (d.side) { detailSide = d.side; return renderDetail(); }
+  if (d.side) { setSide(d.side); return startFlip(); }   // al pulsar, el cambio automático vuelve a empezar
 
   if (el.id === "openCart" || "openCart" in d) {
     document.querySelectorAll("dialog[open]").forEach((dlg) => dlg.close());

@@ -15,7 +15,7 @@ Mientras se prepara la tienda, quien entra en la web ve **solo una página de «
 - Una tira de portadas **solo para mirar**, sin precios.
 - Abajo del todo, el botón **«Editar»**.
 
-**La tienda sigue preparada, pero escondida** (`tienda.html`). Solo la ve quien pulsa «Editar» y pone la contraseña; allí puedes seguir añadiendo productos y fotos. Si otra persona intenta abrir `/tienda`, vuelve a la página de «Muy pronto». Las portadas que subes en la tienda también salen en la animación. Mientras haya menos de 3 tebeos subidos, la animación usa las fotos de la carpeta `img/` (las portadas de prueba del principio); con 3 o más, usa las tuyas.
+**La tienda sigue preparada, pero escondida** (`tienda.html`). Solo la ve quien pulsa «Editar» y pone la contraseña; allí puedes seguir añadiendo productos y fotos. Si otra persona intenta abrir `/tienda`, vuelve a la página de «Muy pronto». Las portadas que subes en la tienda también salen en la animación. La animación usa las portadas de los almanaques.
 
 **Para abrir la tienda al público:** en `functions/_middleware.js` cambia `TIENDA_ABIERTA = false` por `true` y pon la tienda como portada (renombra `tienda.html` a `index.html`). O pídelo y se hace en un momento.
 
@@ -33,11 +33,11 @@ De arriba abajo:
 4. **Reediciones**: Almanaques, Colecciones e Historias independientes.
 5. **Cómics originales**: Chito y Otros.
 
-   **Ahora todas las secciones están vacías** (los 13 tebeos de prueba se quitaron el 14-12-2026). Los tebeos de verdad se añaden desde el modo edición. Mientras una sección no tiene tebeos, muestra «Próximamente».
+   **Ahora hay 10 almanaques** (desde el 14-12-2026), todos a **8 €** y con **5 unidades**: Julio y Ricardo 1946, El Pequeño Luchador 1950, 1952 y 1955, Jorge y Fernando 1950 y 1951, El Hombre de Piedra 1953 y 1956, y Pantera Negra 1957 y 1960. Sus fotos están en `img/almanaques/` (una de la portada y otra del interior de cada uno). El resto de secciones muestran «Próximamente» hasta que tengan tebeos.
 6. **Cómo comprar** (3 pasos) y **Preguntas frecuentes**.
 7. **Pie** con el contacto, los enlaces legales y el botón **«Editar»**.
 
-Al pulsar un tebeo se abre su **ficha**, con la foto en grande y el botón de compra. Si el tebeo tiene **contraportada**, arriba de la foto salen dos botones grandes, **«Portada»** y **«Contraportada»**, para pasar de una a otra; y en su tarjeta aparece la etiqueta «📖 2 fotos».
+Al pulsar un tebeo se abre su **ficha**, con la foto en grande y el botón de compra. Si el tebeo tiene **foto del interior**, la ficha va **alternando sola la portada y el interior cada 4 segundos**, con un fundido. Arriba hay dos botones grandes, **«Portada»** y **«Por dentro»**, para elegir una. En su tarjeta aparece la etiqueta «📖 Ver por dentro». (Los segundos se cambian en `app.js`, en `FLIP_SECONDS`.)
 
 ### El carrito
 
@@ -56,7 +56,7 @@ Abajo del todo de la página hay un botón discreto **«Editar»**. Al pulsarlo 
 
 Con la contraseña correcta se entra en el **modo edición**. Abajo aparece una barra negra con **«＋ Añadir producto»**, **«＋ Nueva sección»** y **«Salir»**.
 
-- **Añadir un producto** (tebeo, lámina, cómic…): foto de la **portada** (desde el móvil se puede hacer en el momento), foto de la **contraportada** si quieres, vídeo si quieres, título, sección, precio, unidades, año y descripción. Pulsa **«💾 Guardar»** y ya está en la tienda.
+- **Añadir un producto** (tebeo, lámina, cómic…): foto de la **portada** (desde el móvil se puede hacer en el momento), una **foto del interior** si quieres, vídeo si quieres, título, sección, precio, unidades, año y descripción. Pulsa **«💾 Guardar»** y ya está en la tienda.
 - **Cambiar o borrar** un producto: cada tarjeta tiene sus botones **«✏️ Editar»** y **«🗑 Borrar»**.
 - **Secciones**: con **«＋ Nueva sección»** creas una nueva, por ejemplo «Láminas». Cada sección tiene los botones **«＋ Añadir aquí»** y **«✏️ Sección»**. Una sección solo se puede borrar cuando está vacía.
 - Todo se guarda al momento en internet y lo ven todos los visitantes. No hace falta tocar archivos.
@@ -110,7 +110,9 @@ Haz **doble clic en `index.html`** (página de «Muy pronto») o en `tienda.html
 Lo más cómodo es el **modo edición** (ver arriba). Lo de esta sección es para cambiar archivos a mano; casi todo está al **principio de `app.js`**.
 
 ### Añadir tebeos, cambiar precios o stock
-Todo se hace **desde el modo edición de la web** (botón «Editar» abajo del todo): cada tebeo tiene su foto de portada, su contraportada (opcional), su precio y sus unidades. Ya no hace falta tocar `app.js`.
+Todo se hace **desde el modo edición de la web** (botón «Editar» abajo del todo): cada tebeo tiene su foto de portada, su foto del interior (opcional), su precio y sus unidades. No hace falta tocar `app.js`.
+
+Los 10 almanaques de partida están escritos en `app.js` (lista `PRODUCTS`) y en `functions/_lib/catalogo-inicial.js` (la copia que usa el cobro). **La primera vez que guardes algo desde el modo edición, el catálogo pasa a vivir en Cloudflare** y desde entonces solo se cambia desde la web.
 
 Con **3 unidades o menos** aparece el aviso «¡Solo quedan…!». Con **0** aparece «Agotado». Cuando alguien paga con Stripe, las unidades bajan solas.
 

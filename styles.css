@@ -542,7 +542,11 @@ body.is-admin .edit-link { display: none; }
   .upload-box { justify-content: center; }
 }
 
-/* ---------- Portada y contraportada ---------- */
+/* ---------- Portada y foto del interior (se alternan solas con un fundido) ---------- */
+.pd-flip { display: grid; }
+.pd-flip .photo { grid-area: 1 / 1; place-self: center; opacity: 0; transition: opacity .9s ease; }
+.pd-flip .photo.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pd-flip .photo { transition: none; } }
 .two-photos { position: absolute; top: .6rem; left: .6rem; z-index: 1; background: var(--ink); color: #fff;
   border-radius: 999px; padding: .25rem .8rem; font-size: .85rem; font-weight: 700; }
 .side-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: .7rem; background: #f4f4f1; }
