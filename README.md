@@ -23,7 +23,7 @@ De arriba abajo:
 4. **Reediciones**: Almanaques, Colecciones e Historias independientes.
 5. **Cómics originales**: Chito y Otros.
 
-   **Ahora hay 10 almanaques** (desde el 14-12-2026), todos a **8 €** y con **5 unidades**: Julio y Ricardo 1946, El Pequeño Luchador 1950, 1952 y 1955, Jorge y Fernando 1950 y 1951, El Hombre de Piedra 1953 y 1956, y Pantera Negra 1957 y 1960. Sus fotos están en `img/almanaques/` (una de la portada y otra del interior de cada uno). El resto de secciones muestran «Próximamente» hasta que tengan tebeos.
+   **Ahora hay 20 almanaques** (desde el 14-12-2026), todos a **8 €** y con **5 unidades**: Julio y Ricardo 1944 y 1946, El Pequeño Luchador 1950, 1952 y 1955, Jorge y Fernando 1950 y 1951, El Hombre de Piedra 1953 y 1956, Chispita 1953 y 1957, El As de Espadas 1955, El Espadachín Enmascarado 1956, Juan Centella 1956, Pantera Negra 1957 y 1960, El Pequeño Héroe 1958 y 1959, Puño de Hierro 1958 y Almanaques Unidos 1961 (Rayo de la Selva y Piel de Lobo). Sus fotos están en `img/almanaques/` (una de la portada y otra del interior de cada uno). El resto de secciones muestran «Próximamente» hasta que tengan tebeos.
 6. **«Un adelanto de lo que llega…»**: una sola fila de portadas un poco inclinadas que pasan despacio. Al pulsar una se abre su ficha. Se para al pasar el ratón por encima.
 7. **Cómo comprar** (3 pasos) y **Preguntas frecuentes**.
 8. **Pie** con el contacto, los enlaces legales y el botón **«Editar»**.
@@ -102,7 +102,7 @@ Lo más cómodo es el **modo edición** (ver arriba). Lo de esta sección es par
 ### Añadir tebeos, cambiar precios o stock
 Todo se hace **desde el modo edición de la web** (botón «Editar» abajo del todo): cada tebeo tiene su foto de portada, su foto del interior (opcional), su precio y sus unidades. No hace falta tocar `app.js`.
 
-Los 10 almanaques de partida están escritos en `app.js` (lista `PRODUCTS`) y en `functions/_lib/catalogo-inicial.js` (la copia que usa el cobro). **La primera vez que guardes algo desde el modo edición, el catálogo pasa a vivir en Cloudflare** y desde entonces solo se cambia desde la web.
+Los 20 almanaques de partida están escritos en `app.js` (lista `PRODUCTS`) y en `functions/_lib/catalogo-inicial.js` (la copia que usa el cobro). **La primera vez que guardes algo desde el modo edición, el catálogo pasa a vivir en Cloudflare** y desde entonces solo se cambia desde la web.
 
 Con **3 unidades o menos** aparece el aviso «¡Solo quedan…!». Con **0** aparece «Agotado». Cuando alguien paga con Stripe, las unidades bajan solas.
 

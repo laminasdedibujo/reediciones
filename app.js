@@ -41,16 +41,26 @@ const ALM = (id, year, title, interior, short) => ({
   short, long: `Reedición facsímil del ${title}, con su portada a todo color y sus historietas en blanco y negro.${interior ? ` Dentro, entre otras, la aventura «${interior}».` : ""}`
 });
 let PRODUCTS = [
+  ALM("julio-y-ricardo-1944", 1944, "Aventuras extraordinarias de Julio y Ricardo, con almanaque para 1944", "", "Julio y Ricardo contra una banda de contrabandistas, entre tabernas y barcos."),
   ALM("julio-y-ricardo-1946", 1946, "Almanaque Julio y Ricardo para 1946", "El explorador perdido", "Julio y Ricardo, en busca de un explorador perdido en la selva."),
   ALM("pequeno-luchador-1950", 1950, "Almanaque El Pequeño Luchador 1950", "Una aventura de Fred y «Matón»", "Fred y «Matón» en el Oeste, entre indios iroqueses."),
   ALM("jorge-y-fernando-1950", 1950, "Almanaque Jorge y Fernando 1950", "", "Jorge y Fernando, aventuras en la selva africana."),
   ALM("jorge-y-fernando-1951", 1951, "Almanaque Jorge y Fernando 1951", "", "Jorge y Fernando, a lomos de un elefante en plena jungla."),
   ALM("pequeno-luchador-1952", 1952, "Almanaque El Pequeño Luchador 1952", "Aguas turbulentas", "Tiroteo en el Oeste con El Pequeño Luchador y «Matón»."),
   ALM("hombre-de-piedra-1953", 1953, "Almanaque de El Hombre de Piedra 1953", "El monstruo", "Purk, El Hombre de Piedra, contra un monstruo de la selva."),
+  ALM("chispita-1953", 1953, "Almanaque Chispita 1953", "En la selva del terror", "Chispita sueña que viaja a la selva africana con Relámpago."),
   ALM("pequeno-luchador-1955", 1955, "Almanaque El Pequeño Luchador 1955", "El Búfalo Negro", "El Pequeño Luchador frente al bandido Búfalo Negro."),
+  ALM("as-de-espadas-1955", 1955, "Almanaque El As de Espadas 1955", "El hombre de la diligencia", "El As de Espadas contra los bandidos. Con historietas cómicas."),
   ALM("hombre-de-piedra-1956", 1956, "Almanaque El Hombre de Piedra 1956", "El rey monstruo", "El Hombre de Piedra se enfrenta al monstruoso hombre-tiburón."),
+  ALM("espadachin-enmascarado-1956", 1956, "Almanaque El Espadachín Enmascarado 1956", "El pájaro nocturno", "El Espadachín Enmascarado, espada en mano, contra los traidores."),
+  ALM("juan-centella-1956", 1956, "Almanaque Juan Centella 1956", "", "Juan Centella, el forzudo justiciero, en una aventura del Oeste."),
   ALM("pantera-negra-1957", 1957, "Almanaque Pantera Negra de 1957", "El volcán rojo", "Pantera Negra dentro de un volcán. Con pasatiempos y «Cómo aprender a dibujar»."),
-  ALM("pantera-negra-1960", 1960, "Almanaque Pantera Negra 1960", "", "Pantera Negra y su pantera, aventuras en la jungla.")
+  ALM("chispita-1957", 1957, "Almanaque Chispita 1957", "¿Cuál de los dos?", "Chispita a caballo, en busca de un fuerte en ruinas."),
+  ALM("pequeno-heroe-1958", 1958, "Almanaque El Pequeño Héroe 1958", "", "Miki, el Pequeño Héroe, con los Rangers de Nevada."),
+  ALM("puno-de-hierro-1958", 1958, "Almanaque Puño de Hierro 1958", "La última gesta", "Puño de Hierro a capa y espada. Con «Pepe el Escultorcete» y más historietas."),
+  ALM("pequeno-heroe-1959", 1959, "Almanaque Pequeño Héroe 1959", "", "El capitán Miki, ranger, contra los ladrones de una mina de oro."),
+  ALM("pantera-negra-1960", 1960, "Almanaque Pantera Negra 1960", "", "Pantera Negra y su pantera, aventuras en la jungla."),
+  ALM("almanaques-unidos-1961", 1961, "Almanaques Unidos 1961: Rayo de la Selva y Piel de Lobo", "El bisonte blanco", "Rayo de la Selva y Piel de Lobo, dos héroes en un mismo almanaque.")
 ].map((p) => ({ price: 8, stock: 5, ...p }));
 
 // ---------- Tira de portadas que van pasando ----------

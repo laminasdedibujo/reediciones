@@ -145,7 +145,7 @@ img { max-width: 100%; }
 @media (max-width: 640px) { .category.is-empty { display: none; } }
 
 /* ---------- Tira de portadas que van pasando (tercio inferior) ---------- */
-.strip { flex: 1 1 0; min-height: 210px; background: transparent; display: flex; flex-direction: column; overflow: hidden; }
+.strip { flex: 1 1 0; min-height: 210px; background: #161412; display: flex; flex-direction: column; overflow: hidden; }
 .strip-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; padding: 14px 0 6px; }
 .strip-track { display: flex; gap: 22px; height: 100%; width: max-content; animation: strip-move var(--duration, 50s) linear infinite; }
 .strip-viewport.is-touching .strip-track, .strip-viewport.is-paused .strip-track { animation-play-state: paused; }
@@ -154,18 +154,18 @@ img { max-width: 100%; }
   height: 100%; padding: 0; border: 0; background: none; cursor: pointer; flex: none;
   display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .2s ease;
 }
-.strip-item img { flex: none; height: calc(100% - 2.2rem); width: auto; display: block; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 12px 24px -12px rgba(0,0,0,.55); }
+.strip-item img { flex: none; height: calc(100% - 2.2rem); width: auto; display: block; border-radius: 10px; box-shadow: 0 12px 26px -10px rgba(0,0,0,.8); }
 .strip-item:hover, .strip-item:focus-visible { transform: translateY(-4px) scale(1.03); }
 .strip-price {
   flex: none; white-space: nowrap;
   background: #ffd60a; color: #111; font-weight: 800; font-size: .9rem; padding: .2rem .8rem;
-  border-radius: 999px; box-shadow: inset 0 0 0 2px #111, 0 4px 10px rgba(0,0,0,.15);
+  border-radius: 999px; box-shadow: inset 0 0 0 2px #111, 0 4px 10px rgba(0,0,0,.4);
 }
-.strip-bar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .45rem clamp(1rem, 3vw, 2rem); color: var(--ink); }
+.strip-bar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .45rem clamp(1rem, 3vw, 2rem); color: #fff; }
 .strip-hint { margin: 0; font-weight: 700; font-size: 1rem; }
 .strip-toggle {
   border: 0; border-radius: 999px; padding: .4rem 1.1rem; min-height: 46px;
-  background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); font-weight: 700; cursor: pointer; white-space: nowrap; font-size: .95rem;
+  background: #fff; color: var(--ink); font-weight: 700; cursor: pointer; white-space: nowrap; font-size: .95rem;
 }
 
 /* ---------- Grupos y secciones del catálogo ---------- */
