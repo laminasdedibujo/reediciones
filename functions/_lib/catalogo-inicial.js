@@ -142,5 +142,75 @@ export const CATALOGO_INICIAL = [
     "img": "img/almanaques/almanaques-unidos-1961-portada.jpg",
     "price": 8,
     "stock": 5
+  },
+  {
+    "id": "inf-blancanieves",
+    "title": "Blancanieves y los siete enanitos",
+    "img": "img/infantiles/blancanieves-portada.jpg",
+    "price": 8,
+    "stock": 5
+  },
+  {
+    "id": "inf-covadonga",
+    "title": "Covadonga: La cueva del milagro",
+    "img": "img/infantiles/covadonga-portada.jpg",
+    "price": 8,
+    "stock": 5
+  },
+  {
+    "id": "inf-macana-en-el-oeste",
+    "title": "Macana en el Oeste",
+    "img": "img/infantiles/macana-en-el-oeste-portada.jpg",
+    "price": 8,
+    "stock": 5
+  },
+  {
+    "id": "inf-en-busca-de-la-flor",
+    "title": "En busca de la flor",
+    "img": "img/infantiles/en-busca-de-la-flor-portada.jpg",
+    "price": 8,
+    "stock": 5
+  },
+  {
+    "id": "inf-el-formidable-melon",
+    "title": "El formidable Melón",
+    "img": "img/infantiles/el-formidable-melon-portada.jpg",
+    "price": 8,
+    "stock": 5
+  },
+  {
+    "id": "inf-carrera-pedestre",
+    "title": "Carrera pedestre",
+    "img": "img/infantiles/carrera-pedestre-portada.jpg",
+    "price": 8,
+    "stock": 5
+  },
+  {
+    "id": "inf-tontolote-barbudo",
+    "title": "Tontolote barbudo",
+    "img": "img/infantiles/tontolote-barbudo-portada.jpg",
+    "price": 8,
+    "stock": 5
+  },
+  {
+    "id": "inf-carreras-de-galgos",
+    "title": "Carreras de galgos",
+    "img": "img/infantiles/carreras-de-galgos-portada.jpg",
+    "price": 8,
+    "stock": 5
+  },
+  {
+    "id": "inf-la-senora-trompa",
+    "title": "La Sra. Trompa",
+    "img": "img/infantiles/la-senora-trompa-portada.jpg",
+    "price": 8,
+    "stock": 5
+  },
+  {
+    "id": "inf-maquina-canon",
+    "title": "Máquina cañón",
+    "img": "img/infantiles/maquina-canon-portada.jpg",
+    "price": 8,
+    "stock": 5
   }
 ];

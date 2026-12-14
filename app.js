@@ -8,8 +8,8 @@
 const GROUPS = [
   { id: "reediciones", eyebrow: "Catálogo", title: "Reediciones",
     desc: "Copias nuevas y fieles de los tebeos originales. Pulsa «Comprar» en los que quieras." },
-  { id: "originales", eyebrow: "Para los pequeños", title: "Cómics infantiles",
-    desc: "Tebeos para los más pequeños de la casa." },
+  { id: "originales", eyebrow: "Catálogo", title: "Cómics infantiles",
+    desc: "Pulsa «Comprar» en los que quieras." },
   { id: "extra", eyebrow: "Más cosas", title: "Láminas y más",
     desc: "Láminas, ilustraciones y otros artículos." }
 ];
@@ -25,16 +25,20 @@ let SECTIONS = [
     desc: "Series de cuadernos de aventuras para leer de principio a fin." },
   { id: "historias", group: "reediciones", title: "Historias independientes", shape: "vertical",
     desc: "Aventuras completas en un solo cuaderno." },
-  { id: "chito", group: "originales", title: "Chito", shape: "vertical",
-    desc: "Los tebeos de Chito." },
-  { id: "otros", group: "originales", title: "Otros", shape: "vertical",
-    desc: "Otros tebeos infantiles de la época." }
+  { id: "otros", group: "originales", title: "Tebeos infantiles de la época", shape: "horizontal",
+    desc: "Cuadernillos de historietas, con su portada a todo color y sus viñetas en blanco y negro." }
 ];
 
 // ---------- Catálogo (edita aquí productos, precios y stock) ----------
 // Catálogo de partida. En cuanto se guarda algo desde el modo edición de la web
 // («Editar» abajo del todo), manda lo guardado y esta lista deja de usarse.
 // img = portada · img2 = foto del interior (en la ficha se van alternando solas)
+// Cómics infantiles (cuadernillos apaisados): sección «otros» de «Cómics infantiles»
+const INF = (id, title, series, short) => ({
+  id: `inf-${id}`, section: "otros", title, series,
+  img: `img/infantiles/${id}-portada.jpg`, img2: `img/infantiles/${id}-interior.jpg`,
+  short, long: `Reedición facsímil del cuadernillo infantil «${title}», con su portada a todo color y sus historietas en blanco y negro.`
+});
 const ALM = (id, year, title, interior, short) => ({
   id: `alm-${id}`, section: "almanaques", year, title,
   img: `img/almanaques/${id}-portada.jpg`, img2: `img/almanaques/${id}-interior.jpg`,
@@ -60,7 +64,17 @@ let PRODUCTS = [
   ALM("puno-de-hierro-1958", 1958, "Almanaque Puño de Hierro 1958", "La última gesta", "Puño de Hierro a capa y espada. Con «Pepe el Escultorcete» y más historietas."),
   ALM("pequeno-heroe-1959", 1959, "Almanaque Pequeño Héroe 1959", "", "El capitán Miki, ranger, contra los ladrones de una mina de oro."),
   ALM("pantera-negra-1960", 1960, "Almanaque Pantera Negra 1960", "", "Pantera Negra y su pantera, aventuras en la jungla."),
-  ALM("almanaques-unidos-1961", 1961, "Almanaques Unidos 1961: Rayo de la Selva y Piel de Lobo", "El bisonte blanco", "Rayo de la Selva y Piel de Lobo, dos héroes en un mismo almanaque.")
+  ALM("almanaques-unidos-1961", 1961, "Almanaques Unidos 1961: Rayo de la Selva y Piel de Lobo", "El bisonte blanco", "Rayo de la Selva y Piel de Lobo, dos héroes en un mismo almanaque."),
+  INF("blancanieves", "Blancanieves y los siete enanitos", "Gran colección de aventuras gráficas", "El cuento de siempre, en viñetas: Blancanieves en la casita de los enanitos."),
+  INF("covadonga", "Covadonga: La cueva del milagro", "", "Santiago y Javier, caballeros cristianos, en la batalla de Covadonga."),
+  INF("macana-en-el-oeste", "Macana en el Oeste", "", "Macana se las ve con Pepito, el matón más matón del Oeste."),
+  INF("en-busca-de-la-flor", "En busca de la flor", "Biblioteca Infantil", "Rabanito y Pimiento rescatan a Cebollita de las berenjenas salvajes."),
+  INF("el-formidable-melon", "El formidable Melón", "Biblioteca Infantil", "El fanfarrón Melón contra Rabanito, Cebollita y Pimiento."),
+  INF("carrera-pedestre", "Carrera pedestre", "Biblioteca Infantil", "Rabanito gana la carrera, aunque Pimiento le prepare mil trucos."),
+  INF("tontolote-barbudo", "Tontolote barbudo", "Colección Acrobática Infantil", "Tontolote y Pirulo, payasos de circo, entre osos y elefantes."),
+  INF("carreras-de-galgos", "Carreras de galgos", "Colección Acrobática Infantil", "Tontolote y Pirulo armando lío en las carreras de galgos."),
+  INF("la-senora-trompa", "La Sra. Trompa", "Biblioteca especial para niños", "Hipo y Monito ayudan a la señora Trompa, una elefanta muy rica."),
+  INF("maquina-canon", "Máquina cañón", "Biblioteca especial para niños", "Hipo, Monito y sus amigos con una máquina que dispara a lo loco.")
 ].map((p) => ({ price: 8, stock: 5, ...p }));
 
 // ---------- Tira de portadas que van pasando ----------
