@@ -18,9 +18,9 @@ El pago con tarjeta funcionará cuando la web esté publicada en Cloudflare y te
 De arriba abajo:
 
 1. **Cabecera**: el menú, con letra grande, y el **carrito**. En móviles, tablets y portátiles pequeños, el menú se abre con el botón **«☰ Menú»**.
-2. **Portada** (dos tercios de la primera pantalla): el titular y **una tarjeta grande por tipo de tebeo** (Almanaques, Colecciones, Historias independientes, Cómics infantiles y las que añadas). Al pulsar una, la página baja a esa sección.
+2. **Portada** (dos tercios de la primera pantalla): el titular y **una tarjeta grande por tipo de tebeo** (Almanaques, Colecciones, Aventuras completas, Cómics infantiles y las que añadas). Al pulsar una, la página baja a esa sección.
 3. **Tira de portadas** (el tercio de abajo): varias portadas en fila que van pasando despacio, cada una con su precio. Al pulsar una se abre su ficha para comprarla. Se para al pasar el ratón por encima y tiene un botón de **Pausa**.
-4. **Reediciones**: Almanaques, Colecciones e Historias independientes.
+4. **Reediciones**: Almanaques, Colecciones e Aventuras completas.
 5. **Cómics infantiles**: Tebeos infantiles de la época (10 cuadernillos a 3 €, 5 unidades, portada e interior; fotos en `img/infantiles/`).
 
    **Ahora hay 20 almanaques** (desde el 14-12-2026), todos a **8 €** y con **5 unidades**: Julio y Ricardo 1944 y 1946, El Pequeño Luchador 1950, 1952 y 1955, Jorge y Fernando 1950 y 1951, El Hombre de Piedra 1953 y 1956, Chispita 1953 y 1957, El As de Espadas 1955, El Espadachín Enmascarado 1956, Juan Centella 1956, Pantera Negra 1957 y 1960, El Pequeño Héroe 1958 y 1959, Puño de Hierro 1958 y Almanaques Unidos 1961 (Rayo de la Selva y Piel de Lobo). Sus fotos están en `img/almanaques/` (una de la portada y otra del interior de cada uno). El resto de secciones muestran «Próximamente» hasta que tengan tebeos.
@@ -194,7 +194,7 @@ Mientras no esté puesta la clave, el botón de pagar dice «El pago con tarjeta
 - [ ] **Crear la cuenta de Stripe y poner las claves en Cloudflare** (ver «Conectar Stripe»). Probar primero en modo de prueba.
 - [ ] **Poner tu contacto real** en el pie: correo y teléfono.
 - [ ] **Revisar el stock real** de cada tebeo; ahora todos tienen 10. Se puede hacer desde el modo edición.
-- [ ] **Añadir tebeos** a Historias independientes.
+- [ ] **Añadir tebeos** a Aventuras completas.
 - [ ] **Publicar en Cloudflare** (con KV, R2 y la contraseña) y, si quieres, conectar el dominio *reediciones.com*.
 - [ ] Escribir las páginas de **aviso legal, privacidad y envíos y devoluciones**, que son obligatorias para vender en España.
 - [ ] Revisar los **derechos de reedición** de los tebeos que se venden.

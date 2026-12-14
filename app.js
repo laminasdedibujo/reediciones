@@ -23,8 +23,8 @@ let SECTIONS = [
     desc: "Los números especiales de cada año, con sus portadas a todo color." },
   { id: "colecciones", group: "reediciones", title: "Colecciones", shape: "horizontal",
     desc: "Series de cuadernos de aventuras para leer de principio a fin." },
-  { id: "historias", group: "reediciones", title: "Historias independientes", shape: "vertical",
-    desc: "Aventuras completas en un solo cuaderno." },
+  { id: "historias", group: "reediciones", title: "Aventuras completas", shape: "vertical",
+    desc: "Una aventura entera en un solo cuaderno." },
   { id: "otros", group: "originales", title: "Tebeos infantiles de la época", shape: "horizontal",
     desc: "Cuadernillos de historietas, con su portada a todo color y sus viñetas en blanco y negro." }
 ];
