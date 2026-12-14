@@ -34,8 +34,8 @@ Al pulsar un tebeo se abre su **ficha**, con la foto en grande y el botón de co
 
 - Al pulsar **«Añadir al carrito»**, el botón cambia a **− 1 +** para elegir la cantidad.
 - El carrito está arriba a la derecha y muestra cuántos tebeos llevas.
-- Muestra el total y cuánto falta para el **envío gratis (desde 40 €)**.
-- **Finalizar compra** muestra el resumen y un botón amarillo **«Pagar de forma segura»** que lleva a la página de pago de **Stripe**. Allí el cliente pone su dirección, elige envío estándar o urgente, escribe su **cupón de descuento** si tiene, y paga. No hace falta registrarse.
+- Muestra el subtotal, el envío (7 €) y el total.
+- **Finalizar compra** muestra el resumen, pide el **código postal** (solo España peninsular) y un botón amarillo **«Pagar de forma segura»** que lleva a la página de pago de **Stripe**. Allí el cliente pone su dirección, escribe su **cupón de descuento** si tiene, y paga. No hace falta registrarse.
 - Al pagar vuelve a la tienda con un «¡Gracias!», y Stripe le manda un correo con el recibo.
 - El carrito se guarda aunque se cierre la página.
 
@@ -114,11 +114,13 @@ La tira muestra **todos los productos que tienen foto**, primero los más nuevos
 Se crean solas: una por cada sección, con sus portadas, cuántos productos tiene y el precio. Todas las secciones de «Cómics infantiles» se juntan en una sola tarjeta. En el móvil, las secciones vacías no salen arriba, para que no estorben.
 
 ### Cambiar el envío
-Está en **dos sitios** y hay que cambiar los dos igual:
-- `app.js` (lo que ve el cliente en el carrito): `FREE_SHIPPING_FROM = 40` y `SHIPPING`.
-- `functions/_lib/stripe.js` (lo que de verdad se cobra): `FREE_SHIPPING_FROM` y `SHIPPING`.
 
-Ahora: estándar 3,95 € (gratis desde 40 €) y urgente 6,95 €. Solo se envía a España.
+El envío está en dos sitios, y hay que cambiar los dos:
+- `app.js` (lo que ve el cliente en el carrito): `SHIPPING_COST`.
+- `functions/_lib/stripe.js` (lo que de verdad se cobra): `SHIPPING`.
+
+Ahora: **envío estándar de 7 € por pedido**, sin envío gratis y **solo a la España peninsular**. No se promete ningún plazo de entrega.
+Antes de pagar, la web pide el código postal y no deja seguir si es de Baleares (07), Canarias (35 y 38), Ceuta (51) o Melilla (52). Stripe no permite limitar la dirección por provincias, así que si alguien escribe luego otra dirección en la página de pago, el pedido queda guardado con la marca «revisar» para que lo compruebes (y devuelvas el dinero si hace falta).
 
 ### Cambiar textos, contacto o preguntas
 En `index.html`. El contacto está al final, en el pie de página (`<footer>`).

@@ -81,8 +81,14 @@ let PRODUCTS = [
 // Pasan todos los productos con foto, los más nuevos primero.
 const STRIP = { secondsPerCover: 4 };
 
-const FREE_SHIPPING_FROM = 40;
-const SHIPPING = { estandar: { label: "Estándar (24/48 h)", price: 3.95 }, urgente: { label: "Urgente (24 h)", price: 6.95 } };
+// Envío: 7 € por pedido, solo a la España peninsular (igual en functions/_lib/stripe.js)
+const SHIPPING_COST = 7;
+const isPeninsular = (cp) => {
+  const c = String(cp || "").replace(/\s/g, "");
+  if (!/^\d{5}$/.test(c)) return false;
+  const prov = Number(c.slice(0, 2));
+  return prov >= 1 && prov <= 50 && ![7, 35, 38].includes(prov);
+};
 const STORAGE_KEY = "kiosco-carrito";
 
 // ---------- Utilidades ----------
@@ -369,15 +375,14 @@ function renderDetail() {
       ${p.video ? `<video class="pd-video" src="${attr(p.video)}" controls playsinline preload="metadata"></video>` : ""}
       <ul class="pd-specs">
         <li><strong>Formato:</strong> ${({ originales: "Cómic infantil", reediciones: "Reedición facsímil" })[sectionOf(p)?.group] || escapeHTML(sectionOf(p)?.title || "")}</li>
-        <li><strong>Envío:</strong> 24/48 h · gratis desde ${fmt(FREE_SHIPPING_FROM)}</li>
+        <li><strong>Envío:</strong> ${fmt(SHIPPING_COST)} por pedido · solo España peninsular</li>
       </ul>
     </div>`;
 }
 
 // ---------- Carrito ----------
-function shippingCost(method = "estandar") {
-  if (subtotal() >= FREE_SHIPPING_FROM && method === "estandar") return 0;
-  return SHIPPING[method].price;
+function shippingCost() {
+  return SHIPPING_COST;
 }
 
 function renderCart() {
@@ -424,20 +429,13 @@ function renderCart() {
   }).join("")}</ul>`;
 
   const sub = subtotal();
-  const missing = Math.max(0, FREE_SHIPPING_FROM - sub);
-  const progress = Math.min(100, (sub / FREE_SHIPPING_FROM) * 100);
   const ship = shippingCost();
 
   foot.innerHTML = `
-    <div class="ship-progress">
-      <p>${missing > 0
-        ? `Te faltan <strong>${fmt(missing)}</strong> para el <strong>envío gratis</strong>`
-        : `🎉 ¡Tienes <strong>envío gratis</strong>!`}</p>
-      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}" aria-label="Progreso hacia el envío gratis"><span style="width:${progress}%"></span></div>
-    </div>
+    <p class="ship-note">🚚 Envío a la <strong>España peninsular</strong>: ${fmt(ship)} por pedido, compres lo que compres.</p>
     <dl class="totals">
       <div><dt>Subtotal (${count} ${count === 1 ? "artículo" : "artículos"})</dt><dd>${fmt(sub)}</dd></div>
-      <div><dt>Envío estándar</dt><dd>${ship === 0 ? "Gratis" : fmt(ship)}</dd></div>
+      <div><dt>Envío</dt><dd>${fmt(ship)}</dd></div>
       <div class="grand"><dt>Total</dt><dd>${fmt(sub + ship)}</dd></div>
     </dl>
     <p class="tax-note">IVA incluido</p>
@@ -452,16 +450,16 @@ function openCheckout() {
   $("#checkoutDialog").showModal();
 }
 
-function orderSummaryHTML(method) {
+function orderSummaryHTML() {
   const sub = subtotal();
-  const ship = shippingCost(method);
+  const ship = shippingCost();
   return `
     <ul class="summary-list">
       ${Object.entries(cart).map(([id, q]) => `<li><span>${q} × ${escapeHTML(byId(id).title)}</span><span>${fmt(byId(id).price * q)}</span></li>`).join("")}
     </ul>
     <dl class="totals">
       <div><dt>Subtotal</dt><dd>${fmt(sub)}</dd></div>
-      <div><dt>Envío</dt><dd>${ship === 0 ? "Gratis" : fmt(ship)}</dd></div>
+      <div><dt>Envío</dt><dd>${fmt(ship)}</dd></div>
       <div class="grand"><dt>Total</dt><dd>${fmt(sub + ship)}</dd></div>
     </dl>`;
 }
@@ -482,8 +480,12 @@ function renderCheckoutForm(errorMsg = "") {
       </div>
       <aside class="checkout-summary">
         <h3>Resumen del pedido</h3>
-        <div id="coSummary">${orderSummaryHTML("estandar")}</div>
-        <p class="muted small-print">El envío urgente (24 h) se puede elegir en la página de pago.</p>
+        <div id="coSummary">${orderSummaryHTML()}</div>
+        <label class="cp-field" for="coCp">
+          <span>Tu código postal</span>
+          <input id="coCp" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Ej.: 08001" value="${attr(localStorage.getItem("reed-cp") || "")}">
+        </label>
+        <p class="muted small-print cp-note">Solo enviamos a la España peninsular (no a Baleares, Canarias, Ceuta ni Melilla).</p>
         <p class="form-error" id="formError" role="alert">${escapeHTML(errorMsg)}</p>
         <button type="button" class="btn btn-buy btn-lg btn-block" id="payBtn">🔒 Pagar de forma segura →</button>
         <button type="button" class="btn btn-soft btn-block" data-open-cart>← Volver al carrito</button>
@@ -495,6 +497,17 @@ async function startPayment() {
   const btn = $("#payBtn");
   const err = $("#formError");
   err.textContent = "";
+  const cp = ($("#coCp")?.value || "").trim();
+  if (!/^\d{5}$/.test(cp)) {
+    err.textContent = "Escribe tu código postal (5 números) para comprobar que podemos enviarte el pedido.";
+    $("#coCp")?.focus();
+    return;
+  }
+  if (!isPeninsular(cp)) {
+    err.textContent = "Lo sentimos: de momento solo enviamos a la España peninsular (no a Baleares, Canarias, Ceuta ni Melilla).";
+    return;
+  }
+  localStorage.setItem("reed-cp", cp);
   if (location.protocol === "file:") {
     err.textContent = "El pago solo funciona con la web publicada en internet.";
     return;
@@ -505,7 +518,7 @@ async function startPayment() {
     const res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ items: cart })
+      body: JSON.stringify({ items: cart, cp })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.url) throw new Error(data.error || "No se ha podido abrir la página de pago. Inténtalo de nuevo.");

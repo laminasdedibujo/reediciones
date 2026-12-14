@@ -359,6 +359,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .pay-step .checkout-summary { order: -1; }   /* en el móvil, el botón de pagar sale primero */
   .pay-step #payBtn { order: -2; }               /* y dentro, el botón amarillo arriba del todo */
   .pay-step #formError { order: -3; }
+  .pay-step .cp-field { order: -5; margin-top: 0; }  /* el código postal, encima de todo */
+  .pay-step .cp-note { order: -4; }
   .pay-step { display: flex; flex-direction: column; gap: 1.2rem; }
 }
 .confirm { text-align: center; padding: 1.5rem 0 .5rem; max-width: 540px; margin: auto; }
@@ -577,3 +579,9 @@ body.is-admin .edit-link { display: none; }
 .peek-track button:hover img, .peek-track button:focus-visible img { transform: scale(1.08) rotate(0); }
 @keyframes peek { to { transform: translateX(calc(-50% - 11px)); } }
 @media (prefers-reduced-motion: reduce) { .peek-track { animation: none; } .peek-viewport { overflow-x: auto; } }
+
+/* ---------- Envío y código postal ---------- */
+.ship-note { margin: 0 0 .8rem; font-size: 1rem; background: #fff8dc; border: 2px solid #f0d77a; border-radius: 12px; padding: .6rem .8rem; }
+.cp-field { display: grid; gap: .35rem; margin: .9rem 0 .3rem; font-weight: 800; font-size: 1.05rem; }
+.cp-field input { font: inherit; font-size: 1.25rem; font-weight: 700; letter-spacing: .08em; padding: .7rem .9rem; border: 2px solid var(--ink); border-radius: 12px; width: 100%; max-width: 12ch; background: #fff; }
+.cp-field input:focus { outline: 3px solid #2563eb; outline-offset: 2px; }

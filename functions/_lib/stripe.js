@@ -10,11 +10,19 @@
    ========================================================= */
 import { CATALOGO_INICIAL } from "./catalogo-inicial.js";
 
-export const FREE_SHIPPING_FROM = 40;          // euros
+// Un solo envío: estándar, 7 € por pedido, solo a la España peninsular
 export const SHIPPING = [
-  { id: "estandar", label: "Envío estándar (24/48 h)", price: 3.95, days: [1, 2], freeFromThreshold: true },
-  { id: "urgente",  label: "Envío urgente (24 h)",      price: 6.95, days: [1, 1] }
+  { id: "estandar", label: "Envío estándar a la península", price: 7 }
 ];
+
+// Códigos postales de fuera de la península: Baleares (07), Las Palmas (35),
+// Santa Cruz de Tenerife (38), Ceuta (51) y Melilla (52)
+export const isPeninsular = (cp) => {
+  const c = String(cp || "").replace(/\s/g, "");
+  if (!/^\d{5}$/.test(c)) return false;
+  const prov = Number(c.slice(0, 2));
+  return prov >= 1 && prov <= 50 && ![7, 35, 38].includes(prov);
+};
 
 const cents = (euros) => Math.round(Number(euros) * 100);
 
@@ -54,8 +62,11 @@ export async function createCheckout(request, env) {
   if (!env.STRIPE_SECRET_KEY) {
     return { status: 503, error: "El pago con tarjeta todavía no está activado." };
   }
-  const { items } = await request.json().catch(() => ({}));
+  const { items, cp } = await request.json().catch(() => ({}));
   if (!items || typeof items !== "object") return { status: 400, error: "El carrito está vacío." };
+  if (!isPeninsular(cp)) {
+    return { status: 400, error: "Lo sentimos: de momento solo enviamos a la España peninsular (no a Baleares, Canarias, Ceuta ni Melilla)." };
+  }
 
   const { products } = await loadCatalog(env);
   const lines = [];
@@ -76,7 +87,6 @@ export async function createCheckout(request, env) {
 
   const origin = new URL(request.url).origin;
   const https = origin.startsWith("https://");
-  const subtotal = lines.reduce((s, l) => s + cents(l.p.price) * l.q, 0);
 
   const session = await stripe(env, "POST", "checkout/sessions", {
     mode: "payment",
@@ -99,23 +109,19 @@ export async function createCheckout(request, env) {
         }
       }
     })),
-    shipping_options: SHIPPING.map((s) => {
-      const free = s.freeFromThreshold && subtotal >= cents(FREE_SHIPPING_FROM);
-      return {
-        shipping_rate_data: {
-          type: "fixed_amount",
-          display_name: free ? `${s.label} · gratis` : s.label,
-          fixed_amount: { amount: free ? 0 : cents(s.price), currency: "eur" },
-          delivery_estimate: {
-            minimum: { unit: "business_day", value: s.days[0] },
-            maximum: { unit: "business_day", value: s.days[1] }
-          }
-        }
-      };
-    }),
+    shipping_options: SHIPPING.map((s) => ({
+      shipping_rate_data: {
+        type: "fixed_amount",
+        display_name: s.label,
+        fixed_amount: { amount: cents(s.price), currency: "eur" }
+      }
+    })),
     // para descontar el stock cuando se paga (id:cantidad, separado por comas)
     metadata: { carrito: lines.map(({ p, q }) => `${p.id}:${q}`).join(",").slice(0, 500) },
-    custom_text: { submit: { message: "Te enviaremos un correo con la confirmación de tu pedido." } }
+    custom_text: {
+      shipping_address: { message: "Solo enviamos a la España peninsular (no a Baleares, Canarias, Ceuta ni Melilla)." },
+      submit: { message: "Te enviaremos un correo con la confirmación de tu pedido." }
+    }
   });
   return { status: 200, url: session.url };
 }
@@ -170,10 +176,16 @@ export async function webhook(request, env) {
     const [id, q] = x.split(":");
     return { id, q: Number(q) || 0 };
   });
+  // Stripe no deja limitar la dirección a la península: si alguien pone otra,
+  // el pedido queda marcado para revisarlo (y devolver el dinero si hace falta)
+  const ship = s.collected_information?.shipping_details || s.shipping_details;
+  const cp = ship?.address?.postal_code || "";
   await env.DATA.put(orderKey, JSON.stringify({
     fecha: new Date((s.created || Date.now() / 1000) * 1000).toISOString(),
     total: (s.amount_total || 0) / 100,
     email: s.customer_details?.email || "",
+    codigoPostal: cp,
+    ...(isPeninsular(cp) ? {} : { revisar: "Dirección fuera de la España peninsular" }),
     items
   }));
 
