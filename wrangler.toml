@@ -1,0 +1,12 @@
+# Configuración de Cloudflare Pages (la usa Cloudflare al publicar desde GitHub)
+name = "reediciones"
+pages_build_output_dir = "."
+compatibility_date = "2026-01-01"
+
+# Lista de tebeos, pedidos y copias de seguridad
+[[kv_namespaces]]
+binding = "DATA"
+id = "5df08f91aa484b4da946253740f760c5"
+
+# Las fotos y vídeos que se suben desde el modo edición irán a R2
+# (se añadirá aquí cuando R2 esté activado en Cloudflare)
