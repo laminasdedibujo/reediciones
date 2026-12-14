@@ -128,6 +128,17 @@
       </div>
 
       <div class="field">
+        <label>Contraportada (opcional)</label>
+        <div class="upload-box">
+          <img class="upload-preview" id="pePreview2" src="${attr(p.img2)}" alt="" ${p.img2 ? "" : "hidden"}>
+          <label class="btn btn-soft upload-btn">📷 ${p.img2 ? "Cambiar contraportada" : "Añadir contraportada"}
+            <input type="file" name="photo2" accept="image/*" hidden></label>
+          ${p.img2 ? '<label class="check"><input type="checkbox" name="removePhoto2"> Quitar contraportada</label>' : ""}
+        </div>
+        <small>La foto de la parte de atrás del tebeo.</small>
+      </div>
+
+      <div class="field">
         <label>Vídeo (opcional)</label>
         <div class="upload-box">
           <span id="peVideoName">${p.video ? "✓ Tiene vídeo" : "Sin vídeo"}</span>
@@ -174,6 +185,12 @@
       const prev = $("#pePreview");
       prev.src = URL.createObjectURL(f); prev.hidden = false;
     });
+    form.photo2.addEventListener("change", () => {
+      const f = form.photo2.files[0];
+      if (!f) return;
+      const prev = $("#pePreview2");
+      prev.src = URL.createObjectURL(f); prev.hidden = false;
+    });
     form.videoFile.addEventListener("change", () => {
       const f = form.videoFile.files[0];
       if (f) $("#peVideoName").textContent = `🎬 ${f.name} (${Math.max(1, Math.round(f.size / 1048576))} MB)`;
@@ -190,6 +207,7 @@
     const id = form.dataset.id;
     const old = id ? byId(id) : null;
     const photo = form.photo.files[0];
+    const photo2 = form.photo2.files[0];
     const video = form.videoFile.files[0];
 
     if (!form.title.value.trim()) { err.textContent = "Escribe un título."; return; }
@@ -199,10 +217,15 @@
     btn.disabled = true;
     try {
       let img = old?.img || "";
+      let img2 = form.removePhoto2?.checked ? "" : (old?.img2 || "");
       let videoUrl = form.removeVideo?.checked ? "" : (old?.video || "");
       if (photo) {
         prog.hidden = false; prog.textContent = "Subiendo foto…";
         img = await upload(photo, (n) => prog.textContent = `Subiendo foto… ${n} %`);
+      }
+      if (photo2) {
+        prog.hidden = false; prog.textContent = "Subiendo contraportada…";
+        img2 = await upload(photo2, (n) => prog.textContent = `Subiendo contraportada… ${n} %`);
       }
       if (video) {
         prog.hidden = false; prog.textContent = "Subiendo vídeo…";
@@ -219,7 +242,7 @@
         stock: Math.max(0, Math.floor(Number(form.stock.value) || 0)),
         short: form.short.value.trim(),
         long: form.long.value.trim() || form.short.value.trim(),
-        img, video: videoUrl || undefined
+        img, img2: img2 || undefined, video: videoUrl || undefined
       };
       if (old) PRODUCTS[PRODUCTS.indexOf(old)] = data; else PRODUCTS.push(data);
       await saveCatalog(old ? "✓ Cambios guardados" : "✓ Producto añadido");

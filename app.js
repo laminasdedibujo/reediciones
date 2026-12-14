@@ -32,49 +32,9 @@ let SECTIONS = [
 ];
 
 // ---------- Catálogo (edita aquí productos, precios y stock) ----------
-let PRODUCTS = [
-  // COLECCIONES
-  { id: "aguila-negra-1", section: "colecciones", series: "Águila Negra", title: "Águila Negra · El caserón siniestro", img: "img/aguila-negra-caseron-siniestro.jpg",
-    short: "«El justiciero». Cuaderno nº 1 de la serie, con portada de Ripoll.",
-    long: "Reedición facsímil del cuaderno nº 1 de Águila Negra, el justiciero: «El caserón siniestro». «La posesión de aquel secreto entrañaba la muerte… pero Águila Negra velaba». Portada firmada por Ripoll." },
-  { id: "aguila-negra-reina", section: "colecciones", series: "Águila Negra", title: "Águila Negra · La reina de los muertos", img: "img/aguila-negra-reina-muertos.jpg",
-    short: "Águila Negra se enfrenta a la misteriosa reina de los muertos.",
-    long: "Reedición facsímil del cuaderno «La reina de los muertos», de la serie Águila Negra, el justiciero. Portada a todo color firmada por Ripoll." },
-  { id: "mosqueteros-1", section: "colecciones", series: "Los Tres Mosqueteros", title: "Los Tres Mosqueteros · Primera parte", img: "img/tres-mosqueteros-1.jpg",
-    short: "Versión gráfica de la novela de Alejandro Dumas, en cuatro partes.",
-    long: "Reedición facsímil de la primera parte de Los Tres Mosqueteros, versión gráfica en cuatro partes según la obra de Alejandro Dumas. Portada firmada por Tomás Porto." },
-  { id: "mosqueteros-4", section: "colecciones", series: "Los Tres Mosqueteros", title: "Los Tres Mosqueteros · Cuarta parte", img: "img/tres-mosqueteros-4.jpg",
-    short: "La cuarta y última parte de la aventura de Dumas.",
-    long: "Reedición facsímil de la cuarta parte de Los Tres Mosqueteros, versión gráfica en cuatro partes según la obra de Alejandro Dumas. Portada firmada por Tomás Porto." },
-  { id: "doctor-satan-1", section: "colecciones", series: "El misterioso Doctor Satán", title: "El misterioso Doctor Satán · Primera jornada", img: "img/doctor-satan-1.jpg",
-    short: "Primera jornada: «El enmascarado».",
-    long: "Reedición facsímil de la primera jornada de El misterioso Doctor Satán: «El enmascarado». Misterio, trenes, aviones y un villano con la cara tapada." },
-  { id: "doctor-satan-2", section: "colecciones", series: "El misterioso Doctor Satán", title: "El misterioso Doctor Satán · Segunda jornada", img: "img/doctor-satan-2.jpg",
-    short: "Segunda jornada: «La muerte acecha».",
-    long: "Reedición facsímil de la segunda jornada de El misterioso Doctor Satán: «La muerte acecha». Continúa la intriga del enmascarado." },
-  // ALMANAQUES
-  { id: "alm-hombre-piedra-1953", section: "almanaques", year: 1953, title: "Almanaque de El Hombre de Piedra 1953", img: "img/almanaque-hombre-de-piedra-1953.jpg",
-    short: "Aventuras en la selva con El Hombre de Piedra.",
-    long: "Reedición facsímil del almanaque de 1953 de El Hombre de Piedra, con su espectacular portada selvática a todo color." },
-  { id: "alm-safari-1954", section: "almanaques", year: 1954, title: "Almanaque Safari 1954", img: "img/almanaque-safari-1954.jpg",
-    short: "Tigres, serpientes y aventuras en la jungla.",
-    long: "Reedición facsímil del almanaque Safari de 1954. Portada firmada por Aguilar." },
-  { id: "alm-luchador-1955", section: "almanaques", year: 1955, title: "Almanaque El Pequeño Luchador 1955", img: "img/almanaque-pequeno-luchador-1955.jpg",
-    short: "El almanaque de 1955 del Pequeño Luchador, en el Oeste.",
-    long: "Reedición facsímil del almanaque de 1955 de El Pequeño Luchador, con aventuras del Oeste." },
-  { id: "alm-chispita-1957", section: "almanaques", year: 1957, title: "Almanaque Chispita 1957", img: "img/almanaque-chispita-1957.jpg",
-    short: "Chispita cabalga de nuevo en este almanaque de 1957.",
-    long: "Reedición facsímil del Almanaque Chispita de 1957, con su portada de aventuras a caballo." },
-  { id: "alm-pequeno-heroe-1958", section: "almanaques", year: 1958, title: "Almanaque El Pequeño Héroe 1958", img: "img/almanaque-pequeno-heroe-1958.jpg",
-    short: "El almanaque de 1958 de El Pequeño Héroe.",
-    long: "Reedición facsímil del almanaque de 1958 de El Pequeño Héroe, con su caballo blanco en la portada." },
-  { id: "alm-duque-negro-1959", section: "almanaques", year: 1959, title: "Almanaque El Duque Negro 1959", img: "img/almanaque-duque-negro-1959.jpg",
-    short: "Espadas y aventuras medievales con El Duque Negro.",
-    long: "Reedición facsímil del almanaque de 1959 de El Duque Negro, con aventuras de capa y espada." },
-  { id: "alm-pantera-negra-1960", section: "almanaques", year: 1960, title: "Almanaque Pantera Negra 1960", img: "img/almanaque-pantera-negra-1960.jpg",
-    short: "Pantera Negra y sus aventuras en la selva.",
-    long: "Reedición facsímil del almanaque de 1960 de Pantera Negra." }
-].map((p) => ({ price: 5, stock: 10, ...p }));
+// Vacío: los tebeos se añaden desde el modo edición de la web («Editar» abajo del todo).
+// (Los 13 tebeos de prueba del principio se quitaron el 14-12-2026.)
+let PRODUCTS = [];
 
 // ---------- Tira de portadas que van pasando ----------
 // Pasan todos los productos con foto, los más nuevos primero.
@@ -152,7 +112,7 @@ function buyControlsHTML(p, size = "") {
 
 function stockHTML(p) {
   if (p.stock === 0) return `<span class="stock out">Agotado</span>`;
-  if (p.stock <= 3) return `<span class="stock low">¡Solo quedan ${p.stock}!</span>`;
+  if (p.stock <= 3) return `<span class="stock low">${p.stock === 1 ? "¡Solo queda 1!" : `¡Solo quedan ${p.stock}!`}</span>`;
   return `<span class="stock ok">En stock</span>`;
 }
 
@@ -165,7 +125,7 @@ function cardHTML(p) {
         <button type="button" class="btn btn-admin danger" data-delete-product="${attr(p.id)}">🗑 Borrar</button>
       </div>
       <button type="button" class="card-cover" data-detail="${attr(p.id)}" aria-label="Ver detalles de ${escapeHTML(p.title)}">
-        ${coverHTML(p)}
+        ${coverHTML(p)}${p.img2 ? `<span class="two-photos">📖 2 fotos</span>` : ""}
         ${p.video ? '<span class="video-badge">▶ Con vídeo</span>' : ""}
       </button>
       <div class="buy-box">
@@ -298,8 +258,10 @@ function initStrip() {
 
 // ---------- Detalle de producto ----------
 let detailId = null;
+let detailSide = "front";      // "front" = portada · "back" = contraportada
 function openDetail(id) {
   detailId = id;
+  detailSide = "front";
   renderDetail();
   $("#productDialog").showModal();
 }
@@ -313,7 +275,17 @@ function renderDetail() {
       <h2 id="pdTitle">${escapeHTML(p.title)}</h2>
     </header>
     <div class="pd-left">
-      <a class="pd-cover" href="${p.img}" target="_blank" rel="noopener" title="Ver la foto en grande">${coverHTML(p)}<span class="zoom-hint">🔍 Ver en grande</span></a>
+      ${p.img2 ? `
+      <div class="side-switch" role="group" aria-label="Elegir foto">
+        <button type="button" data-side="front" aria-pressed="${detailSide === "front"}">Portada</button>
+        <button type="button" data-side="back" aria-pressed="${detailSide === "back"}">Contraportada</button>
+      </div>` : ""}
+      ${(() => {
+        const back = detailSide === "back" && p.img2;
+        const src = back ? p.img2 : p.img;
+        const img = p.img ? `<img class="photo" src="${attr(src)}" alt="${back ? "Contraportada" : "Portada"} de ${escapeHTML(p.title)}">` : coverHTML(p);
+        return `<a class="pd-cover" href="${attr(src)}" target="_blank" rel="noopener" title="Ver la foto en grande">${img}<span class="zoom-hint">🔍 Ver en grande</span></a>`;
+      })()}
       <div class="buy-box pd-buy">
         <div class="card-price"><span class="price">${fmt(p.price)}</span>${stockHTML(p)}</div>
         ${buyControlsHTML(p, "btn-lg")}
@@ -542,6 +514,7 @@ document.addEventListener("click", (e) => {
   if (d.dec) return setQty(d.dec, (cart[d.dec] || 0) - 1);
   if (d.remove) return setQty(d.remove, 0);
   if (d.detail) { e.stopPropagation(); return openDetail(d.detail); }
+  if (d.side) { detailSide = d.side; return renderDetail(); }
 
   if (el.id === "openCart" || "openCart" in d) {
     document.querySelectorAll("dialog[open]").forEach((dlg) => dlg.close());
