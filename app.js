@@ -35,7 +35,7 @@ let SECTIONS = [
 // img = portada · img2 = foto del interior (en la ficha se van alternando solas)
 // Cómics infantiles (cuadernillos apaisados): sección «otros» de «Cómics infantiles»
 const INF = (id, title, series, short) => ({
-  id: `inf-${id}`, section: "otros", title, series,
+  id: `inf-${id}`, section: "otros", title, series, price: 3,
   img: `img/infantiles/${id}-portada.jpg`, img2: `img/infantiles/${id}-interior.jpg`,
   short, long: `Reedición facsímil del cuadernillo infantil «${title}», con su portada a todo color y sus historietas en blanco y negro.`
 });
