@@ -395,7 +395,7 @@ function renderDetail() {
       ${p.video ? `<video class="pd-video" src="${attr(p.video)}" controls playsinline preload="metadata"></video>` : ""}
       <ul class="pd-specs">
         <li><strong>Formato:</strong> ${({ originales: "Cómic infantil", reediciones: "Reedición facsímil" })[sectionOf(p)?.group] || escapeHTML(sectionOf(p)?.title || "")}</li>
-        <li><strong>Envío:</strong> ${fmt(SHIPPING_COST)} por pedido · solo España peninsular</li>
+        <li><strong>Envío:</strong> gastos de envío ${fmt(SHIPPING_COST)}, solo España peninsular. Otras opciones: consultar al teléfono <a href="tel:+34634560137">+34 634 560 137</a></li>
       </ul>
     </div>`;
 }
@@ -452,7 +452,7 @@ function renderCart() {
   const ship = shippingCost();
 
   foot.innerHTML = `
-    <p class="ship-note">🚚 Envío a la <strong>España peninsular</strong>: ${fmt(ship)} por pedido, compres lo que compres.</p>
+    <p class="ship-note">🚚 <strong>Envío:</strong> gastos de envío ${fmt(ship)}, solo España peninsular. Otras opciones: consultar al teléfono <a href="tel:+34634560137">+34 634 560 137</a>.</p>
     <dl class="totals">
       <div><dt>Subtotal (${count} ${count === 1 ? "artículo" : "artículos"})</dt><dd>${fmt(sub)}</dd></div>
       <div><dt>Envío</dt><dd>${fmt(ship)}</dd></div>
