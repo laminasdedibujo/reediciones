@@ -17,7 +17,7 @@ const GROUPS = [
 // ---------- Textos de la página (se cambian desde el modo edición) ----------
 // Cada texto sale donde la página tiene data-text="clave".
 const TEXTS = {
-  heroTitle: "Los tebeos de siempre,\ncomo recién salidos del quiosco.",
+  heroTitle: "Reediciones de\nlos tebeos de los años 40 y 50",
   heroSub: "Elige qué tipo de tebeo buscas.",
   stripHint: "👆 Pulsa en un tebeo para verlo y comprarlo",
   aboutText: "Tebeos clásicos para lectores de todas las edades.",
@@ -623,6 +623,11 @@ function renderTexts() {
     if (typeof v !== "string") return;
     let html = escapeHTML(v).replace(/\n/g, "<br>");
     // en el contacto, el correo y el teléfono se pueden pulsar
+    // titular de la portada: la primera línea va encima, más pequeña, en el hueco de arriba
+    if (el.dataset.text === "heroTitle" && v.includes("\n")) {
+      const [primera, ...resto] = v.split("\n");
+      html = `<span class="hero-kicker">${escapeHTML(primera)}</span>${escapeHTML(resto.join("\n")).replace(/\n/g, "<br>")}`;
+    }
     if (el.dataset.text === "contact") html = html
       .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, (m) => `<a href="mailto:${m}">${m}</a>`)
       .replace(/\+?\d[\d\s-]{7,}\d/g, (m) => `<a href="tel:${m.replace(/[^\d+]/g, "")}">${m}</a>`);

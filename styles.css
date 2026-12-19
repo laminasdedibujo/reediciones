@@ -665,3 +665,11 @@ body.is-admin .edit-link { display: none; }
 /* la parte de comprar va siempre abajo de la tarjeta */
 .card .card-body { padding-bottom: .9rem; }
 .card .buy-box { border-bottom: 0; }
+
+/* Titular: «Reediciones de» encima, en el hueco blanco, sin mover la línea principal */
+.hero h1 { position: relative; }
+.hero-kicker { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: .12em; font-size: .62em; line-height: 1.1; letter-spacing: -.03em; }
+@media (max-width: 700px) {
+  .hero h1 { font-size: min(6vw, 2rem); }
+  .hero-kicker { font-size: .78em; }
+}
