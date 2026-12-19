@@ -635,6 +635,17 @@ document.addEventListener("click", (e) => {
   if (d.inc) return setQty(d.inc, (cart[d.inc] || 0) + 1);
   if (d.dec) return setQty(d.dec, (cart[d.dec] || 0) - 1);
   if (d.remove) return setQty(d.remove, 0);
+  // «Ver en grande»: se abre la foto que se está viendo, quieta, en la misma página
+  if (el.classList.contains("pd-cover")) {
+    e.preventDefault();
+    const visible = el.querySelector("img.is-on") || el.querySelector("img");
+    if (!visible) return;
+    clearInterval(flipTimer);                      // mientras se mira en grande, no cambia
+    $("#zoomImg").src = visible.currentSrc || visible.src;
+    $("#zoomImg").alt = visible.alt;
+    $("#zoomDialog").showModal();
+    return;
+  }
   if (d.detail) { e.stopPropagation(); return openDetail(d.detail, e.target.closest(".two-photos") ? "back" : "front"); }
   if (d.side) { setSide(d.side); return startFlip(); }   // al pulsar, el cambio automático vuelve a empezar
 
@@ -657,6 +668,9 @@ document.querySelectorAll("dialog").forEach((dlg) => {
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 });
 $("#productDialog").addEventListener("close", () => { detailId = null; });
+// un clic (o tocar con el dedo) en cualquier parte cierra la foto en grande
+$("#zoomDialog").addEventListener("click", () => $("#zoomDialog").close());
+$("#zoomDialog").addEventListener("close", () => { if ($("#productDialog").open) startFlip(); });
 window.addEventListener("storage", (e) => { if (e.key === STORAGE_KEY) { cart = loadCart(); renderAll(); } });
 
 // Menú en pantallas pequeñas: se abre y se cierra con el botón «Menú»

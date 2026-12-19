@@ -601,3 +601,16 @@ body.is-admin .edit-link { display: none; }
 .admin-help ol { padding-left: 1.3rem; display: grid; gap: .5rem; }
 .admin-help p, .admin-help li { line-height: 1.5; }
 .site-footer [data-text="contact"] a { color: inherit; }
+
+/* Foto en grande: ocupa toda la pantalla, quieta; un clic la cierra */
+.zoom {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: rgba(10, 10, 10, .94); cursor: zoom-out; display: none;
+}
+.zoom[open] { display: grid; place-items: center; }
+.zoom::backdrop { background: rgba(10, 10, 10, .94); }
+.zoom img { max-width: 96vw; max-height: calc(100dvh - 5rem); object-fit: contain; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.zoom-close-hint {
+  position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); margin: 0;
+  color: #fff; background: rgba(255,255,255,.14); padding: .45rem 1.1rem; border-radius: 999px; font-weight: 700; font-size: 1rem;
+}
