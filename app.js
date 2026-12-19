@@ -187,18 +187,20 @@ function cardHTML(p) {
         ${coverHTML(p)}${p.img2 ? `<span class="two-photos">📖 Ver por dentro</span>` : ""}
         ${p.video ? '<span class="video-badge">▶ Con vídeo</span>' : ""}
       </button>
-      <div class="buy-box">
-        <div class="buy-row">
-          <span class="price">${fmt(p.price)}</span>
-          <div class="buy-col">
-            <div class="card-actions">${buyControlsHTML(p)}</div>
-            <p class="card-stock">${stockHTML(p)}</p>
-          </div>
-        </div>
-      </div>
       <div class="card-body">
         <p class="card-meta">${escapeHTML(metaText(p))}</p>
         <h4 class="card-title"><button type="button" class="link-btn" data-detail="${attr(p.id)}">${escapeHTML(p.title)}</button></h4>
+      </div>
+      <div class="buy-box">
+        <div class="buy-row">
+          <div class="price-col">
+            <span class="price">${fmt(p.price)}</span>
+            <p class="card-stock">${stockHTML(p)}</p>
+          </div>
+          <div class="buy-col">
+            <div class="card-actions">${buyControlsHTML(p)}</div>
+          </div>
+        </div>
       </div>
     </article>`;
 }
