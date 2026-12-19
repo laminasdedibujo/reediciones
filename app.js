@@ -168,7 +168,7 @@ function buyControlsHTML(p, size = "") {
 }
 
 function stockHTML(p) {
-  if (p.stock === 0) return `<span class="stock out">Agotado</span>`;
+  if (p.stock === 0) return `<span class="stock out">Sin stock</span>`;
   if (p.stock <= 3) return `<span class="stock low">${p.stock === 1 ? "¡Solo queda 1!" : `¡Solo quedan ${p.stock}!`}</span>`;
   return `<span class="stock ok">En stock</span>`;
 }
@@ -188,13 +188,13 @@ function cardHTML(p) {
         ${p.video ? '<span class="video-badge">▶ Con vídeo</span>' : ""}
       </button>
       <div class="buy-box">
-        <div class="card-price"><span class="price">${fmt(p.price)}</span>${stockHTML(p)}</div>
+        <div class="card-price"><span class="price">${fmt(p.price)}</span></div>
         <div class="card-actions">${buyControlsHTML(p)}</div>
+        <p class="card-stock">${stockHTML(p)}</p>
       </div>
       <div class="card-body">
         <p class="card-meta">${escapeHTML(metaText(p))}</p>
         <h4 class="card-title"><button type="button" class="link-btn" data-detail="${attr(p.id)}">${escapeHTML(p.title)}</button></h4>
-        <p class="card-desc">${escapeHTML(p.short)}</p>
       </div>
     </article>`;
 }
@@ -396,6 +396,7 @@ function renderDetail() {
       <p>${escapeHTML(p.long)}</p>
       ${p.video ? `<video class="pd-video" src="${attr(p.video)}" controls playsinline preload="metadata"></video>` : ""}
       <ul class="pd-specs">
+        ${p.short && p.short !== p.long ? `<li><strong>Descripción:</strong> ${escapeHTML(p.short)}</li>` : ""}
         <li><strong>Formato:</strong> ${escapeHTML(formatoDe(p))}</li>
         ${p.codigo ? `<li><strong>Referencia:</strong> ${escapeHTML(p.codigo)}</li>` : ""}
         <li><strong>Reedición facsímil</strong></li>

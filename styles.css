@@ -634,3 +634,15 @@ body.is-admin .edit-link { display: none; }
 .desc-pct { grid-column: 1; font-size: 1.15rem; font-weight: 700; }
 .desc-usos { grid-column: 1; color: var(--muted); font-size: .95rem; }
 .desc-copiar { grid-column: 2; grid-row: 1 / span 3; min-height: 48px; }
+
+/* Tarjetas de la página principal: precio y botón algo más pequeños, stock debajo */
+.buy-box .card-price { margin-bottom: .45rem; }
+.buy-box .price { font-size: 1.3rem; }
+.buy-box .card-actions { min-height: 0; }
+.buy-box .btn-buy, .buy-box .btn-disabled { min-height: 48px; font-size: 1rem; padding: .55rem 1rem; box-shadow: inset 0 0 0 2px #111, 0 3px 0 #111; }
+.buy-box .btn-disabled { box-shadow: none; }
+.buy-box .stepper button { width: 44px; height: 44px; font-size: 1.3rem; }
+.buy-box .stepper-value { min-width: 30px; font-size: 1rem; }
+.buy-box .in-cart-label { font-size: .9rem; }
+.card-stock { margin: .5rem 0 0; text-align: center; }
+.card-stock .stock { font-size: .95rem; }
