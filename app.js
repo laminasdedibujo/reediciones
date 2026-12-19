@@ -399,10 +399,9 @@ function renderDetail() {
       </div>
     </div>
     <div class="pd-info">
-      <p>${escapeHTML(p.long)}</p>
+      <p>${escapeHTML(p.long)}${p.short && p.short !== p.long && !p.long.includes(p.short) ? ` ${escapeHTML(p.short)}` : ""}</p>
       ${p.video ? `<video class="pd-video" src="${attr(p.video)}" controls playsinline preload="metadata"></video>` : ""}
       <ul class="pd-specs">
-        ${p.short && p.short !== p.long ? `<li><strong>Descripción:</strong> ${escapeHTML(p.short)}</li>` : ""}
         <li><strong>Formato:</strong> ${escapeHTML(formatoDe(p))}</li>
         ${p.codigo ? `<li><strong>Referencia:</strong> ${escapeHTML(p.codigo)}</li>` : ""}
         <li><strong>Reedición facsímil</strong></li>
