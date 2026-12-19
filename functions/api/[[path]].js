@@ -100,6 +100,8 @@ function cleanCatalog(body) {
     price: Math.max(0, Math.round(Number(p.price) * 100) / 100) || 0,
     stock: Math.max(0, Math.floor(Number(p.stock))) || 0,
     short: str(p.short, 300), long: str(p.long, 3000),
+    medidas: str(p.medidas, 40) || undefined,
+    orientacion: ["vertical", "horizontal"].includes(p.orientacion) ? p.orientacion : undefined,
     img: str(p.img, 300), img2: str(p.img2, 300) || undefined, video: str(p.video, 300) || undefined
   })).filter((p) => p.id && p.title && ids.has(p.section));
   return { sections, products, groups, texts, updated: new Date().toISOString() };

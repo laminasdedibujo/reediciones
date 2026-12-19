@@ -186,6 +186,16 @@
           <input id="peYear" name="year" type="number" inputmode="numeric" min="1800" max="2100" value="${p.year || ""}"></div>
       </div>
 
+      <div class="field-row">
+        <div class="field"><label for="peMedidas">Medidas</label>
+          <input id="peMedidas" name="medidas" maxlength="40" value="${attr(p.medidas || "16 × 22 cm")}" placeholder="Por ejemplo: 16 × 22 cm"></div>
+        <div class="field"><label for="peOrient">Vertical u horizontal</label>
+          <select id="peOrient" name="orientacion">
+            <option value="vertical" ${(p.orientacion || (SECTIONS.find((s) => s.id === p.section)?.shape === "horizontal" ? "horizontal" : "vertical")) === "vertical" ? "selected" : ""}>Vertical (más alto que ancho)</option>
+            <option value="horizontal" ${(p.orientacion || (SECTIONS.find((s) => s.id === p.section)?.shape === "horizontal" ? "horizontal" : "vertical")) === "horizontal" ? "selected" : ""}>Horizontal (más ancho que alto)</option>
+          </select></div>
+      </div>
+
       <div class="field"><label for="peShort">Frase corta (sale en la tarjeta)</label>
         <input id="peShort" name="short" maxlength="300" value="${attr(p.short)}"></div>
       <div class="field"><label for="peLong">Descripción completa (sale en la ficha)</label>
@@ -271,6 +281,8 @@
         year: Number(form.year.value) || undefined,
         price: Number(form.price.value) || 0,
         stock: Math.max(0, Math.floor(Number(form.stock.value) || 0)),
+        medidas: form.medidas.value.trim() || undefined,
+        orientacion: form.orientacion.value,
         short: form.short.value.trim(),
         long: form.long.value.trim() || form.short.value.trim(),
         img, img2: img2 || undefined, video: videoUrl || undefined

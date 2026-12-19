@@ -396,11 +396,17 @@ function renderDetail() {
       <p>${escapeHTML(p.long)}</p>
       ${p.video ? `<video class="pd-video" src="${attr(p.video)}" controls playsinline preload="metadata"></video>` : ""}
       <ul class="pd-specs">
-        <li><strong>Formato:</strong> ${({ originales: "Cómic infantil", reediciones: "Reedición facsímil" })[sectionOf(p)?.group] || escapeHTML(sectionOf(p)?.title || "")}</li>
-        <li><strong>Envío:</strong> gastos de envío ${fmt(SHIPPING_COST)}, solo España peninsular. Otras opciones: consultar al teléfono <a href="tel:+34634560137">+34 634 560 137</a></li>
+        <li><strong>Formato:</strong> ${escapeHTML(formatoDe(p))}</li>
+        <li><strong>Reedición facsímil</strong></li>
       </ul>
     </div>`;
 }
+
+// Formato: medidas y si es vertical u horizontal.
+// Si el producto no dice nada: 16 × 22 cm y la forma de su sección.
+const MEDIDAS_POR_DEFECTO = "16 × 22 cm";
+const orientacionDe = (p) => p.orientacion || (sectionOf(p)?.shape === "horizontal" ? "horizontal" : "vertical");
+const formatoDe = (p) => `${p.medidas || MEDIDAS_POR_DEFECTO}, ${orientacionDe(p)}`;
 
 // ---------- Carrito ----------
 function shippingCost() {

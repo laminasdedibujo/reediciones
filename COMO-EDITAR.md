@@ -20,8 +20,9 @@ lo que se guarda se ve al momento en reediciones.com y se copia solo.
 4. **3. Título**: por ejemplo «Almanaque El Pequeño Luchador 1953».
 5. **Sección**, **Colección o serie** (opcional), **Precio en euros** (por ejemplo `8`),
    **Unidades** (cuántas hay para vender) y **Año** (opcional).
-6. **Frase corta** (sale en la tarjeta) y **Descripción completa** (sale en la ficha).
-7. Pulsa **«💾 Guardar producto»** y espera el aviso **«✓ Producto añadido»**.
+6. **Medidas** (por ejemplo `16 × 22 cm`) y **Vertical u horizontal**. En la ficha sale «Formato: 16 × 22 cm, vertical».
+7. **Frase corta** (sale en la tarjeta) y **Descripción completa** (sale en la ficha).
+8. Pulsa **«💾 Guardar producto»** y espera el aviso **«✓ Producto añadido»**.
 
 Consejos: una foto por producto como mínimo (la portada). Fotos JPG, PNG o WEBP; se reducen solas.
 Un vídeo es opcional (máximo 24 MB).
