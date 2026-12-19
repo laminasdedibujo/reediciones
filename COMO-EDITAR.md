@@ -67,3 +67,7 @@ Al guardar un tebeo nuevo, el código se pone solo: el siguiente número libre d
 **Para cambiar un código:** pulsa «Editar» en el tebeo, escribe el nuevo código en la casilla «Código de referencia» y pulsa «Guardar producto». Se queda así hasta que alguien lo vuelva a cambiar. No se pueden poner dos tebeos con el mismo código: la web avisa.
 
 Sale en la ficha del tebeo («Referencia») y en cada pedido del panel de ventas.
+
+## Lista de descuentos
+
+En el modo edición, el botón **«🏷️ Lista de descuentos»** de la barra negra enseña los códigos de descuento que funcionan ahora (por ejemplo **QQ30**, 30 %) y cuántas veces se han usado. La lista se lee de Stripe. El cliente escribe el código en la página de pago, en «Añadir código promocional». Los códigos nuevos se crean en Stripe.

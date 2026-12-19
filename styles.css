@@ -625,3 +625,12 @@ body.is-admin .edit-link { display: none; }
 .zoom img { max-height: calc(100dvh - 9rem); }
 .zoom-close-hint { white-space: nowrap; text-align: center; max-width: calc(100vw - 2rem); }
 @media (max-width: 480px) { .zoom-close-hint { font-size: .9rem; } }
+
+/* Lista de descuentos (modo edición) */
+.desc-estado { font-weight: 700; }
+.desc-lista { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .7rem; }
+.desc-lista li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .2rem .8rem; padding: .9rem 1.1rem; border: 2px solid #111; border-radius: 14px; background: #fffbe6; }
+.desc-codigo { font-size: 1.6rem; font-weight: 800; letter-spacing: .06em; }
+.desc-pct { grid-column: 1; font-size: 1.15rem; font-weight: 700; }
+.desc-usos { grid-column: 1; color: var(--muted); font-size: .95rem; }
+.desc-copiar { grid-column: 2; grid-row: 1 / span 3; min-height: 48px; }

@@ -343,3 +343,27 @@ export async function puedeDevolver(env) {
     return { status: 200, permiso: !sinPermiso, detalle: sinPermiso ? "La clave de Stripe no tiene permiso para devolver dinero." : "ok" };
   }
 }
+
+// ---------- 6. Lista de códigos de descuento (para el modo edición) ----------
+// Se leen de Stripe, así la lista es siempre la de verdad.
+export async function listaDescuentos(env) {
+  if (!env.STRIPE_SECRET_KEY) return { status: 503, error: "El pago con tarjeta todavía no está activado." };
+  const [promos, cupones] = await Promise.all([
+    stripe(env, "GET", "promotion_codes?active=true&limit=100"),
+    stripe(env, "GET", "coupons?limit=100")
+  ]);
+  const porId = Object.fromEntries(cupones.data.map((c) => [c.id, c]));
+  const descuentos = promos.data.map((p) => {
+    const id = typeof p.promotion?.coupon === "string" ? p.promotion.coupon : p.promotion?.coupon?.id || p.coupon?.id;
+    const c = porId[id] || p.promotion?.coupon || p.coupon || {};
+    return {
+      codigo: p.code,
+      porcentaje: c.percent_off || null,
+      euros: c.amount_off ? c.amount_off / 100 : null,
+      usos: p.times_redeemed || 0,
+      caduca: p.expires_at ? p.expires_at * 1000 : null,
+      valido: c.valid !== false
+    };
+  }).filter((d) => d.valido).sort((a, b) => (a.porcentaje || 0) - (b.porcentaje || 0) || a.codigo.localeCompare(b.codigo));
+  return { status: 200, descuentos };
+}

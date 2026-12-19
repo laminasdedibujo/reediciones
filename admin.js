@@ -65,6 +65,31 @@
   window.addEventListener("hashchange", () => { if (location.hash === "#editar" && !isAdmin()) $("#editLogin").click(); });
   $("#adminHelp").addEventListener("click", () => $("#helpDialog").showModal());
 
+  // ---------- Lista de descuentos (se leen de Stripe) ----------
+  $("#adminDescuentos").addEventListener("click", async () => {
+    const lista = $("#descLista"), estado = $("#descEstado");
+    lista.innerHTML = ""; estado.hidden = false; estado.textContent = "Cargando…";
+    $("#descuentosDialog").showModal();
+    const res = await fetch("/api/descuentos", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
+    const data = await res?.json().catch(() => ({})) || {};
+    if (!res?.ok) { estado.textContent = res?.status === 401 ? "Vuelve a pulsar «Editar» y pon la contraseña." : (data.error || "No se ha podido cargar la lista. Prueba otra vez."); return; }
+    const d = data.descuentos || [];
+    if (!d.length) { estado.textContent = "No hay ningún código de descuento activo."; return; }
+    estado.hidden = true;
+    lista.innerHTML = d.map((x) => `
+      <li>
+        <span class="desc-codigo">${escapeHTML(x.codigo)}</span>
+        <span class="desc-pct">${x.porcentaje ? `${x.porcentaje} % de descuento` : `${String(x.euros).replace(".", ",")} € de descuento`}</span>
+        <span class="desc-usos">${x.usos ? `Usado ${x.usos} ${x.usos === 1 ? "vez" : "veces"}` : "Aún no se ha usado"}</span>
+        <button type="button" class="btn btn-soft desc-copiar" data-copiar="${attr(x.codigo)}">📋 Copiar</button>
+      </li>`).join("");
+  });
+  $("#descLista").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copiar]");
+    if (!b) return;
+    await navigator.clipboard.writeText(b.dataset.copiar).then(() => toast(`📋 Copiado: ${b.dataset.copiar}`), () => toast("No se ha podido copiar"));
+  });
+
   // ---------- Guardar el catálogo ----------
   async function saveCatalog(message = "✓ Guardado") {
     const res = await api("catalog", {
