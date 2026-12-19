@@ -357,9 +357,10 @@ function startFlip() {
     setSide(detailSide === "front" ? "back" : "front");
   }, FLIP_SECONDS * 1000);
 }
-function openDetail(id) {
+// side: "front" (portada, lo normal) o "back" (al pulsar «Ver por dentro»: se empieza por el interior)
+function openDetail(id, side = "front") {
   detailId = id;
-  detailSide = "front";
+  detailSide = side === "back" && byId(id)?.img2 ? "back" : "front";
   startFlip();
   renderDetail();
   $("#productDialog").showModal();
@@ -634,7 +635,7 @@ document.addEventListener("click", (e) => {
   if (d.inc) return setQty(d.inc, (cart[d.inc] || 0) + 1);
   if (d.dec) return setQty(d.dec, (cart[d.dec] || 0) - 1);
   if (d.remove) return setQty(d.remove, 0);
-  if (d.detail) { e.stopPropagation(); return openDetail(d.detail); }
+  if (d.detail) { e.stopPropagation(); return openDetail(d.detail, e.target.closest(".two-photos") ? "back" : "front"); }
   if (d.side) { setSide(d.side); return startFlip(); }   // al pulsar, el cambio automático vuelve a empezar
 
   if (el.id === "openCart" || "openCart" in d) {
