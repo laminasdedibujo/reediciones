@@ -21,7 +21,7 @@ const TEXTS = {
   heroSub: "Elige qué tipo de tebeo buscas.",
   stripHint: "👆 Pulsa en un tebeo para verlo y comprarlo",
   aboutText: "Tebeos clásicos para lectores de todas las edades.",
-  contact: "hola@tudominio.es\nTel. 600 000 000\nLunes a viernes, de 9 a 14 h"
+  contact: "coleccionesbarcelona@gmail.com\nTel. +34 634 560 137"
 };
 
 // ---------- Secciones (en el orden en que aparecen en la página) ----------
@@ -614,7 +614,13 @@ function bumpCart() {
 function renderTexts() {
   document.querySelectorAll("[data-text]").forEach((el) => {
     const v = TEXTS[el.dataset.text];
-    if (typeof v === "string") el.innerHTML = escapeHTML(v).replace(/\n/g, "<br>");
+    if (typeof v !== "string") return;
+    let html = escapeHTML(v).replace(/\n/g, "<br>");
+    // en el contacto, el correo y el teléfono se pueden pulsar
+    if (el.dataset.text === "contact") html = html
+      .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, (m) => `<a href="mailto:${m}">${m}</a>`)
+      .replace(/\+?\d[\d\s-]{7,}\d/g, (m) => `<a href="tel:${m.replace(/[^\d+]/g, "")}">${m}</a>`);
+    el.innerHTML = html;
   });
 }
 function renderNav() {
