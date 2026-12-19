@@ -52,3 +52,14 @@ Pulsa **«Salir»** en la barra negra.
 - Al momento, en Cloudflare (la web publicada). Cada guardado deja además una copia de seguridad de 90 días.
 - Si está activada la copia en GitHub, cada cambio se copia también en el repositorio
   `laminasdedibujo/reediciones`, rama **`copia-web`**: `datos/catalogo.json` y las fotos en `datos/fotos/`.
+
+## Código de cada tebeo (referencia)
+
+Cada tebeo tiene un código de dos letras y tres números. Se pone solo al guardar un tebeo nuevo; no hay que escribirlo.
+
+- **AL** = Almanaques (AL001, AL002…)
+- **CO** = Colecciones
+- **AV** = Aventuras completas
+- **IN** = Cómics infantiles
+
+El código no cambia nunca, aunque se cambie el precio o el título. Si se borra un tebeo, su número no se vuelve a usar. Sale en la ficha del tebeo («Referencia») y en cada pedido del panel de ventas.

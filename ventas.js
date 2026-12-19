@@ -76,7 +76,7 @@
         </div>
         <div>
           <h3>Qué ha comprado</h3>
-          <ul class="v-items">${v.productos.map((p) => `<li><span>${p.cantidad} × ${esc(p.nombre)}</span><strong>${fmt(p.total)}</strong></li>`).join("") || "<li><em>Sin productos</em></li>"}</ul>
+          <ul class="v-items">${v.productos.map((p) => `<li><span><span class="v-qty">${p.cantidad} ×</span> <b>${esc(p.nombre)}</b>${p.codigo || p.serie ? `<small class="v-ref">${[p.codigo ? `Ref. ${esc(p.codigo)}` : "", esc(p.serie || "")].filter(Boolean).join(" · ")}${p.cantidad > 1 && p.precio ? ` · ${fmt(p.precio)} cada uno` : ""}</small>` : ""}</span><strong>${fmt(p.total)}</strong></li>`).join("") || "<li><em>Sin productos</em></li>"}</ul>
           <dl class="v-totals">
             <div><dt>Tebeos</dt><dd>${fmt(v.subtotal)}</dd></div>
             ${v.descuento ? `<div><dt>Descuento</dt><dd>− ${fmt(v.descuento)}</dd></div>` : ""}
@@ -98,7 +98,7 @@
       if (!["todas", "por-enviar"].includes(filtro) && v.estado !== filtro) return false;
       if (!q) return true;
       if (/^\d+$/.test(q)) return String(v.numero) === q;
-      return [v.nombre, v.email, ...v.productos.map((p) => p.nombre)].join(" ").toLowerCase().includes(q);
+      return [v.nombre, v.email, ...v.productos.map((p) => `${p.nombre} ${p.codigo || ""} ${p.serie || ""}`)].join(" ").toLowerCase().includes(q);
     });
     $("#list").innerHTML = lista.length ? lista.map(tarjeta).join("")
       : `<p class="v-empty">${ventas.length ? "No hay ventas con este filtro." : "Todavía no hay ninguna venta. Cuando alguien compre, aparecerá aquí."}</p>`;

@@ -9,6 +9,7 @@
    nunca con lo que envía el navegador.
    ========================================================= */
 import { CATALOGO_INICIAL } from "./catalogo-inicial.js";
+import { ponerCodigos, serieDe } from "./codigos.js";
 
 // Un solo envío: estándar, 7 € por pedido, solo a la España peninsular
 export const SHIPPING = [
@@ -28,8 +29,15 @@ const cents = (euros) => Math.round(Number(euros) * 100);
 
 async function loadCatalog(env) {
   const raw = env.DATA ? await env.DATA.get("catalog") : null;
-  if (raw) return { products: JSON.parse(raw).products || [], saved: true };
-  return { products: CATALOGO_INICIAL, saved: false };
+  if (raw) {
+    const c = JSON.parse(raw);
+    const products = c.products || [];
+    if (products.some((p) => !p.codigo)) ponerCodigos(products, [], c.contadores);
+    return { products, sections: c.sections || [], saved: true };
+  }
+  const products = CATALOGO_INICIAL.map((p) => ({ ...p }));
+  ponerCodigos(products);
+  return { products, sections: [], saved: false };
 }
 
 // Convierte un objeto anidado al formato de formulario que pide Stripe: a[b][0][c]=valor
@@ -68,7 +76,8 @@ export async function createCheckout(request, env) {
     return { status: 400, error: "Lo sentimos: de momento solo enviamos a la España peninsular (no a Baleares, Canarias, Ceuta ni Melilla)." };
   }
 
-  const { products } = await loadCatalog(env);
+  const { products, sections } = await loadCatalog(env);
+  const serie = (p) => serieDe(p.codigo, sections.find((s) => s.id === p.section)?.title);
   const lines = [];
   for (const [id, qty] of Object.entries(items).slice(0, 100)) {
     const q = Math.floor(Number(qty));
@@ -104,7 +113,8 @@ export async function createCheckout(request, env) {
         unit_amount: cents(p.price),
         product_data: {
           name: p.title.slice(0, 250),
-          metadata: { id: p.id },
+          description: `Ref. ${p.codigo} · ${serie(p)}`.slice(0, 250),
+          metadata: { id: p.id, codigo: p.codigo || "", serie: serie(p).slice(0, 100) },
           ...(https && p.img ? { images: [new URL(p.img, origin + "/").href] } : {})
         }
       }
@@ -117,7 +127,11 @@ export async function createCheckout(request, env) {
       }
     })),
     // para descontar el stock cuando se paga (id:cantidad, separado por comas)
-    metadata: { carrito: lines.map(({ p, q }) => `${p.id}:${q}`).join(",").slice(0, 500) },
+    metadata: {
+      carrito: lines.map(({ p, q }) => `${p.id}:${q}`).join(",").slice(0, 500),
+      // códigos de referencia, en el mismo orden que los productos (para el panel de ventas)
+      refs: lines.map(({ p }) => p.codigo || "").join(",").slice(0, 500)
+    },
     custom_text: {
       shipping_address: { message: "Solo enviamos a la España peninsular (no a Baleares, Canarias, Ceuta ni Melilla)." },
       submit: { message: "Te enviaremos un correo con la confirmación de tu pedido." }
@@ -187,9 +201,10 @@ export async function webhook(request, env) {
   if (await env.DATA.get(orderKey)) return { status: 200, ok: true };
   const numero = await numeroDe(env, s.id);
 
-  const items = (s.metadata?.carrito || "").split(",").filter(Boolean).map((x) => {
+  const refs = (s.metadata?.refs || "").split(",");
+  const items = (s.metadata?.carrito || "").split(",").filter(Boolean).map((x, i) => {
     const [id, q] = x.split(":");
-    return { id, q: Number(q) || 0 };
+    return { id, q: Number(q) || 0, codigo: refs[i] || undefined };
   });
   // Stripe no deja limitar la dirección a la península: si alguien pone otra,
   // el pedido queda marcado para revisarlo (y devolver el dinero si hace falta)
@@ -229,7 +244,9 @@ function estadoDe(s) {
   return "pendiente";   // abierta (está pagando ahora) o pago en camino
 }
 
-export function ventaDe(s, enviado = false, numero = null) {
+export function ventaDe(s, enviado = false, numero = null, codigoDeId = {}) {
+  const refs = (s.metadata?.refs || "").split(",");
+  const ids = (s.metadata?.carrito || "").split(",").map((x) => x.split(":")[0]);
   const cd = s.customer_details || {};
   const ship = s.collected_information?.shipping_details || s.shipping_details || {};
   const dir = ship.address || cd.address || {};
@@ -248,9 +265,14 @@ export function ventaDe(s, enviado = false, numero = null) {
       cp, ciudad: dir.city || "", provincia: dir.state || "", pais: dir.country || ""
     },
     fueraDePeninsula: Boolean(cp) && !isPeninsular(cp),
-    productos: (s.line_items?.data || []).map((li) => ({
-      nombre: li.description, cantidad: li.quantity, total: li.amount_total / 100
-    })),
+    productos: (s.line_items?.data || []).map((li, i) => {
+      const codigo = refs[i] || codigoDeId[ids[i]] || "";
+      return {
+        nombre: li.description, cantidad: li.quantity, total: li.amount_total / 100,
+        precio: li.quantity ? (li.amount_subtotal ?? li.amount_total) / 100 / li.quantity : 0,
+        codigo, serie: serieDe(codigo)
+      };
+    }),
     subtotal: (s.amount_subtotal || 0) / 100,
     descuento: (td.amount_discount || 0) / 100,
     envio: (td.amount_shipping || 0) / 100,
@@ -277,5 +299,7 @@ export async function listSales(env, maxSessions = 300) {
   const numeros = new Map();
   const pagadas = sessions.filter((s) => s.payment_status === "paid").sort((a, b) => a.created - b.created);
   for (const s of pagadas) numeros.set(s.id, await numeroDe(env, s.id));
-  return { status: 200, ventas: sessions.map((s, i) => ventaDe(s, Boolean(marks[i]), numeros.get(s.id) ?? null)) };
+  // para las compras antiguas, que no guardaban el código
+  const codigoDeId = Object.fromEntries((await loadCatalog(env)).products.map((p) => [p.id, p.codigo]));
+  return { status: 200, ventas: sessions.map((s, i) => ventaDe(s, Boolean(marks[i]), numeros.get(s.id) ?? null, codigoDeId)) };
 }

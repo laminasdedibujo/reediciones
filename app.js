@@ -397,6 +397,7 @@ function renderDetail() {
       ${p.video ? `<video class="pd-video" src="${attr(p.video)}" controls playsinline preload="metadata"></video>` : ""}
       <ul class="pd-specs">
         <li><strong>Formato:</strong> ${escapeHTML(formatoDe(p))}</li>
+        ${p.codigo ? `<li><strong>Referencia:</strong> ${escapeHTML(p.codigo)}</li>` : ""}
         <li><strong>Reedición facsímil</strong></li>
       </ul>
     </div>`;

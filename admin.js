@@ -77,6 +77,8 @@
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) { setAdmin(false); throw new Error("La sesión ha caducado. Vuelve a pulsar «Editar» y pon la contraseña."); }
     if (!res.ok) throw new Error(data.error || "No se ha podido guardar");
+    // el servidor pone el código (AL001…) a los productos nuevos
+    for (const p of PRODUCTS) if (data.codigos?.[p.id]) p.codigo = data.codigos[p.id];
     renderAll();
     toast(message);
   }
@@ -275,6 +277,7 @@
       prog.textContent = "Guardando…";
       const data = {
         id: id || `${slug(form.title.value)}-${Date.now().toString(36)}`,
+        codigo: old?.codigo,          // el código (AL001…) no cambia nunca
         section: form.section.value,
         title: form.title.value.trim(),
         series: form.series.value.trim() || undefined,
