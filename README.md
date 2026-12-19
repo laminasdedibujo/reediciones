@@ -5,11 +5,15 @@ Está pensada para que la usen sobre todo **personas mayores**: letra grande, bo
 
 ---
 
-## Ahora mismo: portada de «Muy pronto»
+## Editar la web desde la propia web
 
-Quien entra en reediciones.com ve la página animada «Estamos preparando algo muy especial» ([index.html](index.html), [proximamente.css](proximamente.css), [proximamente.js](proximamente.js)).
-La tienda completa está guardada en [tienda.html](tienda.html) y solo se ve entrando con «Editar» (abajo del todo) y la contraseña.
-Para abrir la tienda al público: en [functions/_middleware.js](functions/_middleware.js) poner `TIENDA_ABIERTA = true` y cambiar la portada.
+Entra en **reediciones.com/#editar** (o «✏️ Editar la web», abajo del todo) y pon la contraseña de edición.
+Se pueden añadir, cambiar, mover y borrar productos y secciones, subir fotos (archivo o enlace) y cambiar los textos.
+Guía paso a paso, también para un asistente de IA en Chrome: [COMO-EDITAR.md](COMO-EDITAR.md).
+
+- Lo editado se guarda en Cloudflare (KV `DATA`): catálogo, textos y fotos (sin R2, hasta 24 MB por archivo).
+- Copia en GitHub (opcional): con el secreto `GITHUB_TOKEN` en Cloudflare, cada cambio se copia en la rama `copia-web` (ver [functions/_lib/github.js](functions/_lib/github.js)).
+- La antigua portada de «Muy pronto» está guardada en [proximamente.html](proximamente.html) por si se quiere volver a usar.
 
 ## Ahora mismo
 

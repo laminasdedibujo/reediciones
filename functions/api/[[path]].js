@@ -3,8 +3,10 @@
 
    Necesita en Cloudflare (Settings › Bindings / Variables):
    - DATA            → espacio KV donde se guarda el catálogo
-   - MEDIA           → bucket R2 donde se guardan fotos y vídeos
+   - MEDIA           → (opcional) bucket R2 para fotos y vídeos. Si no está,
+                       se guardan en DATA (fotos y vídeos de hasta 24 MB).
    - ADMIN_PASSWORD  → la contraseña de edición (como secreto)
+   - GITHUB_TOKEN    → (opcional) copia cada cambio en GitHub (ver _lib/github.js)
 
    Rutas:
    GET  /api/catalog   → catálogo guardado (o { empty: true } si aún no hay)
@@ -13,6 +15,7 @@
    POST /api/logout    → cierra sesión
    GET  /api/session   → { admin: true|false }
    POST /api/upload    → sube una foto o vídeo          (requiere sesión)
+   POST /api/upload-url → { url } → copia una foto de internet (requiere sesión)
 
    Pago con Stripe (ver functions/_lib/stripe.js):
    POST /api/checkout        → { items: {id: cantidad} } → { url } de la página de pago
@@ -21,11 +24,13 @@
    ========================================================= */
 
 import { createCheckout, getOrder, webhook } from "../_lib/stripe.js";
+import { backupCatalog, backupMedia } from "../_lib/github.js";
 
 const COOKIE = "reed_admin";
 const SESSION_HOURS = 12;
 const MAX_IMAGE = 15 * 1024 * 1024;   // 15 MB
 const MAX_VIDEO = 95 * 1024 * 1024;   // 95 MB (límite de Cloudflare: 100 MB)
+const MAX_KV = 24 * 1024 * 1024;      // sin R2, los archivos van a KV (límite 25 MB)
 const TYPES = {
   "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
   "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov"
@@ -67,13 +72,25 @@ async function isAdmin(request, env) {
 
 // ---------- Validación del catálogo ----------
 const str = (v, max) => String(v ?? "").slice(0, max);
+const GROUP_IDS = ["reediciones", "originales", "extra"];
 function cleanCatalog(body) {
   if (!body || !Array.isArray(body.sections) || !Array.isArray(body.products)) throw new Error("Formato no válido");
   const sections = body.sections.slice(0, 50).map((s) => ({
-    id: str(s.id, 60), title: str(s.title, 80), desc: str(s.desc, 300),
-    group: s.group === "originales" ? "originales" : "reediciones",
+    id: str(s.id, 60), title: str(s.title, 80), menu: str(s.menu, 30) || undefined, desc: str(s.desc, 300),
+    group: GROUP_IDS.includes(s.group) ? s.group : "reediciones",
     shape: s.shape === "horizontal" ? "horizontal" : "vertical"
   })).filter((s) => s.id && s.title);
+  // títulos de los grandes bloques (Reediciones, Cómics infantiles, Láminas y más)
+  const groups = Array.isArray(body.groups) ? body.groups.filter((g) => GROUP_IDS.includes(g?.id)).map((g) => ({
+    id: g.id, title: str(g.title, 80), desc: str(g.desc, 300), eyebrow: str(g.eyebrow, 40)
+  })) : undefined;
+  // textos sueltos de la página (portada, contacto…): solo texto, sin HTML
+  const texts = {};
+  if (body.texts && typeof body.texts === "object") {
+    for (const [k, v] of Object.entries(body.texts).slice(0, 40)) {
+      if (/^[a-zA-Z0-9_]{1,40}$/.test(k)) texts[k] = str(v, 2000);
+    }
+  }
   const ids = new Set(sections.map((s) => s.id));
   const products = body.products.slice(0, 2000).map((p) => ({
     id: str(p.id, 80), section: str(p.section, 60), title: str(p.title, 140),
@@ -83,11 +100,31 @@ function cleanCatalog(body) {
     short: str(p.short, 300), long: str(p.long, 3000),
     img: str(p.img, 300), img2: str(p.img2, 300) || undefined, video: str(p.video, 300) || undefined
   })).filter((p) => p.id && p.title && ids.has(p.section));
-  return { sections, products, updated: new Date().toISOString() };
+  return { sections, products, groups, texts, updated: new Date().toISOString() };
+}
+
+// ---------- Guardar una foto o un vídeo ----------
+// Con R2 (MEDIA) se guarda allí; si no, en KV (DATA), con un límite de 24 MB.
+async function store(env, type, size, getStream, getBuffer, waitUntil) {
+  const ext = TYPES[type];
+  if (!ext) return json({ error: "Tipo de archivo no permitido. Usa JPG, PNG, WEBP o vídeo MP4/WEBM/MOV." }, 415);
+  const max = env.MEDIA ? (type.startsWith("video/") ? MAX_VIDEO : MAX_IMAGE) : Math.min(MAX_KV, type.startsWith("video/") ? MAX_VIDEO : MAX_IMAGE);
+  if (size > max) return json({ error: `El archivo es demasiado grande (máximo ${Math.round(max / 1048576)} MB).` }, 413);
+  const key = `uploads/${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID()}.${ext}`;
+  if (env.MEDIA && !env.GITHUB_TOKEN) {
+    await env.MEDIA.put(key, getStream(), { httpMetadata: { contentType: type } });
+  } else {
+    const buf = await getBuffer();
+    if (buf.byteLength > max) return json({ error: `El archivo es demasiado grande (máximo ${Math.round(max / 1048576)} MB).` }, 413);
+    if (env.MEDIA) await env.MEDIA.put(key, buf, { httpMetadata: { contentType: type } });
+    else await env.DATA.put(`media:${key}`, buf, { metadata: { type } });
+    waitUntil?.(backupMedia(env, key, buf));
+  }
+  return json({ ok: true, url: `/media/${key}` });
 }
 
 // ---------- Rutas ----------
-export async function onRequest({ request, env, params }) {
+export async function onRequest({ request, env, params, waitUntil }) {
   const path = (params.path || []).join("/");
   const method = request.method;
 
@@ -114,7 +151,7 @@ export async function onRequest({ request, env, params }) {
     }
 
     if (path === "session" && method === "GET") {
-      return json({ admin: await isAdmin(request, env), configured: Boolean(env.ADMIN_PASSWORD && env.DATA && env.MEDIA) });
+      return json({ admin: await isAdmin(request, env), configured: Boolean(env.ADMIN_PASSWORD && env.DATA) });
     }
 
     if (path === "login" && method === "POST") {
@@ -146,19 +183,27 @@ export async function onRequest({ request, env, params }) {
       // copia de seguridad de cada versión guardada (se conservan 90 días)
       const backup = `backup:${Date.now()}`;
       await env.DATA.put(backup, JSON.stringify(catalog), { expirationTtl: 60 * 60 * 24 * 90 });
+      waitUntil?.(backupCatalog(env, catalog));
       return json({ ok: true, updated: catalog.updated });
     }
 
     if (path === "upload" && method === "POST") {
       const type = (request.headers.get("content-type") || "").split(";")[0].trim();
-      const ext = TYPES[type];
-      if (!ext) return json({ error: "Tipo de archivo no permitido. Usa JPG, PNG, WEBP o vídeo MP4/WEBM/MOV." }, 415);
       const size = Number(request.headers.get("content-length") || 0);
-      const max = type.startsWith("video/") ? MAX_VIDEO : MAX_IMAGE;
-      if (size > max) return json({ error: `El archivo es demasiado grande (máximo ${Math.round(max / 1048576)} MB).` }, 413);
-      const key = `uploads/${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID()}.${ext}`;
-      await env.MEDIA.put(key, request.body, { httpMetadata: { contentType: type } });
-      return json({ ok: true, url: `/media/${key}` });
+      return await store(env, type, size, () => request.body, () => request.arrayBuffer(), waitUntil);
+    }
+
+    if (path === "upload-url" && method === "POST") {
+      const { url } = await request.json().catch(() => ({}));
+      let src;
+      try { src = new URL(String(url || "").trim()); } catch { return json({ error: "Ese enlace no es válido." }, 400); }
+      if (!/^https?:$/.test(src.protocol)) return json({ error: "Ese enlace no es válido." }, 400);
+      const res = await fetch(src.toString(), { headers: { accept: "image/*" }, redirect: "follow" }).catch(() => null);
+      if (!res || !res.ok) return json({ error: "No se ha podido descargar la foto de ese enlace." }, 400);
+      const type = (res.headers.get("content-type") || "").split(";")[0].trim();
+      if (!type.startsWith("image/")) return json({ error: "Ese enlace no es una foto (tiene que ser JPG, PNG o WEBP)." }, 415);
+      const buf = await res.arrayBuffer();
+      return await store(env, type, buf.byteLength, () => buf, () => buf, waitUntil);
     }
 
     return json({ error: "No encontrado" }, 404);

@@ -481,7 +481,7 @@ body.is-admin { padding-bottom: 96px; }
 
 .footer-edit { display: flex; justify-content: center; padding: 1.2rem 0 1.6rem; }
 .edit-link {
-  font: inherit; font-size: .9rem; color: var(--muted); background: none; border: 1.5px dashed #c9c9c3;
+  font: inherit; font-size: 1.05rem; font-weight: 700; color: var(--ink); background: #fff; border: 2px dashed #8a8a84;
   border-radius: 999px; padding: .45rem 1.1rem; cursor: pointer; min-height: 44px;
 }
 .edit-link:hover { color: var(--ink); border-color: var(--ink); }
@@ -585,3 +585,19 @@ body.is-admin .edit-link { display: none; }
 .cp-field { display: grid; gap: .35rem; margin: .9rem 0 .3rem; font-weight: 800; font-size: 1.05rem; }
 .cp-field input { font: inherit; font-size: 1.25rem; font-weight: 700; letter-spacing: .08em; padding: .7rem .9rem; border: 2px solid var(--ink); border-radius: 12px; width: 100%; max-width: 12ch; background: #fff; }
 .cp-field input:focus { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+/* ---------- Modo edición: más cosas editables ---------- */
+/* el archivo se elige con el botón grande; el campo sigue existiendo (para lectores de pantalla y asistentes de IA) */
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.upload-btn { position: relative; }
+.url-input {
+  font: inherit; font-size: .95rem; width: 100%; margin-top: .5rem; padding: .65rem .9rem; min-height: 48px;
+  border: 1.5px solid #bdbdb7; border-radius: 14px; background: #fff; color: var(--ink);
+}
+.admin-center { justify-content: center; margin-top: 1rem; }
+.btn-admin.move { flex: 0 0 auto; min-width: 48px; padding-inline: .7rem; }
+.admin-card-tools .btn-admin.move { flex: 0 0 auto; }
+.admin-help h3 { margin: 1.3rem 0 .4rem; font-size: 1.2rem; }
+.admin-help ol { padding-left: 1.3rem; display: grid; gap: .5rem; }
+.admin-help p, .admin-help li { line-height: 1.5; }
+.site-footer [data-text="contact"] a { color: inherit; }

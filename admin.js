@@ -52,20 +52,27 @@
     await api("logout", { method: "POST" }).catch(() => {});
     setAdmin(false);
     toast("Has salido del modo edición");
-    // la tienda aún está cerrada al público: al salir se vuelve a la página de «Muy pronto»
-    if (location.protocol !== "file:" && document.body.dataset.private === "true") setTimeout(() => location.href = "/", 900);
   });
 
-  // al cargar, si la sesión sigue abierta, se entra directamente
+  // al cargar, si la sesión sigue abierta, se entra directamente.
+  // reediciones.com/#editar abre directamente la casilla de la contraseña.
   if (location.protocol !== "file:") {
-    api("session").then((r) => r.ok ? r.json() : {}).then((d) => { if (d.admin) body.classList.add("is-admin"); }).catch(() => {});
+    api("session").then((r) => r.ok ? r.json() : {}).then((d) => {
+      if (d.admin) body.classList.add("is-admin");
+      else if (location.hash === "#editar") $("#editLogin").click();
+    }).catch(() => {});
   }
+  window.addEventListener("hashchange", () => { if (location.hash === "#editar" && !isAdmin()) $("#editLogin").click(); });
+  $("#adminHelp").addEventListener("click", () => $("#helpDialog").showModal());
 
   // ---------- Guardar el catálogo ----------
   async function saveCatalog(message = "✓ Guardado") {
     const res = await api("catalog", {
       method: "PUT", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ sections: SECTIONS, products: PRODUCTS })
+      body: JSON.stringify({
+        sections: SECTIONS, products: PRODUCTS, texts: TEXTS,
+        groups: GROUPS.map(({ id, eyebrow, title, desc }) => ({ id, eyebrow, title, desc }))
+      })
     });
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) { setAdmin(false); throw new Error("La sesión ha caducado. Vuelve a pulsar «Editar» y pon la contraseña."); }
@@ -106,6 +113,14 @@
     });
   }
 
+  // Copia una foto de internet (pegando su enlace) a la web
+  async function uploadFromUrl(url) {
+    const res = await api("upload-url", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "No se ha podido copiar la foto de ese enlace");
+    return data.url;
+  }
+
   // ---------- Formulario de producto ----------
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "producto";
@@ -118,23 +133,25 @@
       <h2 id="peTitle">${id ? "Editar producto" : "Añadir producto"}</h2>
 
       <div class="field">
-        <label>Foto</label>
+        <label for="pePhoto">1. Foto de portada</label>
         <div class="upload-box">
-          <img class="upload-preview" id="pePreview" src="${attr(p.img)}" alt="" ${p.img ? "" : "hidden"}>
-          <label class="btn btn-buy upload-btn">📷 ${p.img ? "Cambiar foto" : "Hacer o elegir foto"}
-            <input type="file" name="photo" accept="image/*" hidden></label>
+          <img class="upload-preview" id="pePreview" src="${attr(p.img)}" alt="Portada actual" ${p.img ? "" : "hidden"}>
+          <label class="btn btn-buy upload-btn">📷 ${p.img ? "Cambiar foto de portada" : "Elegir foto de portada"}
+            <input type="file" id="pePhoto" name="photo" accept="image/*" class="file-input" aria-label="Archivo de la foto de portada"></label>
         </div>
+        <input type="url" name="photoUrl" id="pePhotoUrl" class="url-input" placeholder="…o pega el enlace de la foto" aria-label="Enlace de la foto de portada">
         <small>Desde el móvil puedes hacer la foto en el momento.</small>
       </div>
 
       <div class="field">
-        <label>Foto del interior (opcional)</label>
+        <label for="pePhoto2">2. Foto del interior (opcional)</label>
         <div class="upload-box">
-          <img class="upload-preview" id="pePreview2" src="${attr(p.img2)}" alt="" ${p.img2 ? "" : "hidden"}>
-          <label class="btn btn-soft upload-btn">📷 ${p.img2 ? "Cambiar foto del interior" : "Añadir foto del interior"}
-            <input type="file" name="photo2" accept="image/*" hidden></label>
+          <img class="upload-preview" id="pePreview2" src="${attr(p.img2)}" alt="Interior actual" ${p.img2 ? "" : "hidden"}>
+          <label class="btn btn-soft upload-btn">📷 ${p.img2 ? "Cambiar foto del interior" : "Elegir foto del interior"}
+            <input type="file" id="pePhoto2" name="photo2" accept="image/*" class="file-input" aria-label="Archivo de la foto del interior"></label>
           ${p.img2 ? '<label class="check"><input type="checkbox" name="removePhoto2"> Quitar foto del interior</label>' : ""}
         </div>
+        <input type="url" name="photo2Url" id="pePhoto2Url" class="url-input" placeholder="…o pega el enlace de la foto" aria-label="Enlace de la foto del interior">
         <small>Una página de dentro del tebeo. En la ficha se va alternando con la portada.</small>
       </div>
 
@@ -143,13 +160,13 @@
         <div class="upload-box">
           <span id="peVideoName">${p.video ? "✓ Tiene vídeo" : "Sin vídeo"}</span>
           <label class="btn btn-soft upload-btn">🎬 ${p.video ? "Cambiar vídeo" : "Añadir vídeo"}
-            <input type="file" name="videoFile" accept="video/*" hidden></label>
+            <input type="file" name="videoFile" accept="video/*" class="file-input" aria-label="Archivo de vídeo"></label>
           ${p.video ? '<label class="check"><input type="checkbox" name="removeVideo"> Quitar vídeo</label>' : ""}
         </div>
-        <small>Máximo 95 MB (un vídeo corto de móvil, de menos de 1 minuto).</small>
+        <small>Un vídeo corto de móvil (máximo 24 MB, unos 20 segundos).</small>
       </div>
 
-      <div class="field"><label for="peTitleInput">Título</label>
+      <div class="field"><label for="peTitleInput">3. Título</label>
         <input id="peTitleInput" name="title" required maxlength="140" value="${attr(p.title)}" placeholder="Por ejemplo: Almanaque TBO 1955"></div>
 
       <div class="field-row">
@@ -161,7 +178,7 @@
       </div>
 
       <div class="field-row three">
-        <div class="field"><label for="pePrice">Precio (€)</label>
+        <div class="field"><label for="pePrice">Precio en euros</label>
           <input id="pePrice" name="price" type="number" inputmode="decimal" min="0" step="0.01" required value="${p.price ?? 5}"></div>
         <div class="field"><label for="peStock">Unidades</label>
           <input id="peStock" name="stock" type="number" inputmode="numeric" min="0" step="1" required value="${p.stock ?? 1}"></div>
@@ -176,8 +193,14 @@
 
       <p class="form-error" id="peError" role="alert"></p>
       <p class="upload-progress" id="peProgress" hidden></p>
-      <button type="submit" class="btn btn-primary btn-lg btn-block">💾 Guardar</button>`;
+      <button type="submit" class="btn btn-primary btn-lg btn-block">💾 Guardar producto</button>`;
     form.dataset.id = id || "";
+
+    const showUrl = (input, prevId) => input.addEventListener("change", () => {
+      const v = input.value.trim(); if (!/^https?:\/\//.test(v)) return;
+      const prev = $(prevId); prev.src = v; prev.hidden = false;
+    });
+    showUrl(form.photoUrl, "#pePreview"); showUrl(form.photo2Url, "#pePreview2");
 
     form.photo.addEventListener("change", () => {
       const f = form.photo.files[0];
@@ -209,10 +232,12 @@
     const photo = form.photo.files[0];
     const photo2 = form.photo2.files[0];
     const video = form.videoFile.files[0];
+    const photoUrl = form.photoUrl.value.trim();
+    const photo2Url = form.photo2Url.value.trim();
 
     if (!form.title.value.trim()) { err.textContent = "Escribe un título."; return; }
-    if (!old && !photo) { err.textContent = "Añade una foto del producto."; return; }
-    if (video && video.size > 95 * 1048576) { err.textContent = "El vídeo es demasiado grande (máximo 95 MB)."; return; }
+    if (!old && !photo && !photoUrl) { err.textContent = "Añade la foto de portada (un archivo o un enlace)."; return; }
+    if (video && video.size > 24 * 1048576) { err.textContent = "El vídeo es demasiado grande (máximo 24 MB)."; return; }
 
     btn.disabled = true;
     try {
@@ -222,10 +247,16 @@
       if (photo) {
         prog.hidden = false; prog.textContent = "Subiendo foto…";
         img = await upload(photo, (n) => prog.textContent = `Subiendo foto… ${n} %`);
+      } else if (photoUrl) {
+        prog.hidden = false; prog.textContent = "Copiando la foto del enlace…";
+        img = await uploadFromUrl(photoUrl);
       }
       if (photo2) {
         prog.hidden = false; prog.textContent = "Subiendo foto del interior…";
         img2 = await upload(photo2, (n) => prog.textContent = `Subiendo foto del interior… ${n} %`);
+      } else if (photo2Url) {
+        prog.hidden = false; prog.textContent = "Copiando la foto del interior del enlace…";
+        img2 = await uploadFromUrl(photo2Url);
       }
       if (video) {
         prog.hidden = false; prog.textContent = "Subiendo vídeo…";
@@ -265,6 +296,8 @@
       <h2 id="seTitle">${id ? "Editar sección" : "Nueva sección"}</h2>
       <div class="field"><label for="seName">Nombre</label>
         <input id="seName" name="title" required maxlength="80" value="${attr(s.title)}" placeholder="Por ejemplo: Láminas"></div>
+      <div class="field"><label for="seMenu">Nombre corto para el menú de arriba (opcional)</label>
+        <input id="seMenu" name="menu" maxlength="30" value="${attr(s.menu)}" placeholder="Por ejemplo: Láminas"></div>
       <div class="field"><label for="seDesc">Frase de la sección</label>
         <input id="seDesc" name="desc" maxlength="300" value="${attr(s.desc)}" placeholder="Por ejemplo: Láminas originales dibujadas a mano."></div>
       <div class="field"><label for="seGroup">Dónde aparece</label>
@@ -276,7 +309,7 @@
           <option value="horizontal" ${s.shape === "horizontal" ? "selected" : ""}>Apaisadas (más anchas que altas)</option>
         </select></div>
       <p class="form-error" id="seError" role="alert"></p>
-      <button type="submit" class="btn btn-primary btn-lg btn-block">💾 Guardar</button>`;
+      <button type="submit" class="btn btn-primary btn-lg btn-block">💾 Guardar sección</button>`;
     form.dataset.id = id || "";
     $("#sectionEditDialog").showModal();
   }
@@ -287,7 +320,7 @@
     const id = form.dataset.id;
     const data = {
       id: id || `${slug(form.title.value)}-${Date.now().toString(36)}`,
-      title: form.title.value.trim(), desc: form.desc.value.trim(),
+      title: form.title.value.trim(), menu: form.menu.value.trim() || undefined, desc: form.desc.value.trim(),
       group: form.group.value, shape: form.shape.value
     };
     if (!data.title) { $("#seError").textContent = "Escribe un nombre."; return; }
@@ -300,6 +333,60 @@
     } catch (ex) { SECTIONS = before; $("#seError").textContent = ex.message; }
   });
 
+  // ---------- Formulario de textos (portada, pie, títulos de bloque) ----------
+  const TEXT_FORMS = {
+    hero: { title: "Textos de la portada", fields: [
+      ["heroTitle", "Titular grande", true], ["heroSub", "Frase de debajo", false], ["stripHint", "Aviso bajo las portadas que pasan", false]] },
+    footer: { title: "Contacto y textos del pie", fields: [
+      ["contact", "Contacto (correo, teléfono, horario; una cosa por línea)", true], ["aboutText", "Frase bajo el nombre de la tienda", false]] }
+  };
+  function openTextsForm(kind) {
+    const form = $("#textsEditForm");
+    let title, fields, save;
+    if (TEXT_FORMS[kind]) {
+      ({ title } = TEXT_FORMS[kind]);
+      fields = TEXT_FORMS[kind].fields.map(([k, label, multi]) => ({ k, label, multi, value: TEXTS[k] || "" }));
+      save = (vals) => Object.assign(TEXTS, vals);
+    } else {
+      const g = GROUPS.find((x) => x.id === kind);
+      title = `Título del bloque «${g.title}»`;
+      fields = [{ k: "eyebrow", label: "Palabra pequeña de encima", value: g.eyebrow || "" },
+                { k: "title", label: "Título", value: g.title || "" },
+                { k: "desc", label: "Frase de debajo", value: g.desc || "" }];
+      save = (vals) => Object.assign(g, vals);
+    }
+    form.innerHTML = `
+      <button type="button" class="icon-btn modal-close" data-close aria-label="Cerrar">✕</button>
+      <h2 id="teTitle">${escapeHTML(title)}</h2>
+      ${fields.map((f) => `<div class="field"><label for="te-${f.k}">${escapeHTML(f.label)}</label>
+        ${f.multi ? `<textarea id="te-${f.k}" name="${f.k}" rows="3" maxlength="2000">${escapeHTML(f.value)}</textarea>`
+                  : `<input id="te-${f.k}" name="${f.k}" maxlength="300" value="${attr(f.value)}">`}</div>`).join("")}
+      <p class="form-error" id="teError" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">💾 Guardar textos</button>`;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const vals = Object.fromEntries(fields.map((f) => [f.k, form[f.k].value.trim()]));
+      const before = JSON.stringify({ TEXTS, GROUPS });
+      save(vals);
+      try { await saveCatalog("✓ Textos guardados"); $("#textsEditDialog").close(); }
+      catch (ex) {
+        const b = JSON.parse(before); Object.assign(TEXTS, b.TEXTS); b.GROUPS.forEach((g, i) => Object.assign(GROUPS[i], g));
+        $("#teError").textContent = ex.message;
+      }
+    };
+    $("#textsEditDialog").showModal();
+  }
+
+  // Mueve un elemento de una lista una posición (antes o después)
+  function moveIn(list, item, dir, sameGroup = () => true) {
+    const i = list.indexOf(item);
+    let j = i + dir;
+    while (j >= 0 && j < list.length && !sameGroup(list[j])) j += dir;
+    if (i < 0 || j < 0 || j >= list.length) return false;
+    [list[i], list[j]] = [list[j], list[i]];
+    return true;
+  }
+
   // ---------- Botones del modo edición ----------
   document.addEventListener("click", async (e) => {
     const el = e.target.closest("button");
@@ -311,6 +398,23 @@
     }
     if (d.editProduct) return openProductForm(d.editProduct);
     if (d.editSection) return openSectionForm(d.editSection);
+    if (d.editTexts) return openTextsForm(d.editTexts);
+    if (d.editGroup) return openTextsForm(d.editGroup);
+    if (d.moveProduct) {
+      const p = byId(d.moveProduct);
+      const before = PRODUCTS.slice();
+      if (!p || !moveIn(PRODUCTS, p, Number(d.dir), (x) => x.section === p.section)) return toast("Ya está en el extremo");
+      try { await saveCatalog("✓ Cambiado de sitio"); } catch (ex) { PRODUCTS = before; renderAll(); alert(ex.message); }
+      return;
+    }
+    if (d.moveSection) {
+      const s = SECTIONS.find((x) => x.id === d.moveSection);
+      const before = SECTIONS.slice();
+      if (!s || !moveIn(SECTIONS, s, Number(d.dir), (x) => x.group === s.group)) return toast("Ya está en el extremo");
+      try { await saveCatalog("✓ Sección cambiada de sitio"); document.getElementById(s.id)?.scrollIntoView({ block: "center" }); }
+      catch (ex) { SECTIONS = before; renderAll(); alert(ex.message); }
+      return;
+    }
     if (el.id === "addSection") return openSectionForm(null);
 
     if (d.deleteProduct) {

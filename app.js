@@ -14,6 +14,16 @@ const GROUPS = [
     desc: "Láminas, ilustraciones y otros artículos." }
 ];
 
+// ---------- Textos de la página (se cambian desde el modo edición) ----------
+// Cada texto sale donde la página tiene data-text="clave".
+const TEXTS = {
+  heroTitle: "Los tebeos de siempre,\ncomo recién salidos del quiosco.",
+  heroSub: "Elige qué tipo de tebeo buscas.",
+  stripHint: "👆 Pulsa en un tebeo para verlo y comprarlo",
+  aboutText: "Tebeos clásicos para lectores de todas las edades.",
+  contact: "hola@tudominio.es\nTel. 600 000 000\nLunes a viernes, de 9 a 14 h"
+};
+
 // ---------- Secciones (en el orden en que aparecen en la página) ----------
 // Estos son los datos de partida. Cuando la web está en Cloudflare, el catálogo
 // se carga del modo edición y estos datos solo se usan si aún no hay nada guardado.
@@ -23,7 +33,7 @@ let SECTIONS = [
     desc: "Los números especiales de cada año, con sus portadas a todo color." },
   { id: "colecciones", group: "reediciones", title: "Colecciones", shape: "horizontal",
     desc: "Series de cuadernos de aventuras para leer de principio a fin." },
-  { id: "historias", group: "reediciones", title: "Aventuras completas", shape: "vertical",
+  { id: "historias", group: "reediciones", title: "Aventuras completas", menu: "Aventuras", shape: "vertical",
     desc: "Una aventura entera en un solo cuaderno." },
   { id: "otros", group: "originales", title: "Tebeos infantiles de la época", shape: "horizontal",
     desc: "Cuadernillos de historietas, con su portada a todo color y sus viñetas en blanco y negro." }
@@ -168,8 +178,10 @@ function cardHTML(p) {
   return `
     <article class="card">
       <div class="admin-only admin-card-tools">
-        <button type="button" class="btn btn-admin" data-edit-product="${attr(p.id)}">✏️ Editar</button>
-        <button type="button" class="btn btn-admin danger" data-delete-product="${attr(p.id)}">🗑 Borrar</button>
+        <button type="button" class="btn btn-admin" data-edit-product="${attr(p.id)}" aria-label="Editar producto: ${attr(p.title)}">✏️ Editar</button>
+        <button type="button" class="btn btn-admin danger" data-delete-product="${attr(p.id)}" aria-label="Borrar producto: ${attr(p.title)}">🗑 Borrar</button>
+        <button type="button" class="btn btn-admin move" data-move-product="${attr(p.id)}" data-dir="-1" aria-label="Mover antes: ${attr(p.title)}">◀</button>
+        <button type="button" class="btn btn-admin move" data-move-product="${attr(p.id)}" data-dir="1" aria-label="Mover después: ${attr(p.title)}">▶</button>
       </div>
       <button type="button" class="card-cover" data-detail="${attr(p.id)}" aria-label="Ver detalles de ${escapeHTML(p.title)}">
         ${coverHTML(p)}${p.img2 ? `<span class="two-photos">📖 Ver por dentro</span>` : ""}
@@ -206,6 +218,9 @@ function renderCatalog() {
           <p class="eyebrow">${escapeHTML(g.eyebrow)}</p>
           <h2 id="g-${g.id}">${escapeHTML(g.title)}</h2>
           <p>${escapeHTML(g.desc)}</p>
+          <div class="admin-only admin-shelf-tools">
+            <button type="button" class="btn btn-admin" data-edit-group="${g.id}" aria-label="Editar el título del bloque ${attr(g.title)}">✏️ Editar este título</button>
+          </div>
         </header>
         ${sections.map((s) => {
           const items = PRODUCTS.filter((p) => p.section === s.id);
@@ -216,9 +231,11 @@ function renderCatalog() {
                 ${items.length ? `<span class="count">${items.length}</span>` : ""}</h3>
               <p>${escapeHTML(s.desc)}</p>
               <div class="admin-only admin-shelf-tools">
-                <button type="button" class="btn btn-admin add" data-add-product="${attr(s.id)}">＋ Añadir aquí</button>
-                <button type="button" class="btn btn-admin" data-edit-section="${attr(s.id)}">✏️ Sección</button>
-                ${items.length ? "" : `<button type="button" class="btn btn-admin danger" data-delete-section="${attr(s.id)}">🗑 Borrar sección</button>`}
+                <button type="button" class="btn btn-admin add" data-add-product="${attr(s.id)}" aria-label="Añadir producto en la sección ${attr(s.title)}">＋ Añadir producto aquí</button>
+                <button type="button" class="btn btn-admin" data-edit-section="${attr(s.id)}" aria-label="Editar la sección ${attr(s.title)}">✏️ Editar sección</button>
+                <button type="button" class="btn btn-admin move" data-move-section="${attr(s.id)}" data-dir="-1" aria-label="Subir la sección ${attr(s.title)}">▲ Subir</button>
+                <button type="button" class="btn btn-admin move" data-move-section="${attr(s.id)}" data-dir="1" aria-label="Bajar la sección ${attr(s.title)}">▼ Bajar</button>
+                ${items.length ? "" : `<button type="button" class="btn btn-admin danger" data-delete-section="${attr(s.id)}" aria-label="Borrar la sección ${attr(s.title)}">🗑 Borrar sección</button>`}
               </div>
             </header>
             ${items.length
@@ -239,9 +256,12 @@ function categoryList() {
   SECTIONS.forEach((s) => {
     if (s.group === "originales") {
       let c = list.find((x) => x.target === "originales");
-      if (!c) list.push(c = { title: "Cómics infantiles", target: "originales", sections: [] });
+      if (!c) {
+        const g = GROUPS.find((x) => x.id === "originales");
+        list.push(c = { title: g.title, menu: g.title, target: "originales", sections: [] });
+      }
       c.sections.push(s.id);
-    } else list.push({ title: s.title, target: s.id, sections: [s.id] });
+    } else list.push({ title: s.title, menu: s.menu || s.title, target: s.id, sections: [s.id] });
   });
   return list;
 }
@@ -580,7 +600,21 @@ function bumpCart() {
 }
 
 // ---------- Render general ----------
+// Textos sueltos (portada, contacto…) y menú de arriba, según lo guardado
+function renderTexts() {
+  document.querySelectorAll("[data-text]").forEach((el) => {
+    const v = TEXTS[el.dataset.text];
+    if (typeof v === "string") el.innerHTML = escapeHTML(v).replace(/\n/g, "<br>");
+  });
+}
+function renderNav() {
+  $("#mainNav").innerHTML = categoryList().map((c) => `<a href="#${attr(c.target)}">${escapeHTML(c.menu)}</a>`).join("")
+    + `<a href="#como-comprar">Cómo comprar</a>`;
+}
+
 function renderAll() {
+  renderTexts();
+  renderNav();
   renderCategories();
   renderStrip();
   renderCatalog();
@@ -643,6 +677,8 @@ async function loadCatalog() {
     const data = await res.json();
     if (Array.isArray(data.sections) && Array.isArray(data.products)) {
       SECTIONS = data.sections;
+      (data.groups || []).forEach((g) => Object.assign(GROUPS.find((x) => x.id === g.id) || {}, g));
+      Object.assign(TEXTS, data.texts || {});
       PRODUCTS = data.products.map((p) => ({ price: 5, stock: 1, ...p }));
       cart = loadCart();
     }
