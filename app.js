@@ -188,9 +188,13 @@ function cardHTML(p) {
         ${p.video ? '<span class="video-badge">▶ Con vídeo</span>' : ""}
       </button>
       <div class="buy-box">
-        <div class="card-price"><span class="price">${fmt(p.price)}</span></div>
-        <div class="card-actions">${buyControlsHTML(p)}</div>
-        <p class="card-stock">${stockHTML(p)}</p>
+        <div class="buy-row">
+          <span class="price">${fmt(p.price)}</span>
+          <div class="buy-col">
+            <div class="card-actions">${buyControlsHTML(p)}</div>
+            <p class="card-stock">${stockHTML(p)}</p>
+          </div>
+        </div>
       </div>
       <div class="card-body">
         <p class="card-meta">${escapeHTML(metaText(p))}</p>

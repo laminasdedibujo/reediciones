@@ -635,14 +635,28 @@ body.is-admin .edit-link { display: none; }
 .desc-usos { grid-column: 1; color: var(--muted); font-size: .95rem; }
 .desc-copiar { grid-column: 2; grid-row: 1 / span 3; min-height: 48px; }
 
-/* Tarjetas de la página principal: precio y botón algo más pequeños, stock debajo */
-.buy-box .card-price { margin-bottom: .45rem; }
-.buy-box .price { font-size: 1.3rem; }
+/* Tarjetas de la página principal: precio y botón en la misma línea, stock pegado debajo del botón */
+.buy-row { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.buy-row .price { font-size: 1.3rem; line-height: 48px; white-space: nowrap; }
+.buy-col { flex: 1 1 auto; max-width: 170px; display: flex; flex-direction: column; align-items: stretch; }
 .buy-box .card-actions { min-height: 0; }
-.buy-box .btn-buy, .buy-box .btn-disabled { min-height: 48px; font-size: 1rem; padding: .55rem 1rem; box-shadow: inset 0 0 0 2px #111, 0 3px 0 #111; }
+.buy-box .btn-buy, .buy-box .btn-disabled { min-height: 48px; font-size: 1rem; padding: .5rem .8rem; box-shadow: inset 0 0 0 2px #111, 0 3px 0 #111; white-space: nowrap; }
 .buy-box .btn-disabled { box-shadow: none; }
+.buy-box .in-cart { flex-direction: column; align-items: stretch; gap: .25rem; }
+.buy-box .stepper { justify-content: space-between; }
 .buy-box .stepper button { width: 44px; height: 44px; font-size: 1.3rem; }
 .buy-box .stepper-value { min-width: 30px; font-size: 1rem; }
-.buy-box .in-cart-label { font-size: .9rem; }
-.card-stock { margin: .5rem 0 0; text-align: center; }
-.card-stock .stock { font-size: .95rem; }
+.buy-box .in-cart-label { font-size: .85rem; text-align: center; }
+.card-stock { margin: .3rem 0 0; text-align: center; line-height: 1.1; }
+.card-stock .stock { font-size: .8rem; }
+/* tarjetas estrechas (4 por fila en el ordenador): todo cabe en una línea */
+.buy-box { container-type: inline-size; }
+@container (max-width: 280px) {
+  .buy-row { gap: .35rem; }
+  .buy-row .price { font-size: 1.15rem; }
+  .buy-col { min-width: 0; }
+  .buy-box .btn-buy { padding: .5rem .5rem; gap: .25rem; }
+  .buy-box .btn-buy span { display: none; }
+  .buy-box .stepper button { width: 34px; }
+  .buy-box .stepper-value { min-width: 24px; }
+}
