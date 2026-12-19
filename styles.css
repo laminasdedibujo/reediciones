@@ -614,3 +614,14 @@ body.is-admin .edit-link { display: none; }
   position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); margin: 0;
   color: #fff; background: rgba(255,255,255,.14); padding: .45rem 1.1rem; border-radius: 999px; font-weight: 700; font-size: 1rem;
 }
+.zoom { cursor: pointer; }
+.zoom-exit {
+  position: fixed; top: max(1rem, env(safe-area-inset-top)); right: 1rem; z-index: 2;
+  font: inherit; font-size: 1.35rem; font-weight: 800; color: #1d1d1b; background: #ffd60a;
+  border: 3px solid #1d1d1b; border-radius: 999px; padding: .7rem 1.6rem; min-height: 60px; cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0,0,0,.5);
+}
+.zoom-exit:hover { background: #ffe14d; }
+.zoom img { max-height: calc(100dvh - 9rem); }
+.zoom-close-hint { white-space: nowrap; text-align: center; max-width: calc(100vw - 2rem); }
+@media (max-width: 480px) { .zoom-close-hint { font-size: .9rem; } }

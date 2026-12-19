@@ -406,7 +406,8 @@ function renderDetail() {
 // Si el producto no dice nada: 16 × 22 cm y la forma de su sección.
 const MEDIDAS_POR_DEFECTO = "16 × 22 cm";
 const orientacionDe = (p) => p.orientacion || (sectionOf(p)?.shape === "horizontal" ? "horizontal" : "vertical");
-const formatoDe = (p) => `${p.medidas || MEDIDAS_POR_DEFECTO}, ${orientacionDe(p)}`;
+// siempre empieza por «aprox.»
+const formatoDe = (p) => `aprox. ${String(p.medidas || MEDIDAS_POR_DEFECTO).replace(/^\s*aprox(\.|imadamente)?\s*/i, "")}, ${orientacionDe(p)}`;
 
 // ---------- Carrito ----------
 function shippingCost() {
@@ -644,14 +645,16 @@ document.addEventListener("click", (e) => {
   // «Ver en grande»: se abre la foto que se está viendo, quieta, en la misma página
   if (el.classList.contains("pd-cover")) {
     e.preventDefault();
-    const visible = el.querySelector("img.is-on") || el.querySelector("img");
-    if (!visible) return;
-    clearInterval(flipTimer);                      // mientras se mira en grande, no cambia
-    $("#zoomImg").src = visible.currentSrc || visible.src;
-    $("#zoomImg").alt = visible.alt;
+    const fotos = [...el.querySelectorAll("img")];
+    if (!fotos.length) return;
+    clearInterval(flipTimer);                      // mientras se mira en grande, no cambia sola
+    zoomFotos = fotos.map((img) => ({ src: img.currentSrc || img.src, alt: img.alt }));
+    zoomIndex = Math.max(0, fotos.findIndex((img) => img.classList.contains("is-on")));
+    showZoom();
     $("#zoomDialog").showModal();
     return;
   }
+  if (el.id === "zoomExit") return $("#zoomDialog").close();
   if (d.detail) { e.stopPropagation(); return openDetail(d.detail, e.target.closest(".two-photos") ? "back" : "front"); }
   if (d.side) { setSide(d.side); return startFlip(); }   // al pulsar, el cambio automático vuelve a empezar
 
@@ -670,12 +673,25 @@ document.addEventListener("click", (e) => {
   }
 });
 
-document.querySelectorAll("dialog").forEach((dlg) => {
+document.querySelectorAll("dialog:not(#zoomDialog)").forEach((dlg) => {
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 });
 $("#productDialog").addEventListener("close", () => { detailId = null; });
-// un clic (o tocar con el dedo) en cualquier parte cierra la foto en grande
-$("#zoomDialog").addEventListener("click", () => $("#zoomDialog").close());
+// Foto en grande: un clic en cualquier sitio pasa a la siguiente foto
+// (portada → interior → portada…). El botón «Salir» la cierra.
+let zoomFotos = [], zoomIndex = 0;
+function showZoom() {
+  const f = zoomFotos[zoomIndex];
+  $("#zoomImg").src = f.src; $("#zoomImg").alt = f.alt;
+  $("#zoomCount").textContent = zoomFotos.length > 1 ? `Foto ${zoomIndex + 1} de ${zoomFotos.length} · pulsa para ver la otra` : "";
+  $("#zoomCount").hidden = zoomFotos.length < 2;
+}
+$("#zoomDialog").addEventListener("click", (e) => {
+  if (e.target.closest("#zoomExit")) return;
+  if (zoomFotos.length < 2) return;
+  zoomIndex = (zoomIndex + 1) % zoomFotos.length;
+  showZoom();
+});
 $("#zoomDialog").addEventListener("close", () => { if ($("#productDialog").open) startFlip(); });
 window.addEventListener("storage", (e) => { if (e.key === STORAGE_KEY) { cart = loadCart(); renderAll(); } });
 
