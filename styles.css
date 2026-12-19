@@ -692,3 +692,5 @@ body.is-admin .edit-link { display: none; }
   .category-title { font-size: 1.15rem; }
   .strip { min-height: 190px; }
 }
+/* nombres largos (p. ej. «Aventuras completas de Selección Aventurera»): letra algo menor para que quepan en dos líneas */
+.category-title.is-long { font-size: clamp(.92rem, 1.1vw, 1.12rem); text-wrap: balance; }

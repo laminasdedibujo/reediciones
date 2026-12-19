@@ -35,14 +35,14 @@ Encima de cada producto hay:
 
 ## 4. Secciones
 - **«＋ Nueva sección»** (barra negra): crea una sección, por ejemplo «Láminas».
-  Se elige en qué bloque aparece (Reediciones, Cómics infantiles o Láminas y más)
+  Se elige en qué bloque aparece (Reediciones, Tebeos infantiles o Láminas y más)
   y si las fotos son verticales o apaisadas.
 - En cada sección: **«✏️ Editar sección»**, **«▲ Subir»**, **«▼ Bajar»**.
 - **«🗑 Borrar sección»** solo aparece cuando la sección está vacía.
 
 ## 5. Textos de la página
 - Portada: **«✏️ Editar textos de la portada»** (titular grande, frase de debajo, aviso de la tira de portadas).
-- Cada bloque (Reediciones, Cómics infantiles…): **«✏️ Editar este título»**.
+- Cada bloque (Reediciones, Tebeos infantiles…): **«✏️ Editar este título»**.
 - Pie de página: **«✏️ Editar contacto y textos del pie»** (correo, teléfono, horario).
 
 ## 6. Terminar
@@ -59,8 +59,10 @@ Cada tebeo tiene un código: dos letras, dos números, un guion y dos números. 
 
 - **AL** = Almanaques (AL01-01, AL01-02…)
 - **CO** = Colecciones (CO01-01…)
-- **AV** = Aventuras completas (AV01-01…)
-- **IN** = Cómics infantiles (IN01-01…)
+- **CC** = Cuentos Cisne (CC01-01…)
+- **AV** = Aventuras completas de Selección Aventurera (AV01-01…)
+- **OA** = Otras aventuras completas · **OC** = Otros cuentos
+- **IN** = Tebeos infantiles (IN01-01…)
 
 Al guardar un tebeo nuevo, el código se pone solo: el siguiente número libre de su sección. Después de AL01-99 viene AL02-01.
 

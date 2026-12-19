@@ -8,7 +8,7 @@
 const GROUPS = [
   { id: "reediciones", eyebrow: "Catálogo", title: "Reediciones",
     desc: "Copias nuevas y fieles de los tebeos originales. Pulsa «Comprar» en los que quieras." },
-  { id: "originales", eyebrow: "Catálogo", title: "Cómics infantiles",
+  { id: "originales", eyebrow: "Catálogo", title: "Tebeos infantiles",
     desc: "Pulsa «Comprar» en los que quieras." },
   { id: "extra", eyebrow: "Más cosas", title: "Láminas y más",
     desc: "Láminas, ilustraciones y otros artículos." }
@@ -33,10 +33,13 @@ let SECTIONS = [
     desc: "Los números especiales de cada año, con sus portadas a todo color." },
   { id: "colecciones", group: "reediciones", title: "Colecciones", shape: "horizontal",
     desc: "Series de cuadernos de aventuras para leer de principio a fin." },
-  { id: "historias", group: "reediciones", title: "Aventuras completas", menu: "Aventuras", shape: "vertical",
-    desc: "Una aventura entera en un solo cuaderno." },
+  { id: "historias", group: "reediciones", title: "Cuentos Cisne", menu: "Cuentos Cisne", shape: "vertical",
+    desc: "" },
   { id: "otros", group: "originales", title: "Tebeos infantiles de la época", shape: "horizontal",
-    desc: "Cuadernillos de historietas, con su portada a todo color y sus viñetas en blanco y negro." }
+    desc: "Cuadernillos de historietas, con su portada a todo color y sus viñetas en blanco y negro." },
+  { id: "seleccion-aventurera", group: "reediciones", title: "Aventuras completas de Selección Aventurera", menu: "Selección Aventurera", shape: "vertical", desc: "" },
+  { id: "otras-aventuras", group: "reediciones", title: "Otras aventuras completas", menu: "Otras aventuras", shape: "vertical", desc: "" },
+  { id: "otros-cuentos", group: "reediciones", title: "Otros cuentos", menu: "Otros cuentos", shape: "vertical", desc: "" }
 ];
 
 // ---------- Catálogo (edita aquí productos, precios y stock) ----------
@@ -257,7 +260,7 @@ function renderCatalog() {
 // ---------- Tarjetas de tipos de tebeo ----------
 const COLORS = ["blue", "green", "orange", "red", "purple", "teal"];
 function categoryList() {
-  // una tarjeta por sección; las de «Cómics infantiles» se juntan en una sola
+  // una tarjeta por sección; las de «Tebeos infantiles» se juntan en una sola
   const list = [];
   SECTIONS.forEach((s) => {
     if (s.group === "originales") {
@@ -281,7 +284,7 @@ function renderCategories() {
     return `
       <a class="category cat-${COLORS[i % COLORS.length]}${items.length ? "" : " is-empty"}" href="#${attr(c.target)}">
         <span class="category-covers" aria-hidden="true">${covers || "<span></span><span></span><span></span>"}</span>
-        <span class="category-title">${escapeHTML(c.title)}</span>
+        <span class="category-title${c.title.length > 28 ? " is-long" : ""}">${escapeHTML(c.title)}</span>
         <span class="category-info">${items.length
           ? `${priceText} <span class="arrow" aria-hidden="true">→</span>`
           : "Próximamente"}</span>
@@ -294,7 +297,7 @@ function renderCategories() {
       </div>`).join("");
 }
 // Cuadrados que aún no tienen sección (para completar 8). Cuando se cree la sección, se quita su nombre de aquí.
-const PLACEHOLDER_TILES = ["Sin nombre 1", "Sin nombre 2", "Sin nombre 3", "Sin nombre 4"];
+const PLACEHOLDER_TILES = ["Sin nombre 4"];
 
 // ---------- Tira de portadas en movimiento ----------
 function renderStrip() {
@@ -642,7 +645,9 @@ function renderTexts() {
   });
 }
 function renderNav() {
-  $("#mainNav").innerHTML = categoryList().map((c) => `<a href="#${attr(c.target)}">${escapeHTML(c.menu)}</a>`).join("")
+  // en el menú, solo las secciones que ya tienen tebeos (las vacías salen en los cuadrados como «Próximamente»)
+  const conTebeos = categoryList().filter((c) => PRODUCTS.some((p) => c.sections.includes(p.section)));
+  $("#mainNav").innerHTML = conTebeos.map((c) => `<a href="#${attr(c.target)}">${escapeHTML(c.menu)}</a>`).join("")
     + `<a href="#como-comprar">Cómo comprar</a>`;
 }
 

@@ -1,15 +1,18 @@
 /* =========================================================
    Código de referencia de cada producto: dos letras, dos números,
    un guion y dos números más. Por ejemplo: AL01-01, AL01-02…
-     AL = Almanaques · CO = Colecciones · AV = Aventuras completas
-     IN = Cómics infantiles
+     AL = Almanaques · CO = Colecciones · CC = Cuentos Cisne
+     IN = Tebeos infantiles · AV = Aventuras completas de Selección Aventurera
+     OA = Otras aventuras completas · OC = Otros cuentos
    - Se pone solo al guardar un producto nuevo (el siguiente libre).
    - Se puede cambiar a mano en el modo edición.
    - Un código no cambia hasta que alguien lo cambia a mano, y no se
      repite: aunque se borre un producto, su número no se vuelve a usar.
    ========================================================= */
-export const PREFIJOS = { almanaques: "AL", colecciones: "CO", historias: "AV", otros: "IN" };
-export const SERIES = { AL: "Almanaques", CO: "Colecciones", AV: "Aventuras completas", IN: "Cómics infantiles" };
+export const PREFIJOS = { almanaques: "AL", colecciones: "CO", historias: "CC", otros: "IN",
+  "seleccion-aventurera": "AV", "otras-aventuras": "OA", "otros-cuentos": "OC" };
+export const SERIES = { AL: "Almanaques", CO: "Colecciones", CC: "Cuentos Cisne", IN: "Tebeos infantiles",
+  AV: "Aventuras completas de Selección Aventurera", OA: "Otras aventuras completas", OC: "Otros cuentos" };
 export const CODIGO_RE = /^[A-Z]{2}\d{2}-\d{2}$/;
 
 // secciones nuevas que se creen más adelante: las dos primeras letras de su nombre
