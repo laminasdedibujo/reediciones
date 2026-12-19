@@ -279,7 +279,16 @@ function renderCategories() {
           ? `${priceText} <span class="arrow" aria-hidden="true">→</span>`
           : "Próximamente"}</span>
       </a>`;
-  }).join("");
+  }).join("") + soonTilesHTML(categoryList().length);
+}
+
+// Cuadrados de «Próximamente» para completar dos filas de 4 (8 en total)
+const TOTAL_TILES = 8;
+function soonTilesHTML(used) {
+  return Array.from({ length: Math.max(0, TOTAL_TILES - used) }, () => `
+      <div class="category is-empty is-soon">
+        <span class="category-title">Próximamente</span>
+      </div>`).join("");
 }
 
 // ---------- Tira de portadas en movimiento ----------
