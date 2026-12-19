@@ -55,11 +55,15 @@ Pulsa **«Salir»** en la barra negra.
 
 ## Código de cada tebeo (referencia)
 
-Cada tebeo tiene un código de dos letras y tres números. Se pone solo al guardar un tebeo nuevo; no hay que escribirlo.
+Cada tebeo tiene un código: dos letras, dos números, un guion y dos números. Por ejemplo: **AL01-05**.
 
-- **AL** = Almanaques (AL001, AL002…)
-- **CO** = Colecciones
-- **AV** = Aventuras completas
-- **IN** = Cómics infantiles
+- **AL** = Almanaques (AL01-01, AL01-02…)
+- **CO** = Colecciones (CO01-01…)
+- **AV** = Aventuras completas (AV01-01…)
+- **IN** = Cómics infantiles (IN01-01…)
 
-El código no cambia nunca, aunque se cambie el precio o el título. Si se borra un tebeo, su número no se vuelve a usar. Sale en la ficha del tebeo («Referencia») y en cada pedido del panel de ventas.
+Al guardar un tebeo nuevo, el código se pone solo: el siguiente número libre de su sección. Después de AL01-99 viene AL02-01.
+
+**Para cambiar un código:** pulsa «Editar» en el tebeo, escribe el nuevo código en la casilla «Código de referencia» y pulsa «Guardar producto». Se queda así hasta que alguien lo vuelva a cambiar. No se pueden poner dos tebeos con el mismo código: la web avisa.
+
+Sale en la ficha del tebeo («Referencia») y en cada pedido del panel de ventas.

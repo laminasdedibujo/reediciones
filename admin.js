@@ -188,6 +188,10 @@
           <input id="peYear" name="year" type="number" inputmode="numeric" min="1800" max="2100" value="${p.year || ""}"></div>
       </div>
 
+      <div class="field"><label for="peCodigo">Código de referencia</label>
+        <input id="peCodigo" name="codigo" maxlength="10" value="${attr(p.codigo || "")}" placeholder="Se pone solo al guardar (por ejemplo: AL01-21)" autocapitalize="characters" style="text-transform: uppercase">
+        <small>Dos letras, dos números, un guion y dos números. Por ejemplo: <strong>AL01-05</strong>. Déjalo como está si no quieres cambiarlo.</small></div>
+
       <div class="field-row">
         <div class="field"><label for="peMedidas">Medidas</label>
           <input id="peMedidas" name="medidas" maxlength="40" value="${attr(p.medidas || "16 × 22 cm")}" placeholder="Por ejemplo: 16 × 22 cm"></div>
@@ -248,6 +252,11 @@
     const photo2Url = form.photo2Url.value.trim();
 
     if (!form.title.value.trim()) { err.textContent = "Escribe un título."; return; }
+    // código de referencia: AL01-05 (si se deja vacío, se pone solo)
+    let codigo = form.codigo.value.toUpperCase().replace(/\s+/g, "").replace(/[–—_]/g, "-");
+    if (/^[A-Z]{2}\d{4}$/.test(codigo)) codigo = codigo.slice(0, 4) + "-" + codigo.slice(4);
+    if (codigo && !/^[A-Z]{2}\d{2}-\d{2}$/.test(codigo)) { err.textContent = "El código debe ser así: dos letras, dos números, un guion y dos números. Por ejemplo: AL01-05."; form.codigo.focus(); return; }
+    if (codigo && PRODUCTS.some((x) => x.id !== id && x.codigo === codigo)) { err.textContent = `El código ${codigo} ya lo tiene otro tebeo. Pon otro distinto.`; form.codigo.focus(); return; }
     if (!old && !photo && !photoUrl) { err.textContent = "Añade la foto de portada (un archivo o un enlace)."; return; }
     if (video && video.size > 24 * 1048576) { err.textContent = "El vídeo es demasiado grande (máximo 24 MB)."; return; }
 
@@ -277,7 +286,7 @@
       prog.textContent = "Guardando…";
       const data = {
         id: id || `${slug(form.title.value)}-${Date.now().toString(36)}`,
-        codigo: old?.codigo,          // el código (AL001…) no cambia nunca
+        codigo: codigo || old?.codigo,   // el código (AL01-01…) solo cambia si se cambia a mano
         section: form.section.value,
         title: form.title.value.trim(),
         series: form.series.value.trim() || undefined,

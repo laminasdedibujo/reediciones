@@ -26,7 +26,7 @@
    ========================================================= */
 
 import { createCheckout, getOrder, webhook, listSales } from "../_lib/stripe.js";
-import { ponerCodigos, CODIGO_RE } from "../_lib/codigos.js";
+import { ponerCodigos, normalizar, faltanCodigos, codigoRepetido } from "../_lib/codigos.js";
 import { backupCatalog, backupMedia } from "../_lib/github.js";
 
 const COOKIE = "reed_admin";
@@ -96,7 +96,7 @@ function cleanCatalog(body) {
   }
   const ids = new Set(sections.map((s) => s.id));
   const products = body.products.slice(0, 2000).map((p) => ({
-    id: str(p.id, 80), codigo: CODIGO_RE.test(p.codigo || "") ? p.codigo : undefined,
+    id: str(p.id, 80), codigo: normalizar(p.codigo) || undefined,
     section: str(p.section, 60), title: str(p.title, 140),
     series: str(p.series, 80) || undefined, year: Number(p.year) || undefined,
     price: Math.max(0, Math.round(Number(p.price) * 100) / 100) || 0,
@@ -141,8 +141,9 @@ export async function onRequest({ request, env, params, waitUntil }) {
       if (data) {
         // si a algún producto le falta su código (AL001…), se le pone y se guarda
         const c = JSON.parse(data);
-        if ((c.products || []).some((p) => !p.codigo)) {
-          c.contadores = ponerCodigos(c.products, [], c.contadores);
+        if (faltanCodigos(c.products)) {
+          c.ultimos = ponerCodigos(c.products, [], c.ultimos);
+          delete c.contadores;
           data = JSON.stringify(c);
           await env.DATA.put("catalog", data);
         }
@@ -195,8 +196,10 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === "catalog" && method === "PUT") {
       const catalog = cleanCatalog(await request.json());
       // los códigos (AL001…) no cambian nunca y no se repiten
+      const repe = codigoRepetido(catalog.products);
+      if (repe) return json({ error: `El código ${repe} ya lo tiene otro tebeo. Pon otro distinto.` }, 400);
       const antes = JSON.parse((await env.DATA.get("catalog")) || "{}");
-      catalog.contadores = ponerCodigos(catalog.products, antes.products, antes.contadores);
+      catalog.ultimos = ponerCodigos(catalog.products, antes.products, antes.ultimos);
       await env.DATA.put("catalog", JSON.stringify(catalog));
       // copia de seguridad de cada versión guardada (se conservan 90 días)
       const backup = `backup:${Date.now()}`;

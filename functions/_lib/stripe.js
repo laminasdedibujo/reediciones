@@ -9,7 +9,7 @@
    nunca con lo que envía el navegador.
    ========================================================= */
 import { CATALOGO_INICIAL } from "./catalogo-inicial.js";
-import { ponerCodigos, serieDe } from "./codigos.js";
+import { ponerCodigos, serieDe, faltanCodigos, normalizar } from "./codigos.js";
 
 // Un solo envío: estándar, 7 € por pedido, solo a la España peninsular
 export const SHIPPING = [
@@ -32,7 +32,7 @@ async function loadCatalog(env) {
   if (raw) {
     const c = JSON.parse(raw);
     const products = c.products || [];
-    if (products.some((p) => !p.codigo)) ponerCodigos(products, [], c.contadores);
+    if (faltanCodigos(products)) ponerCodigos(products, [], c.ultimos);
     return { products, sections: c.sections || [], saved: true };
   }
   const products = CATALOGO_INICIAL.map((p) => ({ ...p }));
@@ -245,7 +245,7 @@ function estadoDe(s) {
 }
 
 export function ventaDe(s, enviado = false, numero = null, codigoDeId = {}) {
-  const refs = (s.metadata?.refs || "").split(",");
+  const refs = (s.metadata?.refs || "").split(",").map((r) => normalizar(r));
   const ids = (s.metadata?.carrito || "").split(",").map((x) => x.split(":")[0]);
   const cd = s.customer_details || {};
   const ship = s.collected_information?.shipping_details || s.shipping_details || {};
