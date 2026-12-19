@@ -161,6 +161,26 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const { status, ...body } = await getOrder(new URL(request.url).searchParams.get("id"), env);
       return json(body, status);
     }
+    // --- aviso de devolución (lo rellena el cliente en /envios) ---
+    if (path === "devolucion" && method === "POST") {
+      const d = await request.json().catch(() => ({}));
+      if (d.web) return json({ ok: true });                       // casilla trampa: la rellenan los robots
+      const aviso = {
+        nombre: str(d.nombre, 100).trim(), email: str(d.email, 160).trim().toLowerCase(),
+        pedido: str(d.pedido, 10).replace(/\D/g, ""), que: str(d.que, 500).trim(), motivo: str(d.motivo, 1000).trim()
+      };
+      if (!aviso.nombre || !aviso.que) return json({ error: "Escribe tu nombre y qué tebeo devuelves." }, 400);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(aviso.email)) return json({ error: "Escribe bien tu correo electrónico." }, 400);
+      if (!env.DATA) return json({ error: "Ahora mismo no se puede enviar. Llámanos al 634 56 01 37." }, 503);
+      // como mucho un aviso por minuto desde el mismo sitio
+      const ip = request.headers.get("cf-connecting-ip") || "x";
+      if (await env.DATA.get(`limite-dev:${ip}`)) return json({ error: "Ya hemos recibido tu aviso. Espera un minuto si quieres mandar otro." }, 429);
+      await env.DATA.put(`limite-dev:${ip}`, "1", { expirationTtl: 60 });
+      const fecha = new Date().toISOString();
+      await env.DATA.put(`devolucion:${fecha}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify({ ...aviso, fecha }));
+      return json({ ok: true });
+    }
+
     if (path === "stripe-webhook" && method === "POST") {
       const { status, ...body } = await webhook(request, env);
       return json(body, status);
@@ -228,6 +248,32 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === "devolver" && method === "GET") {
       const { status, ...body } = await puedeDevolver(env);
       return json(body, status);
+    }
+
+    // avisos de devolución, para el panel de ventas
+    if (path === "devoluciones" && method === "GET") {
+      const keys = [];
+      let cursor;
+      do {
+        const page = await env.DATA.list({ prefix: "devolucion:", cursor });
+        keys.push(...page.keys.map((k) => k.name));
+        cursor = page.list_complete ? null : page.cursor;
+      } while (cursor && keys.length < 1000);
+      const avisos = (await Promise.all(keys.map(async (k) => {
+        const v = await env.DATA.get(k);
+        return v ? { id: k, ...JSON.parse(v) } : null;
+      }))).filter(Boolean).sort((a, b) => b.fecha.localeCompare(a.fecha));
+      return json({ avisos });
+    }
+    if (path === "devolucion-resuelta" && method === "POST") {
+      const { id, resuelta } = await request.json().catch(() => ({}));
+      if (!/^devolucion:[0-9T:.\-Z]+:[0-9a-f]{8}$/.test(String(id || ""))) return json({ error: "Aviso no válido" }, 400);
+      const v = await env.DATA.get(id);
+      if (!v) return json({ error: "Ese aviso ya no existe" }, 404);
+      const aviso = JSON.parse(v);
+      if (resuelta) aviso.resuelta = new Date().toISOString(); else delete aviso.resuelta;
+      await env.DATA.put(id, JSON.stringify(aviso));
+      return json({ ok: true });
     }
 
     if (path === "enviado" && method === "POST") {

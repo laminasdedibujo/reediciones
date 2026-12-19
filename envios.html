@@ -19,6 +19,17 @@
     .info-box p { margin: .4rem 0; }
     .info-address { font-size: 1.3rem; font-weight: 700; background: #fff8d6; border-radius: 12px; padding: 1rem 1.2rem; margin: .8rem 0; font-style: normal; }
     .info-timbre { display: block; margin-top: .8rem; padding-top: .8rem; border-top: 2px dashed #e6d27a; font-weight: 500; font-size: 1.15rem; }
+    .dev-abrir { margin-top: .6rem; width: 100%; max-width: 460px; }
+    .dev-abrir[hidden] { display: none; }
+    .info-box a { overflow-wrap: anywhere; }
+    .dev-form { margin-top: 1.2rem; }
+    .dev-form input, .dev-form textarea { font-size: 1.15rem; }
+    .dev-form .btn { width: 100%; max-width: 460px; }
+    .dev-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .dev-error { color: #b42318; font-weight: 700; }
+    .dev-error:empty { display: none; }
+    .dev-ok { margin-top: 1rem; background: #eaf7ef; border-radius: 12px; padding: 1rem 1.2rem; }
+    .dev-ok-titulo { font-size: 1.35rem; font-weight: 800; }
     .info-page a:not(.btn) { color: inherit; font-weight: 700; }
   </style>
 </head>
@@ -47,9 +58,37 @@
         Editorial Messeguer<br>
         Calle Calasanç Duran, 224<br>
         08203 Sabadell (Barcelona)
-        <span class="info-timbre">📞 <strong>Importante:</strong> escribe en el paquete <strong>«Al llegar, llamar al 634 56 01 37»</strong>. El timbre no se oye en todo el almacén y así el mensajero nos avisa por teléfono para que le abramos.</span>
+        <span class="info-timbre">📞 <strong>Importante:</strong> escribe en el paquete <strong>«Al llegar, llamar al <span style="white-space:nowrap">634 56 01 37</span>»</strong>.<br>El timbre no se oye en todo el almacén y así el mensajero nos avisa por teléfono para que le abramos.</span>
       </address>
       <p>Cuando lo recibamos, te devolveremos el dinero en la misma tarjeta con la que pagaste.</p>
+    </section>
+
+    <section class="info-box dev-box" id="devolver">
+      <h2>✍️ Avísanos antes de enviarlo</h2>
+      <p>Si vas a devolver una compra, rellena esta ficha. Así sabremos que tu paquete está de camino.</p>
+      <button type="button" class="btn btn-buy btn-lg dev-abrir" id="devAbrir" aria-expanded="false" aria-controls="devForm">↩️ Quiero devolver una compra</button>
+
+      <form id="devForm" class="dev-form" hidden novalidate>
+        <div class="field"><label for="devNombre">Tu nombre y apellidos</label>
+          <input id="devNombre" name="nombre" autocomplete="name" maxlength="100" required></div>
+        <div class="field"><label for="devEmail">El correo con el que compraste</label>
+          <input id="devEmail" name="email" type="email" autocomplete="email" maxlength="160" required></div>
+        <div class="field"><label for="devPedido">Número de pedido (si lo sabes)</label>
+          <input id="devPedido" name="pedido" inputmode="numeric" maxlength="10" placeholder="Por ejemplo: 12"></div>
+        <div class="field"><label for="devQue">¿Qué tebeo o tebeos devuelves?</label>
+          <textarea id="devQue" name="que" rows="2" maxlength="500" required placeholder="Por ejemplo: Almanaque TBO 1950"></textarea></div>
+        <div class="field"><label for="devMotivo">¿Por qué lo devuelves? (si quieres decirlo)</label>
+          <textarea id="devMotivo" name="motivo" rows="2" maxlength="1000"></textarea></div>
+        <div class="dev-trampa" aria-hidden="true"><label>No rellenar <input name="web" tabindex="-1" autocomplete="off"></label></div>
+        <p class="dev-error" id="devError" role="alert"></p>
+        <button type="submit" class="btn btn-buy btn-lg">Enviar aviso</button>
+      </form>
+
+      <div class="dev-ok" id="devOk" hidden role="status">
+        <p class="dev-ok-titulo">✅ ¡Recibido! Gracias por avisarnos.</p>
+        <p>Ahora envía el paquete a la dirección de arriba. Recuerda escribir en el paquete <strong>«Al llegar, llamar al 634 56 01 37»</strong>.</p>
+        <p>Cuando nos llegue, te devolveremos el dinero en la misma tarjeta.</p>
+      </div>
     </section>
 
     <section class="info-box">
@@ -59,5 +98,6 @@
 
     <a class="btn btn-primary" href="/">← Volver a la tienda</a>
   </main>
+  <script src="envios.js?v=20261220a"></script>
 </body>
 </html>

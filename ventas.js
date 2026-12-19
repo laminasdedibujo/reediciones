@@ -18,6 +18,7 @@
   };
 
   let ventas = [];
+  let avisos = [];          // avisos de devolución que mandan los clientes desde /envios
   let filtro = "todas";
 
   function toast(msg) {
@@ -33,8 +34,45 @@
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { $("#status").textContent = data.error || "No se han podido cargar las ventas."; return; }
     ventas = data.ventas || [];
+    const r2 = await fetch("/api/devoluciones", { cache: "no-store", credentials: "same-origin" }).catch(() => null);
+    avisos = r2?.ok ? ((await r2.json().catch(() => ({}))).avisos || []) : [];
+    unirAvisos();
     $("#loginForm").hidden = true; $("#status").hidden = true; $("#panel").hidden = false;
     pintar();
+  }
+
+  // cada aviso se junta con su compra: por número de pedido o, si no, por el correo
+  function unirAvisos() {
+    for (const v of ventas) v.avisos = [];
+    for (const a of avisos) {
+      const pagadas = ventas.filter((v) => v.estado === "pagado" || v.estado === "devuelto");
+      const v = (a.pedido && pagadas.find((x) => String(x.numero) === a.pedido && (!a.email || x.email.toLowerCase() === a.email)))
+        || (a.pedido && pagadas.find((x) => String(x.numero) === a.pedido))
+        || pagadas.find((x) => x.email && x.email.toLowerCase() === a.email);
+      a.venta = v || null;
+      if (v) v.avisos.push(a);
+    }
+  }
+
+  function pintarAvisos() {
+    const pendientes = avisos.filter((a) => !a.resuelta);
+    const resueltos = avisos.filter((a) => a.resuelta);
+    const caja = (a) => `
+      <article class="v-aviso${a.resuelta ? " is-done" : ""}">
+        <p class="v-aviso-titulo">↩️ ${a.resuelta ? "Devolución resuelta" : "Va a devolver"}: <strong>${esc(a.que)}</strong></p>
+        <p class="v-aviso-fecha">Avisó el ${esc(fecha(Date.parse(a.fecha)))}</p>
+        <p><strong>${esc(a.nombre)}</strong> · <a href="mailto:${esc(a.email)}">${esc(a.email)}</a>${a.pedido ? ` · dice que es el pedido nº ${esc(a.pedido)}` : ""}</p>
+        ${a.motivo ? `<p class="v-aviso-motivo">Motivo: «${esc(a.motivo)}»</p>` : ""}
+        <p class="v-aviso-match">${a.venta ? `✓ Es ${a.venta.numero ? `el <strong>pedido nº ${a.venta.numero}</strong>` : "su compra"} (${fmt(a.venta.total)})` : "⚠️ No encuentro su compra con ese correo. Búscala a mano o escríbele."}</p>
+        <div class="v-aviso-botones">
+          ${a.venta ? `<button type="button" class="btn btn-soft" data-ver-pedido="${esc(a.venta.id)}">Ver el pedido</button>` : ""}
+          <button type="button" class="btn ${a.resuelta ? "btn-soft" : "btn-buy"}" data-resolver="${esc(a.id)}">${a.resuelta ? "Volver a marcar como pendiente" : "✓ Ya está resuelto"}</button>
+        </div>
+      </article>`;
+    $("#avisos").innerHTML = pendientes.length || resueltos.length ? `
+      <h2 class="v-avisos-titulo">↩️ Avisos de devolución ${pendientes.length ? `<span class="v-avisos-num">${pendientes.length}</span>` : ""}</h2>
+      ${pendientes.length ? pendientes.map(caja).join("") : `<p class="v-empty-small">No hay devoluciones pendientes.</p>`}
+      ${resueltos.length ? `<details class="v-avisos-viejos"><summary>${resueltos.length === 1 ? "Ver la que ya está resuelta" : `Ver las ${resueltos.length} que ya están resueltas`}</summary>${resueltos.map(caja).join("")}</details>` : ""}` : "";
   }
 
   function resumen() {
@@ -60,6 +98,7 @@
           ${v.enviado ? "✓ Ya enviado (pulsa para desmarcar)" : "📦 Marcar como enviado"}</button>` : ""}
       </header>
 
+      ${(v.avisos || []).filter((a) => !a.resuelta).map((a) => `<p class="v-alert v-alert-dev">↩️ El cliente va a devolver: <strong>${esc(a.que)}</strong>${a.motivo ? ` · Motivo: «${esc(a.motivo)}»` : ""}</p>`).join("")}
       <div class="v-grid">
         <div>
           <h3>Quién lo ha comprado</h3>
@@ -93,10 +132,12 @@
 
   function pintar() {
     resumen();
+    pintarAvisos();
     const q = $("#search").value.trim().toLowerCase();
     const lista = ventas.filter((v) => {
       if (filtro === "por-enviar" && !(v.estado === "pagado" && !v.enviado)) return false;
-      if (!["todas", "por-enviar"].includes(filtro) && v.estado !== filtro) return false;
+      if (filtro === "avisadas" && !(v.avisos || []).length) return false;
+      if (!["todas", "por-enviar", "avisadas"].includes(filtro) && v.estado !== filtro) return false;
       if (!q) return true;
       if (/^\d+$/.test(q)) return String(v.numero) === q;
       return [v.nombre, v.email, ...v.productos.map((p) => `${p.nombre} ${p.codigo || ""} ${p.serie || ""}`)].join(" ").toLowerCase().includes(q);
@@ -113,6 +154,29 @@
     document.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("is-on", x === b));
     pintar();
   }));
+
+  $("#avisos").addEventListener("click", async (e) => {
+    const ver = e.target.closest("[data-ver-pedido]");
+    if (ver) {
+      const v = ventas.find((x) => x.id === ver.dataset.verPedido);
+      filtro = "todas";
+      document.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("is-on", x.dataset.filter === "todas"));
+      $("#search").value = v?.numero ? String(v.numero) : (v?.email || "");
+      pintar();
+      $("#list").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    const b = e.target.closest("[data-resolver]");
+    if (!b) return;
+    const a = avisos.find((x) => x.id === b.dataset.resolver);
+    b.disabled = true;
+    const res = await fetch("/api/devolucion-resuelta", {
+      method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: a.id, resuelta: !a.resuelta })
+    }).catch(() => null);
+    if (res?.ok) { a.resuelta = a.resuelta ? undefined : new Date().toISOString(); toast(a.resuelta ? "✓ Marcado como resuelto" : "Vuelve a estar pendiente"); pintar(); }
+    else { b.disabled = false; toast(res?.status === 401 ? "Vuelve a poner la contraseña" : "No se ha podido guardar"); if (res?.status === 401) cargar(); }
+  });
 
   $("#list").addEventListener("click", async (e) => {
     const copy = e.target.closest("[data-copy]");

@@ -87,3 +87,20 @@
 .rf-seguro { font-size: 1.3rem; }
 .rf-botones { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.1rem; }
 .rf-botones .btn { min-height: 52px; flex: 1 1 200px; }
+
+/* Avisos de devolución */
+.v-avisos:empty { display: none; }
+.v-avisos { margin: 1.2rem 0; }
+.v-avisos-titulo { font-size: 1.5rem; display: flex; align-items: center; gap: .6rem; }
+.v-avisos-num { background: #b42318; color: #fff; border-radius: 999px; padding: .1rem .7rem; font-size: 1.1rem; }
+.v-aviso { background: #fff4e5; border: 2px solid #f0a73a; border-radius: 16px; padding: 1rem 1.2rem; margin: .7rem 0; font-size: 1.08rem; }
+.v-aviso.is-done { background: #f4f4f1; border-color: #ddd; }
+.v-aviso p { margin: .3rem 0; }
+.v-aviso-titulo { font-size: 1.2rem; }
+.v-aviso-fecha { color: #666; font-size: .95rem; }
+.v-aviso-motivo { font-style: italic; }
+.v-aviso-botones { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .7rem; }
+.v-aviso-botones .btn { min-height: 48px; }
+.v-avisos-viejos summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
+.v-empty-small { color: #666; }
+.v-alert-dev { background: #fff4e5; color: #8a4b00; margin: 0 0 .8rem; }
