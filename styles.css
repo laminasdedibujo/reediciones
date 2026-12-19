@@ -215,9 +215,9 @@ img { max-width: 100%; }
 .in-cart { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
 .in-cart-label { white-space: nowrap; }
 .in-cart-label { color: #1d6b45; font-weight: 800; font-size: 1rem; }
-.stepper { display: inline-flex; align-items: center; border-radius: 999px; background: #d9f2e1; box-shadow: inset 0 0 0 2px #111; overflow: hidden; }
+.stepper { display: inline-flex; align-items: center; border-radius: 999px; background: #8ef0a0; box-shadow: inset 0 0 0 2px #111; overflow: hidden; }
 .stepper button { width: 56px; height: 56px; border: 0; background: transparent; font-size: 1.6rem; font-weight: 700; cursor: pointer; }
-.stepper button:hover:not(:disabled) { background: #bfe8cc; }
+.stepper button:hover:not(:disabled) { background: #6be285; }
 .stepper button:disabled { opacity: .3; cursor: not-allowed; }
 .stepper-value { min-width: 40px; text-align: center; font-weight: 800; font-size: 1.15rem; }
 .stepper.small button { width: 46px; height: 46px; font-size: 1.35rem; }
