@@ -286,8 +286,15 @@ function renderCategories() {
           ? `${priceText} <span class="arrow" aria-hidden="true">→</span>`
           : "Próximamente"}</span>
       </a>`;
-  }).join("");
+  }).join("") + PLACEHOLDER_TILES.map((t) => `
+      <div class="category is-empty is-placeholder" aria-label="${attr(t)}: próximamente">
+        <span class="category-covers" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="category-title">${escapeHTML(t)}</span>
+        <span class="category-info">Próximamente</span>
+      </div>`).join("");
 }
+// Cuadrados que aún no tienen sección (para completar 8). Cuando se cree la sección, se quita su nombre de aquí.
+const PLACEHOLDER_TILES = ["Sin nombre 1", "Sin nombre 2", "Sin nombre 3", "Sin nombre 4"];
 
 // ---------- Tira de portadas en movimiento ----------
 function renderStrip() {
