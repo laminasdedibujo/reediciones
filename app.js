@@ -505,7 +505,7 @@ function renderCheckoutForm(errorMsg = "") {
           <span>Tu código postal</span>
           <input id="coCp" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Ej.: 08001" value="${attr(localStorage.getItem("reed-cp") || "")}">
         </label>
-        <p class="muted small-print cp-note">Solo enviamos a la España peninsular (no a Baleares, Canarias, Ceuta ni Melilla).</p>
+        <p class="muted small-print cp-note">Solo enviamos a la España peninsular.<br>Otras opciones: consultar al teléfono <a href="tel:+34634560137">+34 634 560 137</a>.</p>
         <p class="form-error" id="formError" role="alert">${escapeHTML(errorMsg)}</p>
         <button type="button" class="btn btn-buy btn-lg btn-block" id="payBtn">🔒 Pagar de forma segura →</button>
         <button type="button" class="btn btn-soft btn-block" data-open-cart>← Volver al carrito</button>
