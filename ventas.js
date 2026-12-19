@@ -84,6 +84,7 @@
             <div class="v-total"><dt>Total</dt><dd>${fmt(v.total)}</dd></div>
             ${v.devuelto ? `<div><dt>Devuelto</dt><dd>− ${fmt(v.devuelto)}</dd></div>` : ""}
           </dl>
+          ${v.estado === "pagado" && v.total - v.devuelto > 0.001 ? `<button type="button" class="btn btn-soft v-refund" data-refund="${esc(v.id)}">↩️ Devolver dinero</button>` : ""}
           ${v.pagoId ? `<p><a class="v-stripe" href="https://dashboard.stripe.com/payments/${esc(v.pagoId)}" target="_blank" rel="noopener">Ver este pago en Stripe ↗</a></p>` : ""}
         </div>
       </div>
@@ -119,6 +120,8 @@
       await navigator.clipboard.writeText(copy.dataset.copy).then(() => toast("📋 Dirección copiada"), () => toast("No se ha podido copiar"));
       return;
     }
+    const refund = e.target.closest("[data-refund]");
+    if (refund) { abrirDevolver(ventas.find((x) => x.id === refund.dataset.refund)); return; }
     const ship = e.target.closest("[data-ship]");
     if (!ship) return;
     const v = ventas.find((x) => x.id === ship.dataset.ship);
@@ -129,6 +132,67 @@
     }).catch(() => null);
     if (res?.ok) { v.enviado = !v.enviado; toast(v.enviado ? "✓ Marcado como enviado" : "Desmarcado"); pintar(); }
     else { ship.disabled = false; toast(res?.status === 401 ? "Vuelve a poner la contraseña" : "No se ha podido guardar"); if (res?.status === 401) cargar(); }
+  });
+
+  // ---------- Devolver dinero ----------
+  // Paso 1: elegir cuánto. Paso 2: «¿Seguro?». Paso 3: se devuelve.
+  let aDevolver = null;
+  const dlg = $("#refundDialog");
+  const queda = (v) => Math.round((v.total - v.devuelto) * 100) / 100;
+  function importeElegido() {
+    if (!aDevolver) return 0;
+    if ($("#rfTodo").checked) return queda(aDevolver);
+    return Math.round(Number(String($("#rfImporte").value).replace(",", ".")) * 100) / 100;
+  }
+  function pintarDevolver() {
+    const n = importeElegido();
+    const ok = n > 0 && n <= queda(aDevolver) + 0.001;
+    $("#rfError").textContent = !$("#rfTodo").checked && $("#rfImporte").value && !ok
+      ? `Escribe una cantidad entre 0,01 € y ${fmt(queda(aDevolver))}.` : "";
+    $("#rfGo").disabled = !ok;
+    $("#rfGo").textContent = ok ? `Siguiente: devolver ${fmt(n)}` : "Siguiente";
+  }
+  function paso(n) {
+    $("#rfPaso1").hidden = n !== 1; $("#rfPaso2").hidden = n !== 2;
+  }
+  function abrirDevolver(v) {
+    aDevolver = v;
+    $("#rfQuien").textContent = `${v.numero ? `Pedido nº ${v.numero} · ` : ""}${v.nombre || v.email || ""}`;
+    $("#rfTodoTxt").textContent = fmt(queda(v));
+    $("#rfYa").textContent = v.devuelto ? `Ya se le han devuelto ${fmt(v.devuelto)}.` : "";
+    $("#rfTodo").checked = true; $("#rfImporte").value = ""; $("#rfError").textContent = "";
+    paso(1); pintarDevolver();
+    dlg.showModal();
+  }
+  $("#rfTodo").addEventListener("change", pintarDevolver);
+  $("#rfParte").addEventListener("change", () => { $("#rfImporte").focus(); pintarDevolver(); });
+  $("#rfImporte").addEventListener("input", () => { $("#rfParte").checked = true; pintarDevolver(); });
+  $("#rfImporte").addEventListener("focus", () => { $("#rfParte").checked = true; pintarDevolver(); });
+  $("#rfGo").addEventListener("click", () => {
+    const n = importeElegido();
+    $("#rfSeguro").innerHTML = `¿Seguro que quieres devolver <strong>${fmt(n)}</strong> a <strong>${esc(aDevolver.nombre || aDevolver.email || "este cliente")}</strong>?`;
+    paso(2); $("#rfNo").focus();
+  });
+  $("#rfNo").addEventListener("click", () => paso(1));
+  dlg.querySelectorAll("[data-rf-cerrar]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+  $("#rfSi").addEventListener("click", async () => {
+    const btn = $("#rfSi"); const n = importeElegido();
+    btn.disabled = true; btn.textContent = "Devolviendo…";
+    const res = await fetch("/api/devolver", {
+      method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: aDevolver.id, importe: n })
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({})) || {};
+    btn.disabled = false; btn.textContent = "Sí, devolver el dinero";
+    if (res?.ok) {
+      dlg.close();
+      toast(`✓ Devueltos ${fmt(data.devuelto)}. Llegarán a su tarjeta en unos días.`);
+      cargar();
+    } else if (res?.status === 401) {
+      dlg.close(); toast("Vuelve a poner la contraseña"); cargar();
+    } else {
+      paso(1); $("#rfError").textContent = data.error || "No se ha podido devolver el dinero. Prueba otra vez o hazlo desde Stripe.";
+    }
   });
 
   $("#loginForm").addEventListener("submit", async (e) => {

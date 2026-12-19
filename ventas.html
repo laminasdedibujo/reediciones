@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261219m">
-  <link rel="stylesheet" href="ventas.css?v=20261219m">
+  <link rel="stylesheet" href="styles.css?v=20261219p">
+  <link rel="stylesheet" href="ventas.css?v=20261219p">
 </head>
 <body class="ventas-page">
   <header class="v-head">
@@ -57,7 +57,36 @@
     </div>
   </main>
 
+  <!-- Devolver dinero -->
+  <dialog class="rf" id="refundDialog" aria-labelledby="rfTitulo">
+    <div class="rf-box">
+      <h2 id="rfTitulo">↩️ Devolver dinero</h2>
+      <p class="rf-quien" id="rfQuien"></p>
+      <div id="rfPaso1">
+        <p>El dinero vuelve a la misma tarjeta con la que pagó. Suele tardar entre 5 y 10 días en verlo en su banco.</p>
+        <p class="rf-ya" id="rfYa"></p>
+        <p class="rf-pregunta">¿Cuánto quieres devolver?</p>
+        <label class="rf-opcion"><input type="radio" name="rfCuanto" id="rfTodo" checked> Todo: <strong id="rfTodoTxt"></strong></label>
+        <label class="rf-opcion"><input type="radio" name="rfCuanto" id="rfParte"> Solo una parte:
+          <span class="rf-importe"><input type="text" inputmode="decimal" id="rfImporte" placeholder="8,00" aria-label="Cantidad en euros"> €</span></label>
+        <p class="rf-error" id="rfError" role="alert"></p>
+        <div class="rf-botones">
+          <button type="button" class="btn btn-buy" id="rfGo">Siguiente</button>
+          <button type="button" class="btn btn-soft" data-rf-cerrar>Cancelar</button>
+        </div>
+      </div>
+      <div id="rfPaso2" hidden>
+        <p class="rf-seguro" id="rfSeguro"></p>
+        <p>Esto no se puede deshacer.</p>
+        <div class="rf-botones">
+          <button type="button" class="btn btn-buy" id="rfSi">Sí, devolver el dinero</button>
+          <button type="button" class="btn btn-soft" id="rfNo">No, volver atrás</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="ventas.js?v=20261219m"></script>
+  <script src="ventas.js?v=20261219p"></script>
 </body>
 </html>

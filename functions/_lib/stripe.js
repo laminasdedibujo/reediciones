@@ -51,10 +51,11 @@ function toForm(obj, prefix = "", out = new URLSearchParams()) {
   return out;
 }
 
-async function stripe(env, method, path, body) {
+async function stripe(env, method, path, body, extraHeaders = {}) {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method,
     headers: {
+      ...extraHeaders,
       authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
       ...(body ? { "content-type": "application/x-www-form-urlencoded" } : {})
     },
@@ -302,4 +303,43 @@ export async function listSales(env, maxSessions = 300) {
   // para las compras antiguas, que no guardaban el código
   const codigoDeId = Object.fromEntries((await loadCatalog(env)).products.map((p) => [p.id, p.codigo]));
   return { status: 200, ventas: sessions.map((s, i) => ventaDe(s, Boolean(marks[i]), numeros.get(s.id) ?? null, codigoDeId)) };
+}
+
+// ---------- 5. Devolver dinero (desde el panel de ventas) ----------
+// El dinero vuelve a la misma tarjeta con la que se pagó.
+// importe: en euros; si no se dice, se devuelve todo lo que queda.
+export async function devolver(env, id, importe) {
+  if (!env.STRIPE_SECRET_KEY) return { status: 503, error: "El pago con tarjeta todavía no está activado." };
+  if (!/^cs_[A-Za-z0-9_]{5,200}$/.test(String(id || ""))) return { status: 400, error: "Venta no válida" };
+  const s = await stripe(env, "GET", `checkout/sessions/${id}?expand[]=payment_intent.latest_charge`);
+  const charge = s.payment_intent?.latest_charge;
+  if (s.payment_status !== "paid" || !charge) return { status: 409, error: "Esta compra no está pagada: no hay dinero que devolver." };
+  const queda = charge.amount - (charge.amount_refunded || 0);
+  if (queda <= 0) return { status: 409, error: "El dinero de esta compra ya está devuelto entero." };
+  const cent = importe === undefined || importe === null || importe === "" ? queda : Math.round(Number(importe) * 100);
+  if (!(cent >= 1)) return { status: 400, error: "Escribe cuánto dinero quieres devolver." };
+  if (cent > queda) return { status: 400, error: `Como mucho puedes devolver ${(queda / 100).toFixed(2).replace(".", ",")} €.` };
+  const numero = env.DATA ? await env.DATA.get(`numero:${id}`) : null;
+  // la misma petición repetida (doble clic) no devuelve el dinero dos veces
+  const refund = await stripe(env, "POST", "refunds", {
+    payment_intent: s.payment_intent.id,
+    amount: cent,
+    reason: "requested_by_customer",
+    metadata: { pedido: numero || "", sesion: id }
+  }, { "idempotency-key": `devolver-${id}-${charge.amount_refunded || 0}-${cent}` });
+  if (refund.status === "failed" || refund.status === "canceled") {
+    return { status: 502, error: "Stripe no ha podido devolver el dinero. Prueba desde Stripe." };
+  }
+  return { status: 200, ok: true, devuelto: cent / 100, queda: (queda - cent) / 100 };
+}
+
+// Comprueba que la clave de Stripe tiene permiso para devolver dinero (sin devolver nada)
+export async function puedeDevolver(env) {
+  try {
+    await stripe(env, "POST", "refunds", { payment_intent: "pi_comprobacion_no_existe" });
+    return { status: 200, permiso: true };
+  } catch (e) {
+    const sinPermiso = /permission|permiso|restricted|rak_|does not have the required/i.test(e.message);
+    return { status: 200, permiso: !sinPermiso, detalle: sinPermiso ? "La clave de Stripe no tiene permiso para devolver dinero." : "ok" };
+  }
 }

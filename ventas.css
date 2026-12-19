@@ -68,3 +68,22 @@
 /* código de referencia debajo de cada tebeo */
 .v-ref { display: block; font-size: .9em; color: #555; margin-top: .15rem; }
 .v-qty { font-weight: 700; }
+
+/* Devolver dinero */
+.v-refund { margin-top: .6rem; min-height: 48px; }
+.rf::backdrop { background: rgba(0,0,0,.55); }
+.rf-box { background: #fff; border-radius: 22px; padding: 1.6rem; width: min(560px, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; box-sizing: border-box; font-size: 1.15rem; line-height: 1.5; }
+.rf-box h2 { margin: 0 0 .3rem; font-size: 1.7rem; }
+.rf-quien { font-weight: 700; color: #555; margin: 0 0 .8rem; }
+.rf-ya:empty, .rf-error:empty { display: none; }
+.rf-ya { background: #f3f3ef; padding: .5rem .8rem; border-radius: 10px; }
+.rf-pregunta { font-weight: 800; margin: 1rem 0 .4rem; }
+.rf-opcion { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .8rem 1rem; border: 2px solid #ddd; border-radius: 14px; margin: .5rem 0; cursor: pointer; }
+.rf-opcion:has(input:checked) { border-color: #111; background: #fffbe6; }
+.rf-opcion input[type=radio] { width: 1.4rem; height: 1.4rem; accent-color: #111; }
+.rf-importe { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; }
+.rf-importe input { width: 6.5rem; font-size: 1.2rem; padding: .45rem .6rem; border: 2px solid #bbb; border-radius: 10px; }
+.rf-error { color: #b42318; font-weight: 700; }
+.rf-seguro { font-size: 1.3rem; }
+.rf-botones { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.1rem; }
+.rf-botones .btn { min-height: 52px; flex: 1 1 200px; }
