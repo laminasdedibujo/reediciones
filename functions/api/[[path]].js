@@ -16,6 +16,8 @@
    GET  /api/session   → { admin: true|false }
    POST /api/upload    → sube una foto o vídeo          (requiere sesión)
    POST /api/upload-url → { url } → copia una foto de internet (requiere sesión)
+   GET  /api/ventas     → las compras hechas en Stripe     (requiere sesión)
+   POST /api/enviado    → { id, enviado } marca una venta como enviada (requiere sesión)
 
    Pago con Stripe (ver functions/_lib/stripe.js):
    POST /api/checkout        → { items: {id: cantidad} } → { url } de la página de pago
@@ -23,7 +25,7 @@
    POST /api/stripe-webhook  → aviso de Stripe al pagar: descuenta el stock
    ========================================================= */
 
-import { createCheckout, getOrder, webhook } from "../_lib/stripe.js";
+import { createCheckout, getOrder, webhook, listSales } from "../_lib/stripe.js";
 import { backupCatalog, backupMedia } from "../_lib/github.js";
 
 const COOKIE = "reed_admin";
@@ -191,6 +193,19 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const type = (request.headers.get("content-type") || "").split(";")[0].trim();
       const size = Number(request.headers.get("content-length") || 0);
       return await store(env, type, size, () => request.body, () => request.arrayBuffer(), waitUntil);
+    }
+
+    if (path === "ventas" && method === "GET") {
+      const { status, ...body } = await listSales(env);
+      return json(body, status);
+    }
+
+    if (path === "enviado" && method === "POST") {
+      const { id, enviado } = await request.json().catch(() => ({}));
+      if (!/^cs_[A-Za-z0-9_]{5,200}$/.test(String(id || ""))) return json({ error: "Venta no válida" }, 400);
+      if (enviado) await env.DATA.put(`enviado:${id}`, new Date().toISOString());
+      else await env.DATA.delete(`enviado:${id}`);
+      return json({ ok: true });
     }
 
     if (path === "upload-url" && method === "POST") {

@@ -1,0 +1,148 @@
+/* =========================================================
+   reediciones.com/ventas · Panel de ventas
+   Muestra las compras hechas con Stripe. Solo se ve con la
+   contraseña de edición (la comprueba el servidor).
+   ========================================================= */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+  const fmt = (n) => euros.format(n || 0);
+  const fecha = (ms) => new Date(ms).toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  const ESTADOS = {
+    "pagado":    { txt: "✅ Pagado", cls: "ok" },
+    "pendiente": { txt: "⏳ Pendiente de pago", cls: "wait" },
+    "sin-pagar": { txt: "✖ No se pagó", cls: "off" },
+    "devuelto":  { txt: "↩ Dinero devuelto", cls: "off" }
+  };
+
+  let ventas = [];
+  let filtro = "todas";
+
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2500);
+  }
+
+  async function cargar() {
+    $("#status").hidden = false; $("#status").textContent = "Cargando las ventas…";
+    const res = await fetch("/api/ventas", { cache: "no-store", credentials: "same-origin" }).catch(() => null);
+    if (!res) { $("#status").textContent = "No hay conexión. Pulsa «Actualizar» para probar otra vez."; return; }
+    if (res.status === 401) { $("#status").hidden = true; $("#panel").hidden = true; $("#loginForm").hidden = false; $("#password").focus(); return; }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { $("#status").textContent = data.error || "No se han podido cargar las ventas."; return; }
+    ventas = data.ventas || [];
+    $("#loginForm").hidden = true; $("#status").hidden = true; $("#panel").hidden = false;
+    pintar();
+  }
+
+  function resumen() {
+    const pagadas = ventas.filter((v) => v.estado === "pagado");
+    $("#sumMoney").textContent = fmt(pagadas.reduce((a, v) => a + v.total - v.devuelto, 0));
+    $("#sumPaid").textContent = pagadas.length;
+    $("#sumToShip").textContent = pagadas.filter((v) => !v.enviado).length;
+    $("#sumPending").textContent = ventas.filter((v) => v.estado === "pendiente").length;
+  }
+
+  function tarjeta(v) {
+    const e = ESTADOS[v.estado] || ESTADOS.pendiente;
+    const d = v.direccion || {};
+    const lineaCiudad = [d.cp, d.ciudad].filter(Boolean).join(" ") + (d.provincia ? ` (${d.provincia})` : "");
+    const direccion = [v.nombre, d.calle, lineaCiudad].filter(Boolean).join("\n");
+    return `
+    <article class="v-card ${e.cls}${v.enviado ? " is-sent" : ""}">
+      <header class="v-card-head">
+        <p class="v-date">${esc(fecha(v.fecha))}</p>
+        <span class="v-pill ${e.cls}">${e.txt}</span>
+        ${v.estado === "pagado" ? `<button type="button" class="btn ${v.enviado ? "btn-soft" : "btn-buy"} v-ship" data-ship="${esc(v.id)}" aria-pressed="${v.enviado}">
+          ${v.enviado ? "✓ Ya enviado (pulsa para desmarcar)" : "📦 Marcar como enviado"}</button>` : ""}
+      </header>
+
+      <div class="v-grid">
+        <div>
+          <h3>Quién lo ha comprado</h3>
+          <p class="v-big">${esc(v.nombre) || "<em>Sin nombre todavía</em>"}</p>
+          ${v.email ? `<p>✉️ <a href="mailto:${esc(v.email)}">${esc(v.email)}</a></p>` : "<p>✉️ <em>Sin correo todavía</em></p>"}
+          ${v.telefono ? `<p>📞 <a href="tel:${esc(v.telefono)}">${esc(v.telefono)}</a></p>` : ""}
+        </div>
+        <div>
+          <h3>Dónde enviarlo</h3>
+          ${d.calle ? `<p class="v-address">${esc(direccion).replace(/\n/g, "<br>")}</p>
+            <button type="button" class="btn btn-soft v-copy" data-copy="${esc(direccion)}">📋 Copiar dirección</button>`
+            : "<p><em>Todavía no hay dirección</em></p>"}
+          ${v.fueraDePeninsula ? `<p class="v-alert">⚠️ Esta dirección no es de la península. Solo enviamos a la península: habría que devolverle el dinero.</p>` : ""}
+        </div>
+        <div>
+          <h3>Qué ha comprado</h3>
+          <ul class="v-items">${v.productos.map((p) => `<li><span>${p.cantidad} × ${esc(p.nombre)}</span><strong>${fmt(p.total)}</strong></li>`).join("") || "<li><em>Sin productos</em></li>"}</ul>
+          <dl class="v-totals">
+            <div><dt>Tebeos</dt><dd>${fmt(v.subtotal)}</dd></div>
+            ${v.descuento ? `<div><dt>Descuento</dt><dd>− ${fmt(v.descuento)}</dd></div>` : ""}
+            <div><dt>Envío</dt><dd>${fmt(v.envio)}</dd></div>
+            <div class="v-total"><dt>Total</dt><dd>${fmt(v.total)}</dd></div>
+            ${v.devuelto ? `<div><dt>Devuelto</dt><dd>− ${fmt(v.devuelto)}</dd></div>` : ""}
+          </dl>
+          ${v.pagoId ? `<p><a class="v-stripe" href="https://dashboard.stripe.com/payments/${esc(v.pagoId)}" target="_blank" rel="noopener">Ver este pago en Stripe ↗</a></p>` : ""}
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function pintar() {
+    resumen();
+    const q = $("#search").value.trim().toLowerCase();
+    const lista = ventas.filter((v) => {
+      if (filtro === "por-enviar" && !(v.estado === "pagado" && !v.enviado)) return false;
+      if (!["todas", "por-enviar"].includes(filtro) && v.estado !== filtro) return false;
+      if (!q) return true;
+      return [v.nombre, v.email, ...v.productos.map((p) => p.nombre)].join(" ").toLowerCase().includes(q);
+    });
+    $("#list").innerHTML = lista.length ? lista.map(tarjeta).join("")
+      : `<p class="v-empty">${ventas.length ? "No hay ventas con este filtro." : "Todavía no hay ninguna venta. Cuando alguien compre, aparecerá aquí."}</p>`;
+  }
+
+  // ---------- Botones ----------
+  $("#reload").addEventListener("click", () => cargar());
+  $("#search").addEventListener("input", pintar);
+  document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {
+    filtro = b.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("is-on", x === b));
+    pintar();
+  }));
+
+  $("#list").addEventListener("click", async (e) => {
+    const copy = e.target.closest("[data-copy]");
+    if (copy) {
+      await navigator.clipboard.writeText(copy.dataset.copy).then(() => toast("📋 Dirección copiada"), () => toast("No se ha podido copiar"));
+      return;
+    }
+    const ship = e.target.closest("[data-ship]");
+    if (!ship) return;
+    const v = ventas.find((x) => x.id === ship.dataset.ship);
+    ship.disabled = true;
+    const res = await fetch("/api/enviado", {
+      method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: v.id, enviado: !v.enviado })
+    }).catch(() => null);
+    if (res?.ok) { v.enviado = !v.enviado; toast(v.enviado ? "✓ Marcado como enviado" : "Desmarcado"); pintar(); }
+    else { ship.disabled = false; toast(res?.status === 401 ? "Vuelve a poner la contraseña" : "No se ha podido guardar"); if (res?.status === 401) cargar(); }
+  });
+
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "Comprobando…"; $("#loginError").textContent = "";
+    const res = await fetch("/api/login", {
+      method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ password: $("#password").value })
+    }).catch(() => null);
+    const data = await res?.json().catch(() => ({})) || {};
+    btn.disabled = false; btn.textContent = "Entrar";
+    if (!res?.ok) { $("#loginError").textContent = data.error || "No se ha podido entrar"; return; }
+    $("#password").value = "";
+    cargar();
+  });
+
+  cargar();
+})();

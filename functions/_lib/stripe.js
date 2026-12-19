@@ -201,3 +201,60 @@ export async function webhook(request, env) {
   }
   return { status: 200, ok: true };
 }
+
+// ---------- 4. Panel de ventas (reediciones.com/ventas) ----------
+// Lee de Stripe las últimas compras (también las que no se terminaron de pagar)
+// y las devuelve en un formato sencillo para el panel.
+function estadoDe(s) {
+  const charge = s.payment_intent?.latest_charge;
+  if (charge?.refunded || charge?.amount_refunded >= s.amount_total) return "devuelto";
+  if (s.payment_status === "paid" || s.payment_status === "no_payment_required") return "pagado";
+  if (s.status === "expired") return "sin-pagar";
+  return "pendiente";   // abierta (está pagando ahora) o pago en camino
+}
+
+export function ventaDe(s, enviado = false) {
+  const cd = s.customer_details || {};
+  const ship = s.collected_information?.shipping_details || s.shipping_details || {};
+  const dir = ship.address || cd.address || {};
+  const td = s.total_details || {};
+  const cp = dir.postal_code || "";
+  return {
+    id: s.id,
+    fecha: s.created * 1000,
+    estado: estadoDe(s),
+    nombre: ship.name || cd.name || "",
+    email: cd.email || s.customer_email || "",
+    telefono: cd.phone || "",
+    direccion: {
+      calle: [dir.line1, dir.line2].filter(Boolean).join(", "),
+      cp, ciudad: dir.city || "", provincia: dir.state || "", pais: dir.country || ""
+    },
+    fueraDePeninsula: Boolean(cp) && !isPeninsular(cp),
+    productos: (s.line_items?.data || []).map((li) => ({
+      nombre: li.description, cantidad: li.quantity, total: li.amount_total / 100
+    })),
+    subtotal: (s.amount_subtotal || 0) / 100,
+    descuento: (td.amount_discount || 0) / 100,
+    envio: (td.amount_shipping || 0) / 100,
+    total: (s.amount_total || 0) / 100,
+    devuelto: (s.payment_intent?.latest_charge?.amount_refunded || 0) / 100,
+    pagoId: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id || "",
+    enviado
+  };
+}
+
+export async function listSales(env, maxSessions = 300) {
+  if (!env.STRIPE_SECRET_KEY) return { status: 503, error: "El pago con tarjeta todavía no está activado." };
+  const sessions = [];
+  let after = "";
+  while (sessions.length < maxSessions) {
+    const q = `checkout/sessions?limit=100&expand[]=data.line_items&expand[]=data.payment_intent.latest_charge${after ? `&starting_after=${after}` : ""}`;
+    const page = await stripe(env, "GET", q);
+    sessions.push(...page.data);
+    if (!page.has_more || !page.data.length) break;
+    after = page.data[page.data.length - 1].id;
+  }
+  const marks = await Promise.all(sessions.map((s) => env.DATA ? env.DATA.get(`enviado:${s.id}`) : null));
+  return { status: 200, ventas: sessions.map((s, i) => ventaDe(s, Boolean(marks[i]))) };
+}

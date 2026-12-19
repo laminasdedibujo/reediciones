@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ventas · Reediciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261219b">
+  <link rel="stylesheet" href="ventas.css?v=20261219b">
+</head>
+<body class="ventas-page">
+  <header class="v-head">
+    <div class="container v-head-inner">
+      <h1>📦 Ventas</h1>
+      <div class="v-head-actions">
+        <button type="button" class="btn btn-buy" id="reload">🔄 Actualizar</button>
+        <a class="btn btn-soft" href="/">← Volver a la tienda</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container v-main">
+    <!-- Entrar con la contraseña (la misma que para editar la web) -->
+    <form class="v-login" id="loginForm" hidden>
+      <h2>Para ver las ventas, escribe la contraseña</h2>
+      <div class="field"><label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Entrar</button>
+    </form>
+
+    <p class="v-status" id="status" role="status">Cargando las ventas…</p>
+
+    <div id="panel" hidden>
+      <section class="v-summary" aria-label="Resumen">
+        <div class="v-box"><span class="v-num" id="sumMoney">0 €</span><span class="v-lbl">cobrado</span></div>
+        <div class="v-box"><span class="v-num" id="sumPaid">0</span><span class="v-lbl">ventas pagadas</span></div>
+        <div class="v-box warn"><span class="v-num" id="sumToShip">0</span><span class="v-lbl">por enviar</span></div>
+        <div class="v-box"><span class="v-num" id="sumPending">0</span><span class="v-lbl">pendientes de pago</span></div>
+      </section>
+
+      <nav class="v-filters" aria-label="Qué ventas ver">
+        <button type="button" data-filter="todas" class="is-on">Todas</button>
+        <button type="button" data-filter="por-enviar">📦 Por enviar</button>
+        <button type="button" data-filter="pagado">✅ Pagadas</button>
+        <button type="button" data-filter="pendiente">⏳ Pendientes de pago</button>
+        <button type="button" data-filter="sin-pagar">✖ No se pagaron</button>
+        <button type="button" data-filter="devuelto">↩ Devueltas</button>
+      </nav>
+      <div class="field v-search"><label for="search">Buscar por nombre, correo o tebeo</label>
+        <input id="search" type="search" placeholder="Escribe aquí para buscar"></div>
+
+      <div id="list" class="v-list"></div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="ventas.js?v=20261219b"></script>
+</body>
+</html>
