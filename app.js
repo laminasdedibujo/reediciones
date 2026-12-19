@@ -270,7 +270,8 @@ function renderCategories() {
     const items = PRODUCTS.filter((p) => c.sections.includes(p.section));
     const covers = items.filter((p) => p.img).slice(0, 3).map((p) => `<img src="${attr(p.img)}" alt="">`).join("");
     const prices = [...new Set(items.map((p) => p.price))];
-    const priceText = prices.length === 1 ? `${String(prices[0]).replace(".", ",")}&nbsp;€ la unidad` : prices.length ? `Desde ${String(Math.min(...prices)).replace(".", ",")}&nbsp;€ la unidad` : "";
+    // siempre «Desde» y el precio más barato de lo que hay en ese cuadrado
+    const priceText = prices.length ? `Desde ${String(Math.min(...prices)).replace(".", ",")}&nbsp;€` : "";
     return `
       <a class="category cat-${COLORS[i % COLORS.length]}${items.length ? "" : " is-empty"}" href="#${attr(c.target)}">
         <span class="category-covers" aria-hidden="true">${covers || "<span></span><span></span><span></span>"}</span>
