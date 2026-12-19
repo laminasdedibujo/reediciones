@@ -436,7 +436,7 @@ function renderCart() {
       <div class="cart-empty">
         <div class="cart-empty-icon" aria-hidden="true">🛒</div>
         <p><strong>Tu carrito está vacío</strong></p>
-        <p>Echa un vistazo a los tebeos y pulsa «Añadir al carrito» en lo que te guste.</p>
+        <p>Echa un vistazo a los tebeos y pulsa el botón «Comprar» en lo que te guste.</p>
         <button type="button" class="btn btn-primary" data-close data-goto="reediciones">Ver los tebeos</button>
       </div>`;
     foot.innerHTML = "";

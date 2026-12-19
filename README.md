@@ -42,7 +42,7 @@ Al pulsar un tebeo se abre su **ficha**, con la foto en grande y el botón de co
 
 ### El carrito
 
-- Al pulsar **«Añadir al carrito»**, el botón cambia a **− 1 +** para elegir la cantidad.
+- Al pulsar **«Comprar»**, el botón cambia a **− 1 +** para elegir la cantidad.
 - El carrito está arriba a la derecha y muestra cuántos tebeos llevas.
 - Muestra el subtotal, el envío (7 €) y el total.
 - **Finalizar compra** muestra el resumen, pide el **código postal** (solo España peninsular) y un botón amarillo **«Pagar de forma segura»** que lleva a la página de pago de **Stripe**. Allí el cliente pone su dirección, escribe su **cupón de descuento** si tiene, y paga. No hace falta registrarse.
