@@ -63,3 +63,4 @@
   .v-num { font-size: 1.6rem; }
   .v-head-actions .btn { flex: 1; }
 }
+.v-num-pedido { background: #1d1d1b; color: #fff; font-weight: 800; font-size: 1.15rem; padding: .3rem .9rem; border-radius: 999px; }

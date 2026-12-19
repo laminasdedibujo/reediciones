@@ -53,6 +53,7 @@
     return `
     <article class="v-card ${e.cls}${v.enviado ? " is-sent" : ""}">
       <header class="v-card-head">
+        ${v.numero ? `<span class="v-num-pedido">Pedido nº ${v.numero}</span>` : ""}
         <p class="v-date">${esc(fecha(v.fecha))}</p>
         <span class="v-pill ${e.cls}">${e.txt}</span>
         ${v.estado === "pagado" ? `<button type="button" class="btn ${v.enviado ? "btn-soft" : "btn-buy"} v-ship" data-ship="${esc(v.id)}" aria-pressed="${v.enviado}">
@@ -96,6 +97,7 @@
       if (filtro === "por-enviar" && !(v.estado === "pagado" && !v.enviado)) return false;
       if (!["todas", "por-enviar"].includes(filtro) && v.estado !== filtro) return false;
       if (!q) return true;
+      if (/^\d+$/.test(q)) return String(v.numero) === q;
       return [v.nombre, v.email, ...v.productos.map((p) => p.nombre)].join(" ").toLowerCase().includes(q);
     });
     $("#list").innerHTML = lista.length ? lista.map(tarjeta).join("")

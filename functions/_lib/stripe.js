@@ -126,14 +126,28 @@ export async function createCheckout(request, env) {
   return { status: 200, url: session.url };
 }
 
+// ---------- Número de pedido: 1, 2, 3… (solo las compras pagadas) ----------
+// Se guarda en DATA: «pedidos:ultimo» (el último número dado) y «numero:<id>».
+export async function numeroDe(env, id) {
+  if (!env.DATA || !id) return null;
+  const hecho = await env.DATA.get(`numero:${id}`);
+  if (hecho) return Number(hecho);
+  const n = Number(await env.DATA.get("pedidos:ultimo") || 0) + 1;
+  await env.DATA.put("pedidos:ultimo", String(n));
+  await env.DATA.put(`numero:${id}`, String(n));
+  return n;
+}
+
 // ---------- 2. Ver un pedido ya pagado (página de «Gracias») ----------
 export async function getOrder(id, env) {
   if (!env.STRIPE_SECRET_KEY || !/^cs_[A-Za-z0-9_]{10,200}$/.test(id || "")) return { status: 404, error: "Pedido no encontrado" };
   const s = await stripe(env, "GET", `checkout/sessions/${id}`);
   const ship = s.collected_information?.shipping_details || s.shipping_details;
+  const paid = s.payment_status === "paid";
   return {
     status: 200,
-    paid: s.payment_status === "paid",
+    paid,
+    numero: paid ? await numeroDe(env, s.id) : null,
     name: (ship?.name || s.customer_details?.name || "").split(" ")[0],
     email: s.customer_details?.email || "",
     total: (s.amount_total || 0) / 100
@@ -171,6 +185,7 @@ export async function webhook(request, env) {
   // cada pedido se procesa una sola vez
   const orderKey = `order:${s.id}`;
   if (await env.DATA.get(orderKey)) return { status: 200, ok: true };
+  const numero = await numeroDe(env, s.id);
 
   const items = (s.metadata?.carrito || "").split(",").filter(Boolean).map((x) => {
     const [id, q] = x.split(":");
@@ -181,6 +196,7 @@ export async function webhook(request, env) {
   const ship = s.collected_information?.shipping_details || s.shipping_details;
   const cp = ship?.address?.postal_code || "";
   await env.DATA.put(orderKey, JSON.stringify({
+    numero,
     fecha: new Date((s.created || Date.now() / 1000) * 1000).toISOString(),
     total: (s.amount_total || 0) / 100,
     email: s.customer_details?.email || "",
@@ -213,7 +229,7 @@ function estadoDe(s) {
   return "pendiente";   // abierta (está pagando ahora) o pago en camino
 }
 
-export function ventaDe(s, enviado = false) {
+export function ventaDe(s, enviado = false, numero = null) {
   const cd = s.customer_details || {};
   const ship = s.collected_information?.shipping_details || s.shipping_details || {};
   const dir = ship.address || cd.address || {};
@@ -221,6 +237,7 @@ export function ventaDe(s, enviado = false) {
   const cp = dir.postal_code || "";
   return {
     id: s.id,
+    numero,
     fecha: s.created * 1000,
     estado: estadoDe(s),
     nombre: ship.name || cd.name || "",
@@ -256,5 +273,9 @@ export async function listSales(env, maxSessions = 300) {
     after = page.data[page.data.length - 1].id;
   }
   const marks = await Promise.all(sessions.map((s) => env.DATA ? env.DATA.get(`enviado:${s.id}`) : null));
-  return { status: 200, ventas: sessions.map((s, i) => ventaDe(s, Boolean(marks[i]))) };
+  // número de pedido: las pagadas, de la más antigua a la más nueva
+  const numeros = new Map();
+  const pagadas = sessions.filter((s) => s.payment_status === "paid").sort((a, b) => a.created - b.created);
+  for (const s of pagadas) numeros.set(s.id, await numeroDe(env, s.id));
+  return { status: 200, ventas: sessions.map((s, i) => ventaDe(s, Boolean(marks[i]), numeros.get(s.id) ?? null)) };
 }
