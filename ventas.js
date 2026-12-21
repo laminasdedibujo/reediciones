@@ -285,6 +285,7 @@
     const n = (x) => ({ v: Math.round((x || 0) * 100) / 100 });
     const T = (t) => ({ t, h: true });   // texto en negrita con fondo amarillo
     const L = (t) => ({ t, b: true });   // texto en negrita
+    const R = (t) => ({ t, d: true });   // texto en negrita, pegado a la derecha (junto a su dato)
     // por cada tebeo: importe sin descuento, descuento y lo que queda
     const lineas = v.productos.map((p) => {
       const bruto = Math.round((p.precio || 0) * p.cantidad * 100) / 100 || p.total;
@@ -297,10 +298,10 @@
     const dirCompleta = [d.calle, [d.cp, d.ciudad].filter(Boolean).join(" ") + (d.provincia ? ` (${d.provincia})` : "")].filter((x) => x && x.trim()).join(", ");
     const filas = [
       // los números como texto, para que queden a la izquierda, junto a su nombre
-      ["", L("Fecha de compra"), fh(v.fecha), L("Nº pedido"), String(v.numero ?? "")],
-      ["", L("Cliente"), v.nombre || "", L("Nº factura"), String(v.factura?.numero ?? "")],
-      ["", L("Email"), v.email || "", L("Teléfono"), String(v.telefono || "")],
-      ["", L("Dirección"), dirCompleta],
+      ["", R("Fecha de compra"), fh(v.fecha), R("Nº pedido"), String(v.numero ?? "")],
+      ["", R("Cliente"), v.nombre || "", R("Nº factura"), String(v.factura?.numero ?? "")],
+      ["", R("Email"), v.email || "", R("Teléfono"), String(v.telefono || "")],
+      ["", R("Dirección"), dirCompleta],
       [],
       [T("Cantidad"), T("Referencia"), T("Nombre"), T("Colección"), T("Apartado"), T("Precio unidad"), T("Importe"), T("Código de descuento"), T("Importe con descuento")],
       ...lineas.map(({ p, x, bruto, dto }) => [p.cantidad, p.codigo || x.codigo || "", p.nombre, x.series || "", apartado(x, p), n(p.precio), n(bruto), codigoDto, n(p.total)]),
