@@ -25,7 +25,7 @@
    POST /api/stripe-webhook  → aviso de Stripe al pagar: descuenta el stock
    ========================================================= */
 
-import { createCheckout, getOrder, webhook, listSales, devolver, puedeDevolver, listaDescuentos } from "../_lib/stripe.js";
+import { createCheckout, getOrder, webhook, listSales, devolver, puedeDevolver, listaDescuentos, eliminarNoPagada } from "../_lib/stripe.js";
 import { ponerCodigos, normalizar, faltanCodigos, codigoRepetido } from "../_lib/codigos.js";
 import { backupCatalog, backupMedia } from "../_lib/github.js";
 
@@ -236,6 +236,12 @@ export async function onRequest({ request, env, params, waitUntil }) {
 
     if (path === "ventas" && method === "GET") {
       const { status, ...body } = await listSales(env);
+      return json(body, status);
+    }
+
+    if (path === "eliminar-venta" && method === "POST") {
+      const { id } = await request.json().catch(() => ({}));
+      const { status, ...body } = await eliminarNoPagada(env, id);
       return json(body, status);
     }
 

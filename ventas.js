@@ -123,6 +123,7 @@
             <div class="v-total"><dt>Total</dt><dd>${fmt(v.total)}</dd></div>
             ${v.devuelto ? `<div><dt>Devuelto</dt><dd>− ${fmt(v.devuelto)}</dd></div>` : ""}
           </dl>
+          ${v.estado === "sin-pagar" || v.estado === "pendiente" ? `<button type="button" class="btn btn-soft v-delete" data-eliminar="${esc(v.id)}">🗑 Eliminar esta compra no pagada</button>` : ""}
           ${v.estado === "pagado" && v.total - v.devuelto > 0.001 ? `<button type="button" class="btn btn-soft v-refund" data-refund="${esc(v.id)}">↩️ Devolver dinero</button>` : ""}
           ${v.pagoId ? `<p><a class="v-stripe" href="https://dashboard.stripe.com/payments/${esc(v.pagoId)}" target="_blank" rel="noopener">Ver este pago en Stripe ↗</a></p>` : ""}
         </div>
@@ -182,6 +183,21 @@
     const copy = e.target.closest("[data-copy]");
     if (copy) {
       await navigator.clipboard.writeText(copy.dataset.copy).then(() => toast("📋 Dirección copiada"), () => toast("No se ha podido copiar"));
+      return;
+    }
+    const del = e.target.closest("[data-eliminar]");
+    if (del) {
+      const v = ventas.find((x) => x.id === del.dataset.eliminar);
+      const aviso = v.estado === "pendiente" ? "\n\nOjo: si esta persona está pagando ahora mismo, ya no podrá terminar el pago." : "";
+      if (!confirm(`¿Eliminar esta compra que no se pagó${v.nombre ? ` (${v.nombre})` : ""}?\n\nDesaparecerá de esta lista. No se puede deshacer.${aviso}`)) return;
+      del.disabled = true;
+      const res = await fetch("/api/eliminar-venta", {
+        method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: v.id })
+      }).catch(() => null);
+      const data = await res?.json().catch(() => ({})) || {};
+      if (res?.ok) { ventas = ventas.filter((x) => x.id !== v.id); unirAvisos(); toast("🗑 Compra eliminada"); pintar(); }
+      else { del.disabled = false; toast(res?.status === 401 ? "Vuelve a poner la contraseña" : (data.error || "No se ha podido eliminar")); if (res?.status === 401) cargar(); }
       return;
     }
     const refund = e.target.closest("[data-refund]");

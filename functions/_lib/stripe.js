@@ -302,7 +302,9 @@ export async function listSales(env, maxSessions = 300) {
   for (const s of pagadas) numeros.set(s.id, await numeroDe(env, s.id));
   // para las compras antiguas, que no guardaban el código
   const codigoDeId = Object.fromEntries((await loadCatalog(env)).products.map((p) => [p.id, p.codigo]));
-  return { status: 200, ventas: sessions.map((s, i) => ventaDe(s, Boolean(marks[i]), numeros.get(s.id) ?? null, codigoDeId)) };
+  // las compras que no se pagaron y se han eliminado desde el panel no se enseñan
+  const ocultas = await Promise.all(sessions.map((s) => env.DATA ? env.DATA.get(`oculto:${s.id}`) : null));
+  return { status: 200, ventas: sessions.map((s, i) => ocultas[i] ? null : ventaDe(s, Boolean(marks[i]), numeros.get(s.id) ?? null, codigoDeId)).filter(Boolean) };
 }
 
 // ---------- 5. Devolver dinero (desde el panel de ventas) ----------
@@ -366,4 +368,21 @@ export async function listaDescuentos(env) {
     };
   }).filter((d) => d.valido).sort((a, b) => (a.porcentaje || 0) - (b.porcentaje || 0) || a.codigo.localeCompare(b.codigo));
   return { status: 200, descuentos };
+}
+
+// ---------- 7. Eliminar del panel una compra que no se pagó ----------
+// Stripe no deja borrar los intentos de pago: aquí solo se quitan de la lista del panel.
+// Solo se puede con los que no se pagaron (nunca con una venta pagada).
+export async function eliminarNoPagada(env, id) {
+  if (!/^cs_[A-Za-z0-9_]{5,200}$/.test(String(id || ""))) return { status: 400, error: "Venta no válida" };
+  const s = await stripe(env, "GET", `checkout/sessions/${id}`);
+  if (s.payment_status === "paid" || s.payment_status === "no_payment_required") {
+    return { status: 409, error: "Esta compra está pagada: no se puede eliminar." };
+  }
+  if (s.status === "open") {
+    // todavía se podía pagar: se cierra para que ya no se pueda pagar
+    await stripe(env, "POST", `checkout/sessions/${id}/expire`, {}).catch(() => {});
+  }
+  await env.DATA.put(`oculto:${id}`, new Date().toISOString());
+  return { status: 200, ok: true };
 }
