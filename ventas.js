@@ -293,19 +293,19 @@
     const suma = (f) => lineas.reduce((t, l) => t + f(l), 0);
     const dirCompleta = [d.calle, [d.cp, d.ciudad].filter(Boolean).join(" ") + (d.provincia ? ` (${d.provincia})` : "")].filter((x) => x && x.trim()).join(", ");
     const filas = [
-      [L("Fecha de compra"), fh(v.fecha), L("Nº pedido"), v.numero ?? "", L("Nº factura"), v.factura?.numero ?? ""],
-      [L("Cliente"), v.nombre || "", L("Teléfono"), v.telefono || ""],
+      [L("Fecha de compra"), fh(v.fecha), L(`Nº pedido ${v.numero ?? "—"}   ·   Nº factura ${v.factura?.numero ?? "—"}`)],
+      [L("Cliente"), v.nombre || "", "", L("Teléfono"), v.telefono || ""],
       [L("Email"), v.email || ""],
       [L("Dirección"), dirCompleta],
       [],
-      [T("Cantidad"), T("Nombre"), T("Colección"), T("Apartado"), T("Referencia"), T("Precio unidad"), T("Importe"), T("Descuento"), T("Importe con descuento")],
-      ...lineas.map(({ p, x, bruto, dto }) => [p.cantidad, p.nombre, x.series || "", apartado(x, p), p.codigo || x.codigo || "", n(p.precio), n(bruto), n(dto), n(p.total)]),
+      [T("Cantidad"), T("Referencia"), T("Nombre"), T("Colección"), T("Apartado"), T("Precio unidad"), T("Importe"), T("Descuento"), T("Importe con descuento")],
+      ...lineas.map(({ p, x, bruto, dto }) => [p.cantidad, p.codigo || x.codigo || "", p.nombre, x.series || "", apartado(x, p), n(p.precio), n(bruto), n(dto), n(p.total)]),
       [],
       ["", "", "", "", "", L("Suma de los tebeos"), n(suma((l) => l.bruto)), n(suma((l) => l.dto)), n(suma((l) => l.p.total))],
       ["", "", "", "", "", "", "", L("Envío"), n(v.envio)],
       ["", "", "", "", "", "", "", L("TOTAL"), n(v.total)]
     ];
-    const blob = window.crearExcel("Pedido", null, filas, [17, 40, 22, 28, 13, 19, 13, 13, 22]);
+    const blob = window.crearExcel("Pedido", null, filas, [17, 18, 40, 22, 28, 19, 13, 13, 22]);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `pedido-${v.numero || "sin-numero"}-reediciones.xlsx`;
