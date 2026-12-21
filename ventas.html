@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261221d">
-  <link rel="stylesheet" href="ventas.css?v=20261221d">
+  <link rel="stylesheet" href="styles.css?v=20261221e">
+  <link rel="stylesheet" href="ventas.css?v=20261221e">
 </head>
 <body class="ventas-page">
   <header class="v-head">
@@ -35,6 +35,20 @@
     <p class="v-status" id="status" role="status">Cargando las ventas…</p>
 
     <div id="panel" hidden>
+      <!-- Qué periodo se ve: cambia los números de abajo y la lista -->
+      <nav class="v-filters v-periodos" aria-label="Qué periodo ver">
+        <button type="button" data-periodo="total" class="is-on">📅 Total</button>
+        <button type="button" data-periodo="semana">Última semana</button>
+        <button type="button" data-periodo="mes">Último mes</button>
+        <button type="button" data-periodo="meses">Por meses</button>
+        <button type="button" data-periodo="anos">Por años</button>
+        <label class="v-elegir" id="elegirMes" hidden>Mes:
+          <select id="selMes" aria-label="Elige el mes"></select></label>
+        <label class="v-elegir" id="elegirAno" hidden>Año:
+          <select id="selAno" aria-label="Elige el año"></select></label>
+      </nav>
+      <p class="v-periodo-txt" id="periodoTxt"></p>
+
       <section class="v-summary" aria-label="Resumen">
         <div class="v-box"><span class="v-num" id="sumMoney">0 €</span><span class="v-lbl">cobrado</span></div>
         <div class="v-box"><span class="v-num" id="sumPaid">0</span><span class="v-lbl">ventas pagadas</span></div>
@@ -90,6 +104,6 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="ventas.js?v=20261221d"></script>
+  <script src="ventas.js?v=20261221e"></script>
 </body>
 </html>

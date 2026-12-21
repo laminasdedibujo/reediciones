@@ -20,6 +20,36 @@
   let ventas = [];
   let avisos = [];          // avisos de devolución que mandan los clientes desde /envios
   let filtro = "todas";
+  let periodo = "total";    // total · semana · mes · meses · anos
+
+  // ---------- Periodo: total, última semana, último mes, un mes o un año ----------
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  function rellenarPeriodos() {
+    const ahora = new Date();
+    const fechas = ventas.map((v) => new Date(v.fecha)).concat([ahora]);
+    const meses = [...new Set(fechas.map((d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`))].sort().reverse();
+    const anos = [...new Set(fechas.map((d) => d.getFullYear()))].sort().reverse();
+    const mesSel = $("#selMes").value, anoSel = $("#selAno").value;
+    $("#selMes").innerHTML = meses.map((m) => { const [a, n] = m.split("-"); return `<option value="${m}">${MESES[n - 1]} de ${a}</option>`; }).join("");
+    $("#selAno").innerHTML = anos.map((a) => `<option value="${a}">${a}</option>`).join("");
+    if (meses.includes(mesSel)) $("#selMes").value = mesSel;
+    if (anos.map(String).includes(anoSel)) $("#selAno").value = anoSel;
+  }
+  function enPeriodo(v) {
+    const d = new Date(v.fecha), ahora = Date.now();
+    if (periodo === "semana") return v.fecha >= ahora - 7 * 864e5;
+    if (periodo === "mes") return v.fecha >= ahora - 30 * 864e5;
+    if (periodo === "meses") return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` === $("#selMes").value;
+    if (periodo === "anos") return String(d.getFullYear()) === $("#selAno").value;
+    return true;
+  }
+  function textoPeriodo() {
+    if (periodo === "semana") return "Mostrando: los últimos 7 días";
+    if (periodo === "mes") return "Mostrando: los últimos 30 días";
+    if (periodo === "meses") return `Mostrando: ${$("#selMes").selectedOptions[0]?.textContent || ""}`;
+    if (periodo === "anos") return `Mostrando: el año ${$("#selAno").value}`;
+    return "Mostrando: todas las ventas";
+  }
 
   function toast(msg) {
     const t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -37,6 +67,7 @@
     const r2 = await fetch("/api/devoluciones", { cache: "no-store", credentials: "same-origin" }).catch(() => null);
     avisos = r2?.ok ? ((await r2.json().catch(() => ({}))).avisos || []) : [];
     unirAvisos();
+    rellenarPeriodos();
     $("#loginForm").hidden = true; $("#status").hidden = true; $("#panel").hidden = false;
     pintar();
   }
@@ -76,11 +107,13 @@
   }
 
   function resumen() {
-    const pagadas = ventas.filter((v) => v.estado === "pagado");
+    const delPeriodo = ventas.filter(enPeriodo);
+    const pagadas = delPeriodo.filter((v) => v.estado === "pagado");
     $("#sumMoney").textContent = fmt(pagadas.reduce((a, v) => a + v.total - v.devuelto, 0));
     $("#sumPaid").textContent = pagadas.length;
     $("#sumToShip").textContent = pagadas.filter((v) => !v.enviado).length;
-    $("#sumPending").textContent = ventas.filter((v) => v.estado === "pendiente").length;
+    $("#sumPending").textContent = delPeriodo.filter((v) => v.estado === "pendiente").length;
+    $("#periodoTxt").textContent = textoPeriodo();
   }
 
   function tarjeta(v) {
@@ -136,6 +169,7 @@
     pintarAvisos();
     const q = $("#search").value.trim().toLowerCase();
     const lista = ventas.filter((v) => {
+      if (!enPeriodo(v)) return false;
       if (filtro === "por-enviar" && !(v.estado === "pagado" && !v.enviado)) return false;
       if (filtro === "avisadas" && !(v.avisos || []).length) return false;
       if (!["todas", "por-enviar", "avisadas"].includes(filtro) && v.estado !== filtro) return false;
@@ -149,6 +183,15 @@
 
   // ---------- Botones ----------
   $("#reload").addEventListener("click", () => cargar());
+  document.querySelectorAll("[data-periodo]").forEach((b) => b.addEventListener("click", () => {
+    periodo = b.dataset.periodo;
+    document.querySelectorAll("[data-periodo]").forEach((x) => x.classList.toggle("is-on", x === b));
+    $("#elegirMes").hidden = periodo !== "meses";
+    $("#elegirAno").hidden = periodo !== "anos";
+    pintar();
+  }));
+  $("#selMes").addEventListener("change", pintar);
+  $("#selAno").addEventListener("change", pintar);
   $("#search").addEventListener("input", pintar);
   document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {
     filtro = b.dataset.filter;

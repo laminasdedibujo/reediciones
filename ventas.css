@@ -108,3 +108,11 @@
 /* Eliminar una compra que no se pagó */
 .v-delete { margin-top: .6rem; min-height: 48px; color: #b42318; box-shadow: inset 0 0 0 1.5px #e7b4ae; }
 .v-delete:hover { background: #fff0ee; }
+
+/* Periodo (total, última semana, último mes, por meses, por años) */
+.v-periodos { margin-top: .4rem; align-items: center; }
+.v-periodos button.is-on { background: #2563eb; color: #fff; border-color: #2563eb; }
+.v-elegir { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; font-size: 1.05rem; }
+.v-elegir[hidden] { display: none; }
+.v-elegir select { font: inherit; font-size: 1.1rem; padding: .5rem .7rem; border: 2px solid #2563eb; border-radius: 12px; background: #fff; min-height: 48px; }
+.v-periodo-txt { font-weight: 700; color: #2563eb; margin: 0 0 .6rem; }
