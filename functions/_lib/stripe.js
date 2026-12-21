@@ -141,16 +141,24 @@ export async function createCheckout(request, env) {
   return { status: 200, url: session.url };
 }
 
-// ---------- Número de pedido: 1, 2, 3… (solo las compras pagadas) ----------
-// Se guarda en DATA: «pedidos:ultimo» (el último número dado) y «numero:<id>».
-export async function numeroDe(env, id) {
+// ---------- Número de pedido: AA + 4 cifras (solo las compras pagadas) ----------
+// AA = los dos últimos dígitos del año de la compra (hora de España).
+// 2026 → 260001, 260002…  · 2027 → 270001, 270002…  (cada año empieza en 0001)
+// Se guarda en DATA: «pedidos:ultimo:AA» (el último de ese año) y «numero:<id>».
+export function anoDe(creado) {
+  const d = creado ? new Date(creado * 1000) : new Date();
+  return Number(new Intl.DateTimeFormat("es-ES", { year: "numeric", timeZone: "Europe/Madrid" }).format(d)) % 100;
+}
+export async function numeroDe(env, id, creado) {
   if (!env.DATA || !id) return null;
   const hecho = await env.DATA.get(`numero:${id}`);
   if (hecho) return Number(hecho);
-  const n = Number(await env.DATA.get("pedidos:ultimo") || 0) + 1;
-  await env.DATA.put("pedidos:ultimo", String(n));
-  await env.DATA.put(`numero:${id}`, String(n));
-  return n;
+  const aa = anoDe(creado);
+  const n = Number(await env.DATA.get(`pedidos:ultimo:${aa}`) || 0) + 1;
+  await env.DATA.put(`pedidos:ultimo:${aa}`, String(n));
+  const numero = aa * 10000 + n;
+  await env.DATA.put(`numero:${id}`, String(numero));
+  return numero;
 }
 
 // ---------- 2. Ver un pedido ya pagado (página de «Gracias») ----------
@@ -162,7 +170,7 @@ export async function getOrder(id, env) {
   return {
     status: 200,
     paid,
-    numero: paid ? await numeroDe(env, s.id) : null,
+    numero: paid ? await numeroDe(env, s.id, s.created) : null,
     name: (ship?.name || s.customer_details?.name || "").split(" ")[0],
     email: s.customer_details?.email || "",
     total: (s.amount_total || 0) / 100
@@ -200,7 +208,7 @@ export async function webhook(request, env) {
   // cada pedido se procesa una sola vez
   const orderKey = `order:${s.id}`;
   if (await env.DATA.get(orderKey)) return { status: 200, ok: true };
-  const numero = await numeroDe(env, s.id);
+  const numero = await numeroDe(env, s.id, s.created);
 
   const refs = (s.metadata?.refs || "").split(",");
   const items = (s.metadata?.carrito || "").split(",").filter(Boolean).map((x, i) => {
@@ -299,7 +307,7 @@ export async function listSales(env, maxSessions = 300) {
   // número de pedido: las pagadas, de la más antigua a la más nueva
   const numeros = new Map();
   const pagadas = sessions.filter((s) => s.payment_status === "paid").sort((a, b) => a.created - b.created);
-  for (const s of pagadas) numeros.set(s.id, await numeroDe(env, s.id));
+  for (const s of pagadas) numeros.set(s.id, await numeroDe(env, s.id, s.created));
   // para las compras antiguas, que no guardaban el código
   const codigoDeId = Object.fromEntries((await loadCatalog(env)).products.map((p) => [p.id, p.codigo]));
   // las compras que no se pagaron y se han eliminado desde el panel no se enseñan
