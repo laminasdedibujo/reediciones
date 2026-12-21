@@ -143,7 +143,7 @@
 .v-total-linea.v-devuelto { font-size: 1.05rem; color: #9a2b00; }
 .v-total-linea.v-devuelto strong { font-size: 1.15rem; }
 .v-detalle { margin: 0 0 .8rem; }
-.v-det-fila { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .7rem; }
+.v-det-fila { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .2rem 0 .7rem; }
 .v-det-btn { font: inherit; color: #1d1d1b; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; font-size: 1.05rem; min-height: 46px; padding: .3rem 1.1rem; border-radius: 999px; border: 2px solid #1d1d1b; background: #fff; }
 .v-det-btn.is-open { background: #1d1d1b; color: #fff; }
 /* por si el navegador aún tiene la página de antes abierta: el «Detalle» antiguo se ve igual */
@@ -152,6 +152,12 @@ details.v-detalle > summary::-webkit-details-marker { display: none; }
 details.v-detalle[open] > summary { background: #1d1d1b; color: #fff; margin-bottom: .7rem; }
 .v-det-excel { background: #1f7a3d; border-color: #1f7a3d; color: #fff; }
 .v-det-excel:hover { background: #17602f; }
+/* «Pedido a Excel» y «Enviar por mail»: uno encima del otro, más estrechos */
+.v-det-pila { display: inline-flex; flex-direction: column; gap: .3rem; }
+.v-det-mini { min-height: 36px; font-size: .92rem; padding: .2rem .85rem; justify-content: center; }
+.v-det-mail { background: #1d4f91; border-color: #1d4f91; color: #fff; }
+.v-det-mail:hover { background: #163d70; }
+.v-det-mini:disabled { opacity: .7; cursor: wait; }
 
 /* Las 4 casillas un poco más estrechas y, a la derecha, «Generar Excel» */
 .v-summary { grid-template-columns: repeat(4, 1fr) 1.1fr; gap: .6rem; }

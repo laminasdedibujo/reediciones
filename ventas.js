@@ -181,7 +181,10 @@
           ${v.devuelto ? `<p class="v-total-linea v-devuelto"><span>Devuelto</span><strong>− ${fmt(v.devuelto)}</strong></p>` : ""}
           <div class="v-det-fila">
             <button type="button" class="v-det-btn" data-ver-detalle aria-expanded="false">🔍 Detalle</button>
-            <button type="button" class="v-det-btn v-det-excel" data-excel-venta="${esc(v.id)}">📊 Pedido a Excel</button>
+            <span class="v-det-pila">
+              <button type="button" class="v-det-btn v-det-excel v-det-mini" data-excel-venta="${esc(v.id)}">📊 Pedido a Excel</button>
+              <button type="button" class="v-det-btn v-det-mail v-det-mini" data-mail-venta="${esc(v.id)}">✉️ Enviar por mail</button>
+            </span>
           </div>
           <div class="v-detalle" hidden>
           <ul class="v-items">${v.productos.map((p) => `<li><span><span class="v-qty">${p.cantidad} ×</span> <b>${esc(p.nombre)}</b>${p.codigo || p.serie ? `<small class="v-ref">${[p.codigo ? `Ref. ${esc(p.codigo)}` : "", esc(p.serie || "")].filter(Boolean).join(" · ")}${p.cantidad > 1 && p.precio ? ` · ${fmt(p.precio)} cada uno` : ""}</small>` : ""}</span><strong>${fmt(p.total)}</strong></li>`).join("") || "<li><em>Sin productos</em></li>"}</ul>
@@ -273,11 +276,8 @@
     b.setAttribute("aria-expanded", String(abrir));
     b.classList.toggle("is-open", abrir);
   });
-  document.addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-excel-venta]");
-    if (!b) return;
-    const v = ventas.find((x) => x.id === b.dataset.excelVenta);
-    if (!v) return;
+  // Hace el Excel de una compra: { blob, nombre }
+  async function excelPedido(v) {
     const cat = await cargarCatalogo();
     const prod = (p) => cat.products.find((x) => x.codigo && x.codigo === p.codigo) || cat.products.find((x) => x.title === p.nombre) || {};
     const seccion = (x) => cat.sections.find((s) => s.id === x.section) || {};
@@ -314,15 +314,47 @@
       ["", "", "", "", "", "", "", L("Envío"), n(v.envio)],
       ["", "", "", "", "", "", "", L("TOTAL"), n(v.total)]
     ];
-    const blob = window.crearExcel("Pedido", null, filas, [10, 18, 42, 30, 34, 19, 13, 22, 22]);
+    return { blob: window.crearExcel("Pedido", null, filas, [10, 18, 42, 30, 34, 19, 13, 22, 22]), nombre: `pedido-${v.numero || "sin-numero"}-reediciones.xlsx` };
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-excel-venta]");
+    if (!b) return;
+    const v = ventas.find((x) => x.id === b.dataset.excelVenta);
+    if (!v) return;
+    const { blob, nombre } = await excelPedido(v);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `pedido-${v.numero || "sin-numero"}-reediciones.xlsx`;
+    a.download = nombre;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     $("#exTexto").innerHTML = `Con la compra <strong>${v.numero ? "nº " + esc(String(v.numero)) : "sin número"}</strong> de <strong>${esc(v.nombre || "sin nombre")}</strong>.<span class="ex-pc"><br>Archivo: <strong>${esc(a.download)}</strong></span>`;
     $("#excelDialog").showModal();
   });
+  // Enviar el Excel de la compra por correo a la tienda
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-mail-venta]");
+    if (!b) return;
+    const v = ventas.find((x) => x.id === b.dataset.mailVenta);
+    if (!v) return;
+    const antes = b.textContent;
+    b.disabled = true; b.textContent = "⏳ Enviando…";
+    try {
+      const { blob, nombre } = await excelPedido(v);
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let bin = ""; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      const res = await fetch("/api/pedido-mail", {
+        method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ asunto: `${v.numero ?? "Sin número"}  ${v.nombre || "Sin nombre"}`, archivo: nombre, contenido: btoa(bin) })
+      }).catch(() => null);
+      const data = await res?.json().catch(() => ({})) || {};
+      if (res?.ok && data.ok) {
+        $("#mailTexto").innerHTML = `El Excel de la compra <strong>${v.numero ? "nº " + esc(String(v.numero)) : "sin número"}</strong> de <strong>${esc(v.nombre || "sin nombre")}</strong> se ha enviado a <strong>${esc(data.a || "")}</strong>.`;
+        $("#mailDialog").showModal();
+      } else toast(data.error || "No se ha podido enviar. Prueba otra vez.");
+    } finally { b.disabled = false; b.textContent = antes; }
+  });
+  $("#mailOk").addEventListener("click", () => $("#mailDialog").close());
+  $("#mailDialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $("#exOk").addEventListener("click", () => $("#excelDialog").close());
   $("#excelDialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $("#selAno").addEventListener("change", pintar);

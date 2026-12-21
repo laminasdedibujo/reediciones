@@ -229,6 +229,30 @@ export async function correoPrueba(env) {
   return enviarFactura(env, facturaEjemplo());
 }
 
+/** Manda a la tienda el Excel de una compra (botón «Enviar por mail» del panel de ventas). */
+export async function enviarExcelPedido(env, { asunto, archivo, contenido }) {
+  if (!env.RESEND_API_KEY) return { ok: false, error: "Falta conectar el correo (Resend)." };
+  const titulo = String(asunto || "").replace(/[\r\n]+/g, " ").slice(0, 150);
+  const nombre = String(archivo || "");
+  if (!/^[\w.-]{1,80}\.xlsx$/.test(nombre)) return { ok: false, error: "Archivo no válido." };
+  if (typeof contenido !== "string" || !contenido || contenido.length > 3_000_000 || !/^[A-Za-z0-9+/=]+$/.test(contenido))
+    return { ok: false, error: "Archivo no válido." };
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      from: env.CORREO_DESDE || `${TIENDA.marca} <pedidos@reediciones.com>`,
+      to: [TIENDA.correo],
+      subject: titulo || "Pedido",
+      html: `<p style="font-family:Arial,sans-serif;font-size:16px">Te mandamos el Excel del pedido <strong>${esc(titulo)}</strong>.</p>`,
+      attachments: [{ filename: nombre, content: contenido }]
+    })
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) return { ok: false, error: out.message || `El correo no ha salido (error ${res.status}).` };
+  return { ok: true, a: TIENDA.correo };
+}
+
 /** Manda la factura por correo (Resend) a quien compró, con copia a la tienda. */
 export async function enviarFactura(env, f) {
   if (!env.RESEND_API_KEY) return { ok: false, error: "Falta conectar el correo (Resend)." };

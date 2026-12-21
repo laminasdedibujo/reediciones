@@ -25,11 +25,12 @@
    POST /api/stripe-webhook  → aviso de Stripe al pagar: descuenta el stock y hace la factura
    GET  /api/factura?id=cs_…&t=… → la factura (HTML para ver, imprimir o guardar en PDF)
    POST /api/factura-enviar  → { id } hace y envía (o reenvía) la factura   (requiere sesión)
+   POST /api/pedido-mail     → { asunto, archivo, contenido } manda a la tienda el Excel de una compra (requiere sesión)
    Correo: secreto RESEND_API_KEY (ver functions/_lib/factura.js)
    ========================================================= */
 
 import { createCheckout, getOrder, webhook, listSales, devolver, puedeDevolver, listaDescuentos, eliminarNoPagada, hacerFactura } from "../_lib/stripe.js";
-import { leerFactura, htmlFactura, correoPrueba, facturaEjemplo } from "../_lib/factura.js";
+import { leerFactura, htmlFactura, correoPrueba, facturaEjemplo, enviarExcelPedido } from "../_lib/factura.js";
 import { ponerCodigos, normalizar, faltanCodigos, codigoRepetido } from "../_lib/codigos.js";
 import { backupCatalog, backupMedia } from "../_lib/github.js";
 
@@ -270,6 +271,11 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const { id } = await request.json().catch(() => ({}));
       const { status, ...body } = await hacerFactura(env, id, { enviar: true, reenviar: true });
       return json(body, status);
+    }
+
+    if (path === "pedido-mail" && method === "POST") {
+      const r = await enviarExcelPedido(env, await request.json().catch(() => ({})));
+      return json(r, r.ok ? 200 : (r.error?.startsWith("Falta") ? 503 : r.error === "Archivo no válido." ? 400 : 502));
     }
 
     if (path === "descuentos" && method === "GET") {

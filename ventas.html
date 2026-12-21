@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261221k">
-  <link rel="stylesheet" href="ventas.css?v=20261221n">
+  <link rel="stylesheet" href="ventas.css?v=20261221w">
 </head>
 <body class="ventas-page">
   <header class="v-head">
@@ -87,6 +87,15 @@
     </div>
   </dialog>
 
+  <dialog class="rf" id="mailDialog" aria-labelledby="mailTitulo">
+    <div class="rf-box ex-box">
+      <div class="ex-icono" aria-hidden="true">✉️</div>
+      <h2 id="mailTitulo">Correo enviado</h2>
+      <p id="mailTexto"></p>
+      <button type="button" class="ex-ok" id="mailOk">Vale</button>
+    </div>
+  </dialog>
+
   <dialog class="rf" id="refundDialog" aria-labelledby="rfTitulo">
     <div class="rf-box">
       <h2 id="rfTitulo">↩️ Devolver dinero</h2>
@@ -117,6 +126,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="excel.js?v=20261221s"></script>
-  <script src="ventas.js?v=20261221v"></script>
+  <script src="ventas.js?v=20261221w"></script>
 </body>
 </html>
