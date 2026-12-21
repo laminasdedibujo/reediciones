@@ -140,6 +140,10 @@
 .v-paso-btn:disabled, .v-paso-mini:disabled { opacity: .6; cursor: wait; }
 .v-paso-mini { font: inherit; font-size: .95rem; min-height: 40px; padding: .2rem .9rem; border-radius: 999px; border: 1.5px solid #7a7a74; background: #fff; color: #1d1d1b; cursor: pointer; }
 .v-paso-ver { font-weight: 700; color: #1d1d1b; }
+/* Cuando ya está hecho: los botones pequeños a la derecha, dentro del recuadro */
+.v-paso-fila { display: flex; justify-content: space-between; align-items: center; gap: .6rem 1rem; width: 100%; flex-wrap: wrap; }
+.v-paso-fila .v-paso-tit { margin-bottom: .3rem; }
+.v-paso-der { display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; }
 .v-paso-error { margin: 0; color: #9a2b00; font-weight: 700; font-size: .95rem; }
 
 /* «Qué ha comprado»: el total a la vista y el detalle al pulsar */

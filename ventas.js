@@ -32,20 +32,35 @@
     return `
       <div class="v-pasos">
         <div class="v-paso ${facHecha ? "is-hecho" : "is-falta"}">
-          <p class="v-paso-tit">🧾 Factura ${f ? `nº <strong>${f.numero}</strong>` : "<em>(sin hacer)</em>"}</p>
           ${facHecha
-            ? `<p class="v-paso-fecha">✓ Enviada al cliente<br>el ${esc(cuando(f.enviada))}</p>
-               <button type="button" class="v-paso-mini" data-factura="${esc(v.id)}">Volver a enviar</button>`
-            : `<button type="button" class="v-paso-btn" data-factura="${esc(v.id)}">📧 Enviar factura</button>
-               ${f?.error ? `<p class="v-paso-error">No ha salido: ${esc(f.error)}</p>` : ""}`}
-          ${f ? `<a class="v-paso-ver" href="${esc(f.url)}" target="_blank" rel="noopener">Ver la factura ↗</a>` : ""}
+            ? `<div class="v-paso-fila">
+                 <div>
+                   <p class="v-paso-tit">🧾 Factura nº <strong>${f.numero}</strong></p>
+                   <p class="v-paso-fecha">✓ Enviada al cliente<br>el ${esc(cuando(f.enviada))}</p>
+                 </div>
+                 <div class="v-paso-der">
+                   <button type="button" class="v-paso-mini" data-factura="${esc(v.id)}">Volver a enviar</button>
+                   <a class="v-paso-ver" href="${esc(f.url)}" target="_blank" rel="noopener">Ver la factura ↗</a>
+                 </div>
+               </div>`
+            : `<p class="v-paso-tit">🧾 Factura ${f ? `nº <strong>${f.numero}</strong>` : "<em>(sin hacer)</em>"}</p>
+               <button type="button" class="v-paso-btn" data-factura="${esc(v.id)}">📧 Enviar factura</button>
+               ${f?.error ? `<p class="v-paso-error">No ha salido: ${esc(f.error)}</p>` : ""}
+               ${f ? `<a class="v-paso-ver" href="${esc(f.url)}" target="_blank" rel="noopener">Ver la factura ↗</a>` : ""}`}
         </div>
         <div class="v-paso ${v.enviado ? "is-hecho" : "is-falta"}">
-          <p class="v-paso-tit">📦 Paquete</p>
           ${v.enviado
-            ? `<p class="v-paso-fecha">✓ Paquete enviado${paq ? `<br>el ${esc(cuando(paq))}` : ""}</p>
-               <button type="button" class="v-paso-mini" data-ship="${esc(v.id)}">Desmarcar</button>`
-            : `<button type="button" class="v-paso-btn" data-ship="${esc(v.id)}">📦 Paquete enviado</button>`}
+            ? `<div class="v-paso-fila">
+                 <div>
+                   <p class="v-paso-tit">📦 Paquete</p>
+                   <p class="v-paso-fecha">✓ Paquete enviado${paq ? `<br>el ${esc(cuando(paq))}` : ""}</p>
+                 </div>
+                 <div class="v-paso-der">
+                   <button type="button" class="v-paso-mini" data-ship="${esc(v.id)}">Desmarcar</button>
+                 </div>
+               </div>`
+            : `<p class="v-paso-tit">📦 Paquete</p>
+               <button type="button" class="v-paso-btn" data-ship="${esc(v.id)}">📦 Paquete enviado</button>`}
         </div>
       </div>`;
   }
