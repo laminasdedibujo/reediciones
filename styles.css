@@ -142,7 +142,6 @@ img { max-width: 100%; }
 .category.is-empty { opacity: .75; }
 .category.is-empty .category-info { color: var(--muted); font-weight: 600; }
 /* en el móvil solo se ven arriba los tipos que ya tienen algo a la venta */
-@media (max-width: 640px) { .category.is-empty { display: none; } }
 
 /* ---------- Tira de portadas que van pasando (tercio inferior) ---------- */
 .strip { flex: 1 1 0; min-height: 210px; background: #161412; display: flex; flex-direction: column; overflow: hidden; }
@@ -395,7 +394,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .main-nav.is-open { display: flex; }
   .main-nav a { font-size: 1.2rem; padding: .9rem 1.2rem; border-radius: 14px; }
   .main-nav a:hover { background: var(--bg); }
-  .category.is-empty .category-covers { display: none; }
 }
 @media (max-width: 960px) { .categories { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
@@ -694,3 +692,19 @@ body.is-admin .edit-link { display: none; }
 }
 /* nombres largos (p. ej. «Aventuras completas de Selección Aventurera»): letra algo menor para que quepan en dos líneas */
 .category-title.is-long { font-size: clamp(.92rem, 1.1vw, 1.12rem); text-wrap: balance; }
+
+/* En el móvil y la tablet también se ven los 8 cuadrados; los de «Próximamente», más bajitos */
+@media (max-width: 960px) {
+  .category.is-empty .category-covers { height: 40px; margin-bottom: .1rem; }
+  .category.is-empty .category-covers span { margin: 0 -7px; }
+}
+@media (max-width: 640px) {
+  .categories { gap: .55rem; }
+  .category { padding: .55rem .4rem .6rem; gap: .1rem; }
+  .category-covers, .category.is-empty .category-covers { height: 46px; margin-bottom: .1rem; }
+  .category-covers img, .category-covers span, .category.is-empty .category-covers span { margin: 0 -8px; border-radius: 5px; }
+  .category-title { font-size: 1rem; }
+  .category.is-empty .category-title { font-size: .92rem; }
+  .category-title.is-long { font-size: .85rem; }
+  .category-info, .category.is-empty .category-info { font-size: .82rem; }
+}
