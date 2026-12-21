@@ -9,3 +9,5 @@
   Cache-Control: no-cache
 /tienda
   Cache-Control: no-cache
+/ventas
+  Cache-Control: no-cache
