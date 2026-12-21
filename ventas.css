@@ -196,3 +196,11 @@ details.v-detalle[open] > summary { background: #1d1d1b; color: #fff; margin-bot
 }
 
 /* Filtros en dos líneas: la segunda empieza en «No se pagaron» */
+
+/* Casillas de arriba más bajas */
+.v-summary .v-box { padding: .5rem .85rem; border-radius: 14px; }
+.v-summary .v-num { font-size: 1.45rem; line-height: 1.15; }
+.v-summary .v-lbl { line-height: 1.2; }
+.v-excel { grid-template-columns: auto 1fr; column-gap: .55rem; align-items: center; }
+.v-excel .v-num { grid-row: span 2; font-size: 1.6rem; }
+.v-excel .v-sub { line-height: 1.15; }
