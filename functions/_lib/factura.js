@@ -128,37 +128,112 @@ export function htmlFactura(f, { completa = true } = {}) {
 <meta name="robots" content="noindex"><title>Factura ${f.numero} · ${esc(TIENDA.marca)}</title>
 <style>body{margin:0;padding:24px 14px;background:#fff}${css}
 .imprimir{display:block;margin:0 auto 18px;font:bold 18px Arial;padding:12px 22px;border-radius:999px;border:2px solid #1d1d1b;background:#ffd60a;cursor:pointer}
+@media (max-width:560px){.fac .cab td,.fac .partes td{display:block;width:auto;text-align:left;padding-left:0;padding-right:0}.fac .partes td+td{margin-top:12px}.fac .totales{width:100%}}
 @media print{.imprimir{display:none}body{padding:0}}</style></head>
 <body><button class="imprimir" onclick="print()">🖨️ Imprimir o guardar en PDF</button>${cuerpo}</body></html>`;
 }
 
+/** El correo que recibe quien compra: bonito y con estilos en línea
+ *  (así se ve bien en Gmail, Outlook, Apple Mail y en el móvil). */
+export function htmlCorreo(f) {
+  const nombre = (f.cliente.nombre || "").split(" ")[0];
+  const d = f.cliente.direccion || {};
+  const AM = "#ffd60a", NE = "#1d1d1b", GR = "#6b6b66", LI = "#e8e6de";
+  const fila = (izq, der, estilo = "") => `<tr><td style="padding:6px 0;color:${GR};font-size:15px;${estilo}">${izq}</td><td align="right" style="padding:6px 0;font-size:15px;white-space:nowrap;${estilo}">${der}</td></tr>`;
+  const lineas = f.lineas.map((l) => `
+      <tr><td style="padding:12px 0;border-bottom:1px solid ${LI};font-size:16px;line-height:1.35">
+          <strong>${l.cantidad} × ${esc(l.nombre)}</strong>
+          ${l.codigo ? `<br><span style="font-size:13px;color:${GR}">Ref. ${esc(l.codigo)}${l.serie ? ` · ${esc(l.serie)}` : ""}${l.cantidad > 1 ? ` · ${eur(l.precio)} cada uno` : ""}</span>` : ""}</td>
+        <td align="right" valign="top" style="padding:12px 0;border-bottom:1px solid ${LI};font-size:16px;white-space:nowrap"><strong>${eur(l.importe)}</strong></td></tr>`).join("");
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:#f3f1ea">
+<div style="display:none;max-height:0;overflow:hidden">Tu pedido nº ${esc(f.pedido)} está pagado. Aquí tienes tu factura.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1ea"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:${NE}">
+
+  <tr><td style="background:${AM};padding:26px 28px;border-bottom:4px solid ${NE}">
+    <div style="font-size:30px;font-weight:bold;letter-spacing:-.5px">Reediciones</div>
+    <div style="font-size:15px;margin-top:2px">Tebeos de los años 40 y 50</div>
+  </td></tr>
+
+  <tr><td style="padding:30px 28px 8px">
+    <div style="font-size:26px;font-weight:bold;line-height:1.25">¡Gracias por tu compra${nombre ? `, ${esc(nombre)}` : ""}!</div>
+    <p style="font-size:17px;line-height:1.5;margin:12px 0 0">Tu pedido está <strong>pagado</strong> y lo estamos preparando con mucho cariño. Te lo enviaremos a la dirección que nos diste.</p>
+  </td></tr>
+
+  <tr><td style="padding:18px 28px 6px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff8d6;border:2px solid ${AM};border-radius:14px">
+      ${[["Pedido", `nº ${esc(f.pedido)}`], ["Factura", `nº ${esc(f.numero)}`], ["Fecha", fechaES(f.fechaCompra)]].map(([k, v], i) => `
+      <tr><td style="padding:${i ? 4 : 14}px 18px ${i === 2 ? 14 : 4}px;font-size:16px;color:${GR}">${k}</td>
+        <td align="right" style="padding:${i ? 4 : 14}px 18px ${i === 2 ? 14 : 4}px;font-size:18px;font-weight:bold;color:${NE}">${v}</td></tr>`).join("")}
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:22px 28px 4px">
+    <div style="font-size:13px;color:${GR};font-weight:bold;letter-spacing:.06em">LO QUE HAS COMPRADO</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${lineas}</table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">
+      ${fila("Tebeos", eur(f.subtotal))}
+      ${f.descuento ? fila("Descuento", `−${eur(f.descuento)}`, "color:#1a7f37") : ""}
+      ${fila("Gastos de envío", eur(f.envio))}
+      ${fila(`Base imponible`, eur(f.base), "font-size:13px")}
+      ${fila(`IVA ${IVA} % (incluido)`, eur(f.iva), "font-size:13px")}
+      <tr><td style="padding:12px 0 4px;border-top:2px solid ${NE};font-size:20px;font-weight:bold">Total pagado</td>
+        <td align="right" style="padding:12px 0 4px;border-top:2px solid ${NE};font-size:22px;font-weight:bold;white-space:nowrap">${eur(f.total)}</td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td align="center" style="padding:24px 28px 6px">
+    <a href="${urlFactura(f)}" style="display:inline-block;background:${NE};color:#ffffff;text-decoration:none;font-size:17px;font-weight:bold;padding:15px 30px;border-radius:999px">🧾 Ver o imprimir la factura</a>
+  </td></tr>
+
+  <tr><td style="padding:26px 28px 4px;font-size:16px;line-height:1.5">
+    <div style="font-size:13px;color:${GR};font-weight:bold;letter-spacing:.06em">LO ENVIAMOS A</div>
+    <strong>${esc(f.cliente.nombre)}</strong><br>${esc(d.calle)}<br>${esc([d.cp, d.ciudad].filter(Boolean).join(" "))}${d.provincia ? ` (${esc(d.provincia)})` : ""}
+  </td></tr>
+
+  <tr><td style="padding:22px 28px 8px;font-size:16px;line-height:1.5">
+    <div style="font-size:13px;color:${GR};font-weight:bold;letter-spacing:.06em">¿ALGUNA PREGUNTA?</div>
+    Responde a este correo, llámanos o escríbenos por WhatsApp:
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:12px"><tr>
+      <td style="padding:0 8px 8px 0"><a href="tel:+34634560137" style="display:inline-block;border:2px solid ${NE};color:${NE};text-decoration:none;font-size:16px;font-weight:bold;padding:11px 20px;border-radius:999px">📞 Llamar</a></td>
+      <td style="padding:0 0 8px 0"><a href="https://wa.me/34634560137" style="display:inline-block;background:#25d366;border:2px solid #25d366;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:11px 20px;border-radius:999px">💬 WhatsApp</a></td>
+    </tr></table>
+    <span style="font-size:14px;color:${GR}">${esc(TIENDA.telefono)} · ${esc(TIENDA.correo)}</span>
+  </td></tr>
+
+  <tr><td style="padding:24px 28px;background:#f8f7f2;border-top:1px solid ${LI};font-size:12px;line-height:1.55;color:${GR}">
+    <strong style="color:${NE}">Datos de la factura</strong><br>
+    Vendedora: ${esc(TIENDA.nombre)} · NIF ${esc(TIENDA.nif)} · ${esc(TIENDA.direccion)}, ${esc(TIENDA.ciudad)}<br>
+    Cliente: ${esc(f.cliente.nombre)} · ${esc(f.cliente.email)}<br>
+    Factura nº ${esc(f.numero)} del ${fechaES(f.fecha)} · Pedido nº ${esc(f.pedido)} · Precios con IVA del ${IVA} % incluido.<br><br>
+    Tienes 14 días desde que lo recibes para devolverlo: <a href="https://reediciones.com/envios" style="color:${GR}">reediciones.com/envios</a>
+  </td></tr>
+
+</table>
+</td></tr></table>
+</body></html>`;
+}
+
 /** Correo de prueba: una factura de ejemplo (sin número real) solo a la tienda. */
-export async function correoPrueba(env) {
-  const f = {
-    numero: "PRUEBA", pedido: "260000", sesion: "prueba", token: "x", prueba: true,
+export function facturaEjemplo() {
+  return {
+    numero: "PRUEBA", pedido: "260000", sesion: "prueba", token: "ejemplo", prueba: true,
     fecha: new Date().toISOString(), fechaCompra: new Date().toISOString(),
     cliente: { nombre: "Cliente de prueba", email: TIENDA.correo, telefono: "", direccion: { calle: "Calle de ejemplo, 1", cp: "08203", ciudad: "Sabadell", provincia: "Barcelona" } },
     lineas: [{ codigo: "AL01-01", serie: "Almanaques", nombre: "Tebeo de ejemplo", cantidad: 1, precio: 8, importe: 8 }],
     subtotal: 8, descuento: 0, envio: 7, ...desglose(15)
   };
-  return enviarFactura(env, f);
+}
+export async function correoPrueba(env) {
+  return enviarFactura(env, facturaEjemplo());
 }
 
 /** Manda la factura por correo (Resend) a quien compró, con copia a la tienda. */
 export async function enviarFactura(env, f) {
   if (!env.RESEND_API_KEY) return { ok: false, error: "Falta conectar el correo (Resend)." };
   if (!f.cliente.email) return { ok: false, error: "Esta compra no tiene correo." };
-  const nombre = (f.cliente.nombre || "").split(" ")[0];
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#1d1d1b;font-size:16px;line-height:1.5;max-width:720px;margin:0 auto">
-    <p>Hola${nombre ? ` ${esc(nombre)}` : ""}:</p>
-    <p>¡Gracias por tu compra! Hemos recibido tu <strong>pedido nº ${esc(f.pedido)}</strong> y el pago está hecho.
-      Te lo enviaremos a la dirección que nos diste.</p>
-    <p>Aquí tienes tu factura. También puedes <a href="${urlFactura(f)}">verla, imprimirla o guardarla en PDF</a>.</p>
-    <p>Si tienes cualquier pregunta, responde a este correo o llámanos al ${esc(TIENDA.telefono)}.</p>
-    <p>Un saludo,<br><strong>${esc(TIENDA.marca)}</strong></p>
-    <hr style="border:0;border-top:1px solid #e3e3de;margin:24px 0">
-    ${htmlFactura(f, { completa: false })}
-  </div>`;
+  const html = htmlCorreo(f);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {

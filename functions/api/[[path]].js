@@ -29,7 +29,7 @@
    ========================================================= */
 
 import { createCheckout, getOrder, webhook, listSales, devolver, puedeDevolver, listaDescuentos, eliminarNoPagada, hacerFactura } from "../_lib/stripe.js";
-import { leerFactura, htmlFactura, correoPrueba } from "../_lib/factura.js";
+import { leerFactura, htmlFactura, correoPrueba, facturaEjemplo } from "../_lib/factura.js";
 import { ponerCodigos, normalizar, faltanCodigos, codigoRepetido } from "../_lib/codigos.js";
 import { backupCatalog, backupMedia } from "../_lib/github.js";
 
@@ -189,7 +189,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === "factura" && method === "GET") {
       const url = new URL(request.url);
       const id = url.searchParams.get("id") || "";
-      const f = /^cs_[A-Za-z0-9_]{5,200}$/.test(id) ? await leerFactura(env, id) : null;
+      const f = id === "prueba" ? facturaEjemplo() : /^cs_[A-Za-z0-9_]{5,200}$/.test(id) ? await leerFactura(env, id) : null;
       const ok = f && (sameText(url.searchParams.get("t") || "", f.token) || await isAdmin(request, env));
       if (!ok) return new Response("Factura no encontrada", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
       return new Response(htmlFactura(f), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
