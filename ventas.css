@@ -136,3 +136,13 @@
 .v-paso-mini { font: inherit; font-size: .95rem; min-height: 40px; padding: .2rem .9rem; border-radius: 999px; border: 1.5px solid #7a7a74; background: #fff; color: #1d1d1b; cursor: pointer; }
 .v-paso-ver { font-weight: 700; color: #1d1d1b; }
 .v-paso-error { margin: 0; color: #9a2b00; font-weight: 700; font-size: .95rem; }
+
+/* «Qué ha comprado»: el total a la vista y el detalle al pulsar */
+.v-total-linea { display: flex; justify-content: space-between; align-items: baseline; margin: .2rem 0 .5rem; font-size: 1.3rem; }
+.v-total-linea strong { font-size: 1.5rem; }
+.v-total-linea.v-devuelto { font-size: 1.05rem; color: #9a2b00; }
+.v-total-linea.v-devuelto strong { font-size: 1.15rem; }
+.v-detalle { margin: .2rem 0 .8rem; }
+.v-detalle summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; font-size: 1.05rem; min-height: 46px; padding: .3rem 1.1rem; border-radius: 999px; border: 2px solid #1d1d1b; background: #fff; }
+.v-detalle summary::-webkit-details-marker { display: none; }
+.v-detalle[open] summary { background: #1d1d1b; color: #fff; margin-bottom: .7rem; }

@@ -175,14 +175,18 @@
         </div>
         <div>
           <h3>Qué ha comprado</h3>
+          <p class="v-total-linea"><span>Total</span><strong>${fmt(v.total)}</strong></p>
+          ${v.devuelto ? `<p class="v-total-linea v-devuelto"><span>Devuelto</span><strong>− ${fmt(v.devuelto)}</strong></p>` : ""}
+          <details class="v-detalle">
+            <summary>🔍 Detalle</summary>
           <ul class="v-items">${v.productos.map((p) => `<li><span><span class="v-qty">${p.cantidad} ×</span> <b>${esc(p.nombre)}</b>${p.codigo || p.serie ? `<small class="v-ref">${[p.codigo ? `Ref. ${esc(p.codigo)}` : "", esc(p.serie || "")].filter(Boolean).join(" · ")}${p.cantidad > 1 && p.precio ? ` · ${fmt(p.precio)} cada uno` : ""}</small>` : ""}</span><strong>${fmt(p.total)}</strong></li>`).join("") || "<li><em>Sin productos</em></li>"}</ul>
           <dl class="v-totals">
             <div><dt>Tebeos</dt><dd>${fmt(v.subtotal)}</dd></div>
             ${v.descuento ? `<div><dt>Descuento</dt><dd>− ${fmt(v.descuento)}</dd></div>` : ""}
             <div><dt>Envío</dt><dd>${fmt(v.envio)}</dd></div>
             <div class="v-total"><dt>Total</dt><dd>${fmt(v.total)}</dd></div>
-            ${v.devuelto ? `<div><dt>Devuelto</dt><dd>− ${fmt(v.devuelto)}</dd></div>` : ""}
           </dl>
+          </details>
           ${v.estado === "sin-pagar" || v.estado === "pendiente" ? `<button type="button" class="btn btn-soft v-delete" data-eliminar="${esc(v.id)}">🗑 Eliminar esta compra no pagada</button>` : ""}
           ${v.estado === "pagado" && v.total - v.devuelto > 0.001 ? `<button type="button" class="btn btn-soft v-refund" data-refund="${esc(v.id)}">↩️ Devolver dinero</button>` : ""}
           ${v.pagoId ? `<p><a class="v-stripe" href="https://dashboard.stripe.com/payments/${esc(v.pagoId)}" target="_blank" rel="noopener">Ver este pago en Stripe ↗</a></p>` : ""}
