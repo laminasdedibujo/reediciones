@@ -181,10 +181,8 @@
           ${v.devuelto ? `<p class="v-total-linea v-devuelto"><span>Devuelto</span><strong>− ${fmt(v.devuelto)}</strong></p>` : ""}
           <div class="v-det-fila">
             <button type="button" class="v-det-btn" data-ver-detalle aria-expanded="false">🔍 Detalle</button>
-            <span class="v-det-pila">
-              <button type="button" class="v-det-btn v-det-excel v-det-mini" data-excel-venta="${esc(v.id)}">📊 Pedido a Excel</button>
-              <button type="button" class="v-det-btn v-det-mail v-det-mini" data-mail-venta="${esc(v.id)}">✉️ Enviar por mail</button>
-            </span>
+            <button type="button" class="v-det-btn v-det-excel v-det-mini" data-excel-venta="${esc(v.id)}">📊 Pedido a Excel</button>
+            <button type="button" class="v-det-btn v-det-mail v-det-mini" data-mail-venta="${esc(v.id)}">✉️ Enviar por mail</button>
           </div>
           <div class="v-detalle" hidden>
           <ul class="v-items">${v.productos.map((p) => `<li><span><span class="v-qty">${p.cantidad} ×</span> <b>${esc(p.nombre)}</b>${p.codigo || p.serie ? `<small class="v-ref">${[p.codigo ? `Ref. ${esc(p.codigo)}` : "", esc(p.serie || "")].filter(Boolean).join(" · ")}${p.cantidad > 1 && p.precio ? ` · ${fmt(p.precio)} cada uno` : ""}</small>` : ""}</span><strong>${fmt(p.total)}</strong></li>`).join("") || "<li><em>Sin productos</em></li>"}</ul>
@@ -196,8 +194,10 @@
           </dl>
           </div>
           ${v.estado === "sin-pagar" || v.estado === "pendiente" ? `<button type="button" class="btn btn-soft v-delete" data-eliminar="${esc(v.id)}">🗑 Eliminar esta compra no pagada</button>` : ""}
-          ${v.estado === "pagado" && v.total - v.devuelto > 0.001 ? `<button type="button" class="btn btn-soft v-refund" data-refund="${esc(v.id)}">↩️ Devolver dinero</button>` : ""}
-          ${v.pagoId ? `<p><a class="v-stripe" href="https://dashboard.stripe.com/payments/${esc(v.pagoId)}" target="_blank" rel="noopener">Ver este pago en Stripe ↗</a></p>` : ""}
+          <div class="v-pago-fila">
+            ${v.estado === "pagado" && v.total - v.devuelto > 0.001 ? `<button type="button" class="btn btn-soft v-refund" data-refund="${esc(v.id)}">↩️ Devolver dinero</button>` : ""}
+            ${v.pagoId ? `<a class="v-stripe" href="https://dashboard.stripe.com/payments/${esc(v.pagoId)}" target="_blank" rel="noopener">Ver este pago en Stripe ↗</a>` : ""}
+          </div>
         </div>
       </div>
     </article>`;

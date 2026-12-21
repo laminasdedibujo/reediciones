@@ -39,7 +39,7 @@
 .v-pill.off { background: #eee; color: #555; }
 .v-ship { min-height: 48px; }
 
-.v-grid { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 1.2rem; }
+.v-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.5fr); gap: .8rem; }
 .v-grid h3 { font-size: .95rem; text-transform: uppercase; letter-spacing: .04em; color: #6b6b65; margin: 0 0 .4rem; }
 .v-grid p { margin: .2rem 0; font-size: 1.05rem; word-break: break-word; }
 .v-big { font-size: 1.25rem !important; font-weight: 800; }
@@ -152,9 +152,12 @@ details.v-detalle > summary::-webkit-details-marker { display: none; }
 details.v-detalle[open] > summary { background: #1d1d1b; color: #fff; margin-bottom: .7rem; }
 .v-det-excel { background: #1f7a3d; border-color: #1f7a3d; color: #fff; }
 .v-det-excel:hover { background: #17602f; }
-/* «Pedido a Excel» y «Enviar por mail»: uno encima del otro, más estrechos */
-.v-det-pila { display: inline-flex; flex-direction: column; gap: .3rem; }
-.v-det-mini { min-height: 36px; font-size: .92rem; padding: .2rem .85rem; justify-content: center; }
+/* «Devolver dinero» y «Ver este pago en Stripe» en la misma línea */
+.v-pago-fila { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .6rem; }
+.v-pago-fila:empty { display: none; }
+.v-pago-fila .v-refund { margin-top: 0; }
+/* «Pedido a Excel» y «Enviar por mail», en la misma línea que «Detalle» */
+.v-det-mini { min-height: 46px; font-size: .92rem; padding: .2rem .85rem; justify-content: center; }
 .v-det-mail { background: #1d4f91; border-color: #1d4f91; color: #fff; }
 .v-det-mail:hover { background: #163d70; }
 .v-det-mini:disabled { opacity: .7; cursor: wait; }
