@@ -484,7 +484,7 @@ function renderCart() {
       <div><dt>Envío</dt><dd>${fmt(ship)}</dd></div>
       <div class="grand"><dt>Total</dt><dd>${fmt(sub + ship)}</dd></div>
     </dl>
-    <p class="tax-note">IVA incluido</p>
+    <p class="tax-note">IVA incluido · Al pagar aceptas las <a href="/condiciones" target="_blank" rel="noopener">condiciones de venta</a></p>
     <button type="button" class="btn btn-buy btn-lg btn-block" id="goCheckout">Finalizar compra →</button>
     <button type="button" class="btn btn-soft btn-block" data-close>Seguir comprando</button>`;
 }
