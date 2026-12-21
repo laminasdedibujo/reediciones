@@ -285,6 +285,12 @@
     const n = (x) => ({ v: Math.round((x || 0) * 100) / 100 });
     const T = (t) => ({ t, h: true });   // texto en negrita con fondo amarillo
     const L = (t) => ({ t, b: true });   // texto en negrita
+    // por cada tebeo: importe sin descuento, descuento y lo que queda
+    const lineas = v.productos.map((p) => {
+      const bruto = Math.round((p.precio || 0) * p.cantidad * 100) / 100 || p.total;
+      return { p, x: prod(p), bruto, dto: Math.max(0, Math.round((bruto - p.total) * 100) / 100) };
+    });
+    const suma = (f) => lineas.reduce((t, l) => t + f(l), 0);
     const dirCompleta = [d.calle, [d.cp, d.ciudad].filter(Boolean).join(" ") + (d.provincia ? ` (${d.provincia})` : "")].filter((x) => x && x.trim()).join(", ");
     const filas = [
       [L("Fecha de compra"), fh(v.fecha), L("Nº pedido"), v.numero ?? "", L("Nº factura"), v.factura?.numero ?? ""],
@@ -292,15 +298,14 @@
       [L("Email"), v.email || ""],
       [L("Dirección"), dirCompleta],
       [],
-      [T("Cantidad"), T("Nombre"), T("Colección"), T("Apartado"), T("Referencia"), T("Precio unidad"), T("Precio total")],
-      ...v.productos.map((p) => { const x = prod(p); return [p.cantidad, p.nombre, x.series || "", apartado(x, p), p.codigo || x.codigo || "", n(p.precio), n(p.total)]; }),
+      [T("Cantidad"), T("Nombre"), T("Colección"), T("Apartado"), T("Referencia"), T("Precio unidad"), T("Importe"), T("Descuento"), T("Importe con descuento")],
+      ...lineas.map(({ p, x, bruto, dto }) => [p.cantidad, p.nombre, x.series || "", apartado(x, p), p.codigo || x.codigo || "", n(p.precio), n(bruto), n(dto), n(p.total)]),
       [],
-      ["", "", "", "", "", L("Suma de los tebeos"), n(v.subtotal)],
-      ...(v.descuento ? [["", "", "", "", "", L("Descuento"), n(-v.descuento)]] : []),
-      ["", "", "", "", "", L("Envío"), n(v.envio)],
-      ["", "", "", "", "", L("TOTAL"), n(v.total)]
+      ["", "", "", "", "", L("Suma de los tebeos"), n(suma((l) => l.bruto)), n(suma((l) => l.dto)), n(suma((l) => l.p.total))],
+      ["", "", "", "", "", "", "", L("Envío"), n(v.envio)],
+      ["", "", "", "", "", "", "", L("TOTAL"), n(v.total)]
     ];
-    const blob = window.crearExcel("Pedido", null, filas, [17, 40, 22, 28, 13, 19, 13]);
+    const blob = window.crearExcel("Pedido", null, filas, [17, 40, 22, 28, 13, 19, 13, 13, 22]);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `pedido-${v.numero || "sin-numero"}-reediciones.xlsx`;
