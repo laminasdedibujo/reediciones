@@ -297,7 +297,7 @@ function renderCategories() {
       </div>`).join("");
 }
 // Cuadrados que aún no tienen sección (para completar 8). Cuando se cree la sección, se quita su nombre de aquí.
-const PLACEHOLDER_TILES = ["Sin nombre 4"];
+const PLACEHOLDER_TILES = ["Otras aventuras"];
 
 // ---------- Tira de portadas en movimiento ----------
 function renderStrip() {
