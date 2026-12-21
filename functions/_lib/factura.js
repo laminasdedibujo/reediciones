@@ -132,6 +132,18 @@ export function htmlFactura(f, { completa = true } = {}) {
 <body><button class="imprimir" onclick="print()">🖨️ Imprimir o guardar en PDF</button>${cuerpo}</body></html>`;
 }
 
+/** Correo de prueba: una factura de ejemplo (sin número real) solo a la tienda. */
+export async function correoPrueba(env) {
+  const f = {
+    numero: "PRUEBA", pedido: "260000", sesion: "prueba", token: "x", prueba: true,
+    fecha: new Date().toISOString(), fechaCompra: new Date().toISOString(),
+    cliente: { nombre: "Cliente de prueba", email: TIENDA.correo, telefono: "", direccion: { calle: "Calle de ejemplo, 1", cp: "08203", ciudad: "Sabadell", provincia: "Barcelona" } },
+    lineas: [{ codigo: "AL01-01", serie: "Almanaques", nombre: "Tebeo de ejemplo", cantidad: 1, precio: 8, importe: 8 }],
+    subtotal: 8, descuento: 0, envio: 7, ...desglose(15)
+  };
+  return enviarFactura(env, f);
+}
+
 /** Manda la factura por correo (Resend) a quien compró, con copia a la tienda. */
 export async function enviarFactura(env, f) {
   if (!env.RESEND_API_KEY) return { ok: false, error: "Falta conectar el correo (Resend)." };
@@ -152,12 +164,12 @@ export async function enviarFactura(env, f) {
     headers: {
       authorization: `Bearer ${env.RESEND_API_KEY}`,
       "content-type": "application/json",
-      "idempotency-key": `factura-${f.numero}-${f.reenvios || 0}`
+      "idempotency-key": f.prueba ? `prueba-${Date.now()}` : `factura-${f.numero}-${f.reenvios || 0}`
     },
     body: JSON.stringify({
       from: env.CORREO_DESDE || `${TIENDA.marca} <pedidos@reediciones.com>`,
       to: [f.cliente.email],
-      bcc: [TIENDA.correo],
+      ...(f.prueba ? {} : { bcc: [TIENDA.correo] }),
       reply_to: TIENDA.correo,
       subject: `Tu pedido nº ${f.pedido} · Factura ${f.numero} · ${TIENDA.marca}`,
       html
@@ -165,6 +177,7 @@ export async function enviarFactura(env, f) {
   });
   const out = await res.json().catch(() => ({}));
   if (!res.ok) return { ok: false, error: out.message || `El correo no ha salido (error ${res.status}).` };
+  if (f.prueba) return { ok: true, id: out.id };
   f.enviada = new Date().toISOString();
   f.reenvios = (f.reenvios || 0) + 1;
   delete f.error;

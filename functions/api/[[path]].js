@@ -29,7 +29,7 @@
    ========================================================= */
 
 import { createCheckout, getOrder, webhook, listSales, devolver, puedeDevolver, listaDescuentos, eliminarNoPagada, hacerFactura } from "../_lib/stripe.js";
-import { leerFactura, htmlFactura } from "../_lib/factura.js";
+import { leerFactura, htmlFactura, correoPrueba } from "../_lib/factura.js";
 import { ponerCodigos, normalizar, faltanCodigos, codigoRepetido } from "../_lib/codigos.js";
 import { backupCatalog, backupMedia } from "../_lib/github.js";
 
@@ -257,6 +257,12 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const { id } = await request.json().catch(() => ({}));
       const { status, ...body } = await eliminarNoPagada(env, id);
       return json(body, status);
+    }
+
+    // correo de prueba: una factura de ejemplo, solo al correo de la tienda
+    if (path === "correo-prueba" && method === "POST") {
+      const r = await correoPrueba(env);
+      return json(r, r.ok ? 200 : 502);
     }
 
     // hacer (si falta) y enviar o reenviar la factura de una venta pagada
