@@ -280,7 +280,11 @@
     if (!v) return;
     const cat = await cargarCatalogo();
     const prod = (p) => cat.products.find((x) => x.codigo && x.codigo === p.codigo) || cat.products.find((x) => x.title === p.nombre) || {};
-    const apartado = (x, p) => cat.sections.find((s) => s.id === x.section)?.title || p.serie || "";
+    const seccion = (x) => cat.sections.find((s) => s.id === x.section) || {};
+    // Colección: el nombre del cuadrado de la página de inicio (los infantiles van todos en «Tebeos infantiles»)
+    const coleccion = (x, p) => { const s = seccion(x); return s.group === "originales" ? ((cat.groups || []).find((g) => g.id === "originales")?.title || "Tebeos infantiles") : (s.title || p.serie || ""); };
+    // Apartado: el texto azul que sale encima del título en la tienda
+    const apartado = (x) => x.series ? `Colección «${x.series}»` : x.section === "almanaques" && x.year ? `Almanaque · ${x.year}` : [seccion(x).title, x.year].filter(Boolean).join(" · ");
     const d = v.direccion || {};
     const n = (x) => ({ v: Math.round((x || 0) * 100) / 100 });
     const T = (t) => ({ t, h: true });   // texto en negrita con fondo amarillo
@@ -303,14 +307,14 @@
       ["", R("Email"), v.email || "", R("Teléfono"), String(v.telefono || "")],
       ["", R("Dirección"), dirCompleta],
       [],
-      [T("Cantidad"), T("Referencia"), T("Nombre"), T("Colección"), T("Precio unidad"), T("Importe"), T("Código de descuento"), T("Importe con descuento")],
-      ...lineas.map(({ p, x, bruto, dto }) => [p.cantidad, p.codigo || x.codigo || "", p.nombre, apartado(x, p), n(p.precio), n(bruto), codigoDto, n(p.total)]),
+      [T("Cantidad"), T("Referencia"), T("Colección"), T("Apartado"), T("Nombre"), T("Precio unidad"), T("Importe"), T("Código de descuento"), T("Importe con descuento")],
+      ...lineas.map(({ p, x, bruto, dto }) => [p.cantidad, p.codigo || x.codigo || "", coleccion(x, p), apartado(x), p.nombre, n(p.precio), n(bruto), codigoDto, n(p.total)]),
       [],
-      ["", "", "", "", L("Suma de los tebeos"), n(suma((l) => l.bruto)), codigoDto, n(suma((l) => l.p.total))],
-      ["", "", "", "", "", "", L("Envío"), n(v.envio)],
-      ["", "", "", "", "", "", L("TOTAL"), n(v.total)]
+      ["", "", "", "", "", L("Suma de los tebeos"), n(suma((l) => l.bruto)), codigoDto, n(suma((l) => l.p.total))],
+      ["", "", "", "", "", "", "", L("Envío"), n(v.envio)],
+      ["", "", "", "", "", "", "", L("TOTAL"), n(v.total)]
     ];
-    const blob = window.crearExcel("Pedido", null, filas, [10, 18, 40, 30, 19, 13, 22, 22]);
+    const blob = window.crearExcel("Pedido", null, filas, [10, 18, 40, 34, 40, 19, 13, 22, 22]);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `pedido-${v.numero || "sin-numero"}-reediciones.xlsx`;
