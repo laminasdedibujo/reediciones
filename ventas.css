@@ -174,3 +174,6 @@
   .ex-box h2 { font-size: 1.5rem; }
   .ex-box p { font-size: 1.05rem; }
 }
+
+/* Filtros en dos líneas: la segunda empieza en «No se pagaron» */
+.v-salto { flex-basis: 100%; height: 0; }
