@@ -179,8 +179,11 @@
           <h3>Qué ha comprado</h3>
           <p class="v-total-linea"><span>Total</span><strong>${fmt(v.total)}</strong></p>
           ${v.devuelto ? `<p class="v-total-linea v-devuelto"><span>Devuelto</span><strong>− ${fmt(v.devuelto)}</strong></p>` : ""}
-          <details class="v-detalle">
-            <summary>🔍 Detalle</summary>
+          <div class="v-det-fila">
+            <button type="button" class="v-det-btn" data-ver-detalle aria-expanded="false">🔍 Detalle</button>
+            <button type="button" class="v-det-btn v-det-excel" data-excel-venta="${esc(v.id)}">📊 Enviar a Excel</button>
+          </div>
+          <div class="v-detalle" hidden>
           <ul class="v-items">${v.productos.map((p) => `<li><span><span class="v-qty">${p.cantidad} ×</span> <b>${esc(p.nombre)}</b>${p.codigo || p.serie ? `<small class="v-ref">${[p.codigo ? `Ref. ${esc(p.codigo)}` : "", esc(p.serie || "")].filter(Boolean).join(" · ")}${p.cantidad > 1 && p.precio ? ` · ${fmt(p.precio)} cada uno` : ""}</small>` : ""}</span><strong>${fmt(p.total)}</strong></li>`).join("") || "<li><em>Sin productos</em></li>"}</ul>
           <dl class="v-totals">
             <div><dt>Tebeos</dt><dd>${fmt(v.subtotal)}</dd></div>
@@ -188,7 +191,7 @@
             <div><dt>Envío</dt><dd>${fmt(v.envio)}</dd></div>
             <div class="v-total"><dt>Total</dt><dd>${fmt(v.total)}</dd></div>
           </dl>
-          </details>
+          </div>
           ${v.estado === "sin-pagar" || v.estado === "pendiente" ? `<button type="button" class="btn btn-soft v-delete" data-eliminar="${esc(v.id)}">🗑 Eliminar esta compra no pagada</button>` : ""}
           ${v.estado === "pagado" && v.total - v.devuelto > 0.001 ? `<button type="button" class="btn btn-soft v-refund" data-refund="${esc(v.id)}">↩️ Devolver dinero</button>` : ""}
           ${v.pagoId ? `<p><a class="v-stripe" href="https://dashboard.stripe.com/payments/${esc(v.pagoId)}" target="_blank" rel="noopener">Ver este pago en Stripe ↗</a></p>` : ""}
@@ -252,6 +255,64 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     $("#exTexto").innerHTML = `Con <strong>${lista.length} ${lista.length === 1 ? "venta pagada" : "ventas pagadas"}</strong> (${esc(textoPeriodo().replace("Mostrando: ", ""))}).<span class="ex-pc"><br>Archivo: <strong>${esc(a.download)}</strong></span>`;
+    $("#excelDialog").showModal();
+  });
+  // ---------- Excel de una sola compra: datos del cliente, una línea en blanco y los tebeos ----------
+  let catalogo = null;
+  const cargarCatalogo = async () => {
+    if (catalogo) return catalogo;
+    try { const r = await fetch("/api/catalog", { cache: "no-store" }); const c = await r.json(); if (c && c.products) catalogo = c; } catch {}
+    return catalogo || { products: [], sections: [] };
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ver-detalle]");
+    if (!b) return;
+    const caja = b.closest("div").nextElementSibling;
+    const abrir = caja.hidden;
+    caja.hidden = !abrir;
+    b.setAttribute("aria-expanded", String(abrir));
+    b.classList.toggle("is-open", abrir);
+  });
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-excel-venta]");
+    if (!b) return;
+    const v = ventas.find((x) => x.id === b.dataset.excelVenta);
+    if (!v) return;
+    const cat = await cargarCatalogo();
+    const prod = (p) => cat.products.find((x) => x.codigo && x.codigo === p.codigo) || cat.products.find((x) => x.title === p.nombre) || {};
+    const apartado = (x, p) => cat.sections.find((s) => s.id === x.section)?.title || p.serie || "";
+    const d = v.direccion || {};
+    const n = (x) => ({ v: Math.round((x || 0) * 100) / 100 });
+    const T = (t) => ({ t, h: true });   // texto en negrita con fondo amarillo
+    const L = (t) => ({ t, b: true });   // texto en negrita
+    const filas = [
+      [L("Nº pedido"), v.numero ?? ""],
+      [L("Fecha del pedido"), fh(v.fecha)],
+      [L("Fecha del pago"), v.estado === "pagado" || v.estado === "devuelto" ? fh(v.fechaPago || v.fecha) : "Sin pagar"],
+      [L("Nº factura"), v.factura?.numero ?? ""],
+      [L("Cliente"), v.nombre || ""],
+      [L("Teléfono"), v.telefono || ""],
+      [L("Correo"), v.email || ""],
+      [L("Dirección"), d.calle || ""],
+      [L("Código postal"), d.cp || ""],
+      [L("Ciudad"), d.ciudad || ""],
+      [L("Provincia"), d.provincia || ""],
+      [],
+      [T("Cantidad"), T("Título"), T("Colección o serie"), T("Apartado"), T("Referencia"), T("Precio"), T("Importe")],
+      ...v.productos.map((p) => { const x = prod(p); return [p.cantidad, p.nombre, x.series || "", apartado(x, p), p.codigo || x.codigo || "", n(p.precio), n(p.total)]; }),
+      [],
+      ["", "", "", "", "", L("Tebeos"), n(v.subtotal)],
+      ...(v.descuento ? [["", "", "", "", "", L("Descuento"), n(-v.descuento)]] : []),
+      ["", "", "", "", "", L("Envío"), n(v.envio)],
+      ["", "", "", "", "", L("TOTAL"), n(v.total)]
+    ];
+    const blob = window.crearExcel("Pedido", null, filas, [18, 40, 22, 26, 13, 12, 12]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `pedido-${v.numero || "sin-numero"}-reediciones.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $("#exTexto").innerHTML = `Con la compra <strong>${v.numero ? "nº " + esc(String(v.numero)) : "sin número"}</strong> de <strong>${esc(v.nombre || "sin nombre")}</strong>.<span class="ex-pc"><br>Archivo: <strong>${esc(a.download)}</strong></span>`;
     $("#excelDialog").showModal();
   });
   $("#exOk").addEventListener("click", () => $("#excelDialog").close());

@@ -142,10 +142,12 @@
 .v-total-linea strong { font-size: 1.5rem; }
 .v-total-linea.v-devuelto { font-size: 1.05rem; color: #9a2b00; }
 .v-total-linea.v-devuelto strong { font-size: 1.15rem; }
-.v-detalle { margin: .2rem 0 .8rem; }
-.v-detalle summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; font-size: 1.05rem; min-height: 46px; padding: .3rem 1.1rem; border-radius: 999px; border: 2px solid #1d1d1b; background: #fff; }
-.v-detalle summary::-webkit-details-marker { display: none; }
-.v-detalle[open] summary { background: #1d1d1b; color: #fff; margin-bottom: .7rem; }
+.v-detalle { margin: 0 0 .8rem; }
+.v-det-fila { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .7rem; }
+.v-det-btn { font: inherit; color: #1d1d1b; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; font-size: 1.05rem; min-height: 46px; padding: .3rem 1.1rem; border-radius: 999px; border: 2px solid #1d1d1b; background: #fff; }
+.v-det-btn.is-open { background: #1d1d1b; color: #fff; }
+.v-det-excel { background: #1f7a3d; border-color: #1f7a3d; color: #fff; }
+.v-det-excel:hover { background: #17602f; }
 
 /* Las 4 casillas un poco más estrechas y, a la derecha, «Generar Excel» */
 .v-summary { grid-template-columns: repeat(4, 1fr) 1.1fr; gap: .6rem; }
