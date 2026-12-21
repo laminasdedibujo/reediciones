@@ -279,7 +279,7 @@ function estadoDe(s) {
   return "pendiente";   // abierta (está pagando ahora) o pago en camino
 }
 
-export function ventaDe(s, enviado = false, numero = null, codigoDeId = {}) {
+export function ventaDe(s, enviado = false, numero = null, codigoDeId = {}, codigosPromo = {}) {
   const refs = (s.metadata?.refs || "").split(",").map((r) => normalizar(r));
   const ids = (s.metadata?.carrito || "").split(",").map((x) => x.split(":")[0]);
   const cd = s.customer_details || {};
@@ -313,6 +313,8 @@ export function ventaDe(s, enviado = false, numero = null, codigoDeId = {}) {
     descuento: (td.amount_discount || 0) / 100,
     envio: (td.amount_shipping || 0) / 100,
     total: (s.amount_total || 0) / 100,
+    // código de descuento que escribió el cliente (QQ30…), si puso alguno
+    cupon: (s.discounts || []).map((d) => codigosPromo[typeof d.promotion_code === "string" ? d.promotion_code : d.promotion_code?.id] || d.promotion_code?.code || "").filter(Boolean).join(", "),
     devuelto: (s.payment_intent?.latest_charge?.amount_refunded || 0) / 100,
     pagoId: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id || "",
     enviado
@@ -340,9 +342,17 @@ export async function listSales(env, maxSessions = 300) {
   // las compras que no se pagaron y se han eliminado desde el panel no se enseñan
   const ocultas = await Promise.all(sessions.map((s) => env.DATA ? env.DATA.get(`oculto:${s.id}`) : null));
   const facturas = await Promise.all(sessions.map((s) => s.payment_status === "paid" ? leerFactura(env, s.id) : null));
+  // nombres de los códigos de descuento (QQ30, FOR40…), solo si alguna compra lleva uno
+  const codigosPromo = {};
+  if (sessions.some((s) => (s.discounts || []).length)) {
+    try {
+      const pc = await stripe(env, "GET", "promotion_codes?limit=100");
+      for (const c of pc.data || []) codigosPromo[c.id] = c.code;
+    } catch {}
+  }
   return { status: 200, ventas: sessions.map((s, i) => {
     if (ocultas[i]) return null;
-    const v = ventaDe(s, marks[i] || false, numeros.get(s.id) ?? null, codigoDeId);
+    const v = ventaDe(s, marks[i] || false, numeros.get(s.id) ?? null, codigoDeId, codigosPromo);
     const f = facturas[i];
     if (f) v.factura = { numero: f.numero, url: urlFactura(f), enviada: f.enviada, error: f.error || "" };
     return v;
