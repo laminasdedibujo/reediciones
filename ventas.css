@@ -122,3 +122,17 @@
 .v-factura p { margin: 0 0 .5rem; }
 .v-factura .v-ok { color: #1a7f37; font-weight: 700; }
 .v-factura .v-warn, .v-warn { color: #9a4b00; font-weight: 700; }
+
+/* Cuadro de cada pedido pagado: factura y paquete (amarillo = falta, verde = hecho) */
+.v-pasos { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: .2rem 0 1rem; }
+@media (max-width: 560px) { .v-pasos { grid-template-columns: 1fr; } }
+.v-paso { border-radius: 16px; padding: .8rem .9rem; border: 3px solid; display: flex; flex-direction: column; gap: .45rem; align-items: flex-start; }
+.v-paso.is-falta { background: #fff6c2; border-color: #f2c200; }
+.v-paso.is-hecho { background: #d9f7df; border-color: #2fb24c; }
+.v-paso-tit { margin: 0; font-size: 1.15rem; font-weight: 800; }
+.v-paso-fecha { margin: 0; font-size: 1.05rem; font-weight: 700; color: #136c2a; line-height: 1.35; }
+.v-paso-btn { font: inherit; font-weight: 800; font-size: 1.1rem; min-height: 54px; width: 100%; padding: .5rem 1rem; border-radius: 999px; border: 2px solid #1d1d1b; background: #ffd60a; color: #1d1d1b; cursor: pointer; }
+.v-paso-btn:disabled, .v-paso-mini:disabled { opacity: .6; cursor: wait; }
+.v-paso-mini { font: inherit; font-size: .95rem; min-height: 40px; padding: .2rem .9rem; border-radius: 999px; border: 1.5px solid #7a7a74; background: #fff; color: #1d1d1b; cursor: pointer; }
+.v-paso-ver { font-weight: 700; color: #1d1d1b; }
+.v-paso-error { margin: 0; color: #9a2b00; font-weight: 700; font-size: .95rem; }

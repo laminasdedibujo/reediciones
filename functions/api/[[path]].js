@@ -22,7 +22,7 @@
    Pago con Stripe (ver functions/_lib/stripe.js):
    POST /api/checkout        → { items: {id: cantidad} } → { url } de la página de pago
    GET  /api/order?id=cs_…   → datos del pedido pagado, para dar las gracias
-   POST /api/stripe-webhook  → aviso de Stripe al pagar: descuenta el stock y hace y envía la factura
+   POST /api/stripe-webhook  → aviso de Stripe al pagar: descuenta el stock y hace la factura
    GET  /api/factura?id=cs_…&t=… → la factura (HTML para ver, imprimir o guardar en PDF)
    POST /api/factura-enviar  → { id } hace y envía (o reenvía) la factura   (requiere sesión)
    Correo: secreto RESEND_API_KEY (ver functions/_lib/factura.js)
@@ -311,9 +311,10 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === "enviado" && method === "POST") {
       const { id, enviado } = await request.json().catch(() => ({}));
       if (!/^cs_[A-Za-z0-9_]{5,200}$/.test(String(id || ""))) return json({ error: "Venta no válida" }, 400);
-      if (enviado) await env.DATA.put(`enviado:${id}`, new Date().toISOString());
+      const fecha = enviado ? new Date().toISOString() : false;
+      if (fecha) await env.DATA.put(`enviado:${id}`, fecha);
       else await env.DATA.delete(`enviado:${id}`);
-      return json({ ok: true });
+      return json({ ok: true, enviado: fecha });
     }
 
     if (path === "upload-url" && method === "POST") {

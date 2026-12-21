@@ -7,8 +7,8 @@
    - IVA del 4 % (libros y tebeos), ya incluido en los precios: la factura
      lo enseña separado (base + IVA = total). El envío va al mismo 4 %.
    - Se envía por correo con Resend a quien compró, con copia a la tienda.
-     Necesita en Cloudflare el secreto RESEND_API_KEY. Mientras no esté,
-     la factura se hace igual y se puede ver y reenviar desde /ventas.
+     Se hace sola al pagar; se envía al pulsar «Enviar factura» en /ventas.
+     Necesita en Cloudflare el secreto RESEND_API_KEY.
 
    Se guarda en DATA:
    «facturas:ultimo»     → el último número de factura dado (empieza en 100)

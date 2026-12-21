@@ -263,8 +263,8 @@ export async function webhook(request, env) {
     await env.DATA.put("catalog", JSON.stringify(catalog));
   }
 
-  // factura y correo a quien ha comprado (si falla, se reenvía desde /ventas)
-  try { await hacerFactura(env, s.id, { enviar: true }); } catch (e) { console.log("factura", e?.message); }
+  // la factura se hace ya; se envía al cliente desde /ventas con «Enviar factura»
+  try { await hacerFactura(env, s.id, { enviar: false }); } catch (e) { console.log("factura", e?.message); }
   return { status: 200, ok: true };
 }
 
@@ -341,7 +341,7 @@ export async function listSales(env, maxSessions = 300) {
   const facturas = await Promise.all(sessions.map((s) => s.payment_status === "paid" ? leerFactura(env, s.id) : null));
   return { status: 200, ventas: sessions.map((s, i) => {
     if (ocultas[i]) return null;
-    const v = ventaDe(s, Boolean(marks[i]), numeros.get(s.id) ?? null, codigoDeId);
+    const v = ventaDe(s, marks[i] || false, numeros.get(s.id) ?? null, codigoDeId);
     const f = facturas[i];
     if (f) v.factura = { numero: f.numero, url: urlFactura(f), enviada: f.enviada, error: f.error || "" };
     return v;

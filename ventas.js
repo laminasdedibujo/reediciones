@@ -22,6 +22,34 @@
   let filtro = "todas";
   let periodo = "total";    // total · semana · mes · meses · anos
 
+  // ---------- Cuadro de cada pedido pagado: factura y paquete ----------
+  // Cada paso es amarillo mientras falta y se pone verde, con la fecha, al hacerlo.
+  const cuando = (iso) => new Date(iso).toLocaleString("es-ES", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  function cuadroPasos(v) {
+    const f = v.factura;
+    const facHecha = Boolean(f?.enviada);
+    const paq = v.enviado && v.enviado !== true ? v.enviado : null;
+    return `
+      <div class="v-pasos">
+        <div class="v-paso ${facHecha ? "is-hecho" : "is-falta"}">
+          <p class="v-paso-tit">🧾 Factura ${f ? `nº <strong>${f.numero}</strong>` : "<em>(sin hacer)</em>"}</p>
+          ${facHecha
+            ? `<p class="v-paso-fecha">✓ Enviada al cliente<br>el ${esc(cuando(f.enviada))}</p>
+               <button type="button" class="v-paso-mini" data-factura="${esc(v.id)}">Volver a enviar</button>`
+            : `<button type="button" class="v-paso-btn" data-factura="${esc(v.id)}">📧 Enviar factura</button>
+               ${f?.error ? `<p class="v-paso-error">No ha salido: ${esc(f.error)}</p>` : ""}`}
+          ${f ? `<a class="v-paso-ver" href="${esc(f.url)}" target="_blank" rel="noopener">Ver la factura ↗</a>` : ""}
+        </div>
+        <div class="v-paso ${v.enviado ? "is-hecho" : "is-falta"}">
+          <p class="v-paso-tit">📦 Paquete</p>
+          ${v.enviado
+            ? `<p class="v-paso-fecha">✓ Paquete enviado${paq ? `<br>el ${esc(cuando(paq))}` : ""}</p>
+               <button type="button" class="v-paso-mini" data-ship="${esc(v.id)}">Desmarcar</button>`
+            : `<button type="button" class="v-paso-btn" data-ship="${esc(v.id)}">📦 Paquete enviado</button>`}
+        </div>
+      </div>`;
+  }
+
   // ---------- Periodo: total, última semana, último mes, un mes o un año ----------
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   function rellenarPeriodos() {
@@ -127,9 +155,8 @@
         ${v.numero ? `<span class="v-num-pedido">Pedido nº ${v.numero}</span>` : ""}
         <p class="v-date">${esc(fecha(v.fecha))}</p>
         <span class="v-pill ${e.cls}">${e.txt}</span>
-        ${v.estado === "pagado" ? `<button type="button" class="btn ${v.enviado ? "btn-soft" : "btn-buy"} v-ship" data-ship="${esc(v.id)}" aria-pressed="${v.enviado}">
-          ${v.enviado ? "✓ Ya enviado (pulsa para desmarcar)" : "📦 Marcar como enviado"}</button>` : ""}
       </header>
+      ${v.estado === "pagado" || v.factura ? cuadroPasos(v) : ""}
 
       ${(v.avisos || []).filter((a) => !a.resuelta).map((a) => `<p class="v-alert v-alert-dev">↩️ El cliente va a devolver: <strong>${esc(a.que)}</strong>${a.motivo ? ` · Motivo: «${esc(a.motivo)}»` : ""}</p>`).join("")}
       <div class="v-grid">
@@ -156,11 +183,6 @@
             <div class="v-total"><dt>Total</dt><dd>${fmt(v.total)}</dd></div>
             ${v.devuelto ? `<div><dt>Devuelto</dt><dd>− ${fmt(v.devuelto)}</dd></div>` : ""}
           </dl>
-          ${v.estado === "pagado" || v.factura ? `<div class="v-factura">
-            ${v.factura ? `<p>🧾 <strong>Factura nº ${v.factura.numero}</strong> · <a href="${esc(v.factura.url)}" target="_blank" rel="noopener">Ver la factura ↗</a><br>
-              ${v.factura.enviada ? `<span class="v-ok">✓ Enviada por correo el ${new Date(v.factura.enviada).toLocaleDateString("es-ES")}</span>` : `<span class="v-warn">⚠️ Todavía no se ha enviado por correo${v.factura.error ? ` (${esc(v.factura.error)})` : ""}</span>`}</p>` : `<p class="v-warn">⚠️ Esta compra todavía no tiene factura.</p>`}
-            <button type="button" class="btn btn-soft" data-factura="${esc(v.id)}">${v.factura ? (v.factura.enviada ? "📧 Volver a enviar la factura" : "📧 Enviar la factura") : "🧾 Hacer y enviar la factura"}</button>
-          </div>` : ""}
           ${v.estado === "sin-pagar" || v.estado === "pendiente" ? `<button type="button" class="btn btn-soft v-delete" data-eliminar="${esc(v.id)}">🗑 Eliminar esta compra no pagada</button>` : ""}
           ${v.estado === "pagado" && v.total - v.devuelto > 0.001 ? `<button type="button" class="btn btn-soft v-refund" data-refund="${esc(v.id)}">↩️ Devolver dinero</button>` : ""}
           ${v.pagoId ? `<p><a class="v-stripe" href="https://dashboard.stripe.com/payments/${esc(v.pagoId)}" target="_blank" rel="noopener">Ver este pago en Stripe ↗</a></p>` : ""}
@@ -275,7 +297,8 @@
       method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
       body: JSON.stringify({ id: v.id, enviado: !v.enviado })
     }).catch(() => null);
-    if (res?.ok) { v.enviado = !v.enviado; toast(v.enviado ? "✓ Marcado como enviado" : "Desmarcado"); pintar(); }
+    const r = await res?.json().catch(() => ({})) || {};
+    if (res?.ok) { v.enviado = r.enviado || false; toast(v.enviado ? "📦 Paquete marcado como enviado" : "Desmarcado"); pintar(); }
     else { ship.disabled = false; toast(res?.status === 401 ? "Vuelve a poner la contraseña" : "No se ha podido guardar"); if (res?.status === 401) cargar(); }
   });
 
