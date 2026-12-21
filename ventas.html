@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261221i">
-  <link rel="stylesheet" href="ventas.css?v=20261221i">
+  <link rel="stylesheet" href="styles.css?v=20261221k">
+  <link rel="stylesheet" href="ventas.css?v=20261221k">
 </head>
 <body class="ventas-page">
   <header class="v-head">
@@ -76,6 +76,16 @@
   </main>
 
   <!-- Devolver dinero -->
+  <dialog class="rf" id="excelDialog" aria-labelledby="exTitulo">
+    <div class="rf-box ex-box">
+      <div class="ex-icono" aria-hidden="true">✅</div>
+      <h2 id="exTitulo">Excel enviado</h2>
+      <p id="exTexto"></p>
+      <p class="ex-donde">Lo tienes en la carpeta <strong>Descargas</strong>.<span class="ex-pc"><br>En Chrome también lo ves pulsando la flechita <strong>⬇</strong> de arriba a la derecha.</span></p>
+      <button type="button" class="ex-ok" id="exOk">Vale</button>
+    </div>
+  </dialog>
+
   <dialog class="rf" id="refundDialog" aria-labelledby="rfTitulo">
     <div class="rf-box">
       <h2 id="rfTitulo">↩️ Devolver dinero</h2>
@@ -105,7 +115,7 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="excel.js?v=20261221i"></script>
-  <script src="ventas.js?v=20261221i"></script>
+  <script src="excel.js?v=20261221k"></script>
+  <script src="ventas.js?v=20261221k"></script>
 </body>
 </html>

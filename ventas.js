@@ -251,8 +251,11 @@
     a.download = `ventas-reediciones-${nombreArchivo()}.xlsx`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast(`📊 Excel hecho con ${lista.length} ${lista.length === 1 ? "venta" : "ventas"}`);
+    $("#exTexto").innerHTML = `Con <strong>${lista.length} ${lista.length === 1 ? "venta pagada" : "ventas pagadas"}</strong> (${esc(textoPeriodo().replace("Mostrando: ", ""))}).<span class="ex-pc"><br>Archivo: <strong>${esc(a.download)}</strong></span>`;
+    $("#excelDialog").showModal();
   });
+  $("#exOk").addEventListener("click", () => $("#excelDialog").close());
+  $("#excelDialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $("#selAno").addEventListener("change", pintar);
   $("#search").addEventListener("input", pintar);
   document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {

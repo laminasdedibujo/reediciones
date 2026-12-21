@@ -159,3 +159,18 @@
   .v-summary { grid-template-columns: 1fr 1fr; }
   .v-excel { grid-column: 1 / -1; }
 }
+
+/* Aviso «Excel enviado» */
+.ex-box { text-align: center; }
+.ex-icono { font-size: 3.2rem; line-height: 1; margin-bottom: .3rem; }
+.ex-box h2 { font-size: 1.8rem; margin: .2rem 0 .6rem; }
+.ex-box p { font-size: 1.1rem; line-height: 1.5; overflow-wrap: anywhere; }
+.ex-donde { background: #f3f1ea; border-radius: 12px; padding: .7rem .9rem; }
+.ex-ok { font: inherit; font-weight: 800; font-size: 1.2rem; min-height: 56px; width: 100%; margin-top: .6rem; border-radius: 999px; border: 2px solid #1d1d1b; background: #ffd60a; color: #1d1d1b; cursor: pointer; }
+#excelDialog { max-height: calc(100dvh - 2rem); overflow: auto; }
+@media (max-width: 560px) {
+  .ex-pc { display: none; }
+  .ex-icono { font-size: 2.4rem; }
+  .ex-box h2 { font-size: 1.5rem; }
+  .ex-box p { font-size: 1.05rem; }
+}
