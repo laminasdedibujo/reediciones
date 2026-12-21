@@ -291,6 +291,7 @@ export function ventaDe(s, enviado = false, numero = null, codigoDeId = {}) {
     id: s.id,
     numero,
     fecha: s.created * 1000,
+    fechaPago: s.payment_intent?.latest_charge?.created ? s.payment_intent.latest_charge.created * 1000 : null,
     estado: estadoDe(s),
     nombre: ship.name || cd.name || "",
     email: cd.email || s.customer_email || "",

@@ -146,3 +146,16 @@
 .v-detalle summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; font-size: 1.05rem; min-height: 46px; padding: .3rem 1.1rem; border-radius: 999px; border: 2px solid #1d1d1b; background: #fff; }
 .v-detalle summary::-webkit-details-marker { display: none; }
 .v-detalle[open] summary { background: #1d1d1b; color: #fff; margin-bottom: .7rem; }
+
+/* Las 4 casillas un poco más estrechas y, a la derecha, «Generar Excel» */
+.v-summary { grid-template-columns: repeat(4, 1fr) 1.1fr; gap: .6rem; }
+.v-summary .v-box { padding: .85rem .9rem; }
+.v-summary .v-num { font-size: 1.7rem; }
+.v-excel { font: inherit; text-align: left; cursor: pointer; background: #1f7a3d; color: #fff; box-shadow: none; border: 0; align-content: center; }
+.v-excel .v-lbl { color: #fff; font-size: 1.1rem; font-weight: 800; }
+.v-excel .v-sub { font-size: .9rem; opacity: .9; }
+.v-excel:hover { background: #18652f; }
+@media (max-width: 900px) {
+  .v-summary { grid-template-columns: 1fr 1fr; }
+  .v-excel { grid-column: 1 / -1; }
+}

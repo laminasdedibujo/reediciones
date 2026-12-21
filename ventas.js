@@ -142,6 +142,8 @@
     $("#sumToShip").textContent = pagadas.filter((v) => !v.enviado).length;
     $("#sumPending").textContent = delPeriodo.filter((v) => v.estado === "pendiente").length;
     $("#periodoTxt").textContent = textoPeriodo();
+    const n = delPeriodo.filter((v) => v.estado === "pagado" || v.estado === "devuelto").length;
+    $("#excelSub").textContent = n === 1 ? "1 venta pagada" : `${n} ventas pagadas`;
   }
 
   function tarjeta(v) {
@@ -222,6 +224,35 @@
     pintar();
   }));
   $("#selMes").addEventListener("change", pintar);
+
+  // ---------- Generar Excel con las ventas pagadas del periodo elegido ----------
+  const fh = (ms) => ms ? new Date(ms).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  function nombreArchivo() {
+    if (periodo === "semana") return "ultima-semana";
+    if (periodo === "mes") return "ultimo-mes";
+    if (periodo === "meses") { const [a, m] = $("#selMes").value.split("-"); return `${MESES[m - 1]}-${a}`; }
+    if (periodo === "anos") return `año-${$("#selAno").value}`;
+    return "todas";
+  }
+  $("#excelBtn").addEventListener("click", () => {
+    const lista = ventas.filter(enPeriodo).filter((v) => v.estado === "pagado" || v.estado === "devuelto").sort((a, b) => a.fecha - b.fecha);
+    if (!lista.length) { toast("No hay ventas pagadas en este periodo"); return; }
+    const cab = ["Nº pedido", "Fecha del pedido", "Fecha del pago", "Nº factura", "Importe total", "Cliente", "Dirección", "Código postal", "Ciudad", "Provincia", "Teléfono", "Correo"];
+    const filas = lista.map((v) => {
+      const d = v.direccion || {};
+      return [v.numero ?? "", fh(v.fecha), fh(v.fechaPago || v.fecha), v.factura?.numero ?? "", { v: Math.round(v.total * 100) / 100 },
+        v.nombre || "", d.calle || "", d.cp || "", d.ciudad || "", d.provincia || "", v.telefono || "", v.email || ""];
+    });
+    const total = lista.reduce((a, v) => a + v.total, 0);
+    filas.push([], ["", "", "", "TOTAL", { v: Math.round(total * 100) / 100 }, `${lista.length} ventas`]);
+    const blob = window.crearExcel("Ventas", cab, filas, [11, 17, 17, 10, 13, 24, 32, 12, 16, 14, 15, 30]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `ventas-reediciones-${nombreArchivo()}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`📊 Excel hecho con ${lista.length} ${lista.length === 1 ? "venta" : "ventas"}`);
+  });
   $("#selAno").addEventListener("change", pintar);
   $("#search").addEventListener("input", pintar);
   document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {

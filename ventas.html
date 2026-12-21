@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261221h">
-  <link rel="stylesheet" href="ventas.css?v=20261221h">
+  <link rel="stylesheet" href="styles.css?v=20261221i">
+  <link rel="stylesheet" href="ventas.css?v=20261221i">
 </head>
 <body class="ventas-page">
   <header class="v-head">
@@ -54,6 +54,7 @@
         <div class="v-box"><span class="v-num" id="sumPaid">0</span><span class="v-lbl">ventas pagadas</span></div>
         <div class="v-box warn"><span class="v-num" id="sumToShip">0</span><span class="v-lbl">por enviar</span></div>
         <div class="v-box"><span class="v-num" id="sumPending">0</span><span class="v-lbl">pendientes de pago</span></div>
+        <button type="button" class="v-box v-excel" id="excelBtn"><span class="v-num" aria-hidden="true">📊</span><span class="v-lbl">Generar Excel</span><span class="v-sub" id="excelSub">de lo que se ve</span></button>
       </section>
 
       <section class="v-avisos" id="avisos" aria-label="Avisos de devolución"></section>
@@ -104,6 +105,7 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="ventas.js?v=20261221h"></script>
+  <script src="excel.js?v=20261221i"></script>
+  <script src="ventas.js?v=20261221i"></script>
 </body>
 </html>
