@@ -296,9 +296,10 @@
     const codigoDto = v.descuento > 0 ? `${v.cupon || "Con descuento"}${pct ? ` · ${pct} %` : ""}` : "Sin descuento";
     const dirCompleta = [d.calle, [d.cp, d.ciudad].filter(Boolean).join(" ") + (d.provincia ? ` (${d.provincia})` : "")].filter((x) => x && x.trim()).join(", ");
     const filas = [
-      ["", L("Fecha de compra"), fh(v.fecha), L("Nº pedido"), v.numero ?? "", L("Nº factura"), v.factura?.numero ?? ""],
-      ["", L("Cliente"), v.nombre || "", L("Teléfono"), v.telefono || ""],
-      ["", L("Email"), v.email || ""],
+      // los números como texto, para que queden a la izquierda, junto a su nombre
+      ["", L("Fecha de compra"), fh(v.fecha), L("Nº pedido"), String(v.numero ?? "")],
+      ["", L("Cliente"), v.nombre || "", L("Nº factura"), String(v.factura?.numero ?? "")],
+      ["", L("Email"), v.email || "", L("Teléfono"), String(v.telefono || "")],
       ["", L("Dirección"), dirCompleta],
       [],
       [T("Cantidad"), T("Referencia"), T("Nombre"), T("Colección"), T("Apartado"), T("Precio unidad"), T("Importe"), T("Código de descuento"), T("Importe con descuento")],
