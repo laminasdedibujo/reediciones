@@ -10,6 +10,7 @@
    ========================================================= */
 import { CATALOGO_INICIAL } from "./catalogo-inicial.js";
 import { ponerCodigos, serieDe, faltanCodigos, normalizar } from "./codigos.js";
+import { crearFactura, enviarFactura, leerFactura, urlFactura } from "./factura.js";
 
 // Un solo envío: estándar, 7 € por pedido, solo a la España peninsular
 export const SHIPPING = [
@@ -173,8 +174,30 @@ export async function getOrder(id, env) {
     numero: paid ? await numeroDe(env, s.id, s.created) : null,
     name: (ship?.name || s.customer_details?.name || "").split(" ")[0],
     email: s.customer_details?.email || "",
-    total: (s.amount_total || 0) / 100
+    total: (s.amount_total || 0) / 100,
+    factura: paid ? await (async () => { const f = await leerFactura(env, s.id); return f ? { numero: f.numero, url: urlFactura(f) } : null; })() : null
   };
+}
+
+// ---------- Factura de una compra pagada ----------
+// Hace la factura (si no la tiene) y, si enviar es true, la manda por correo.
+export async function hacerFactura(env, id, { enviar = false, reenviar = false } = {}) {
+  if (!env.STRIPE_SECRET_KEY || !env.DATA) return { status: 503, error: "Falta configurar Stripe." };
+  if (!/^cs_[A-Za-z0-9_]{5,200}$/.test(String(id || ""))) return { status: 400, error: "Venta no válida" };
+  const s = await stripe(env, "GET", `checkout/sessions/${id}?expand[]=line_items`);
+  if (s.payment_status !== "paid") return { status: 409, error: "Esta compra no está pagada: no lleva factura." };
+  const codigoDeId = Object.fromEntries((await loadCatalog(env)).products.map((p) => [p.id, p.codigo]));
+  const venta = ventaDe(s, false, await numeroDe(env, s.id, s.created), codigoDeId);
+  const f = await crearFactura(env, venta);
+  let correo = null;
+  if (enviar && (!f.enviada || reenviar)) {
+    correo = await enviarFactura(env, f);
+    if (!correo.ok) {
+      f.error = correo.error;
+      await env.DATA.put(`factura:${f.sesion}`, JSON.stringify(f));
+    }
+  }
+  return { status: correo && !correo.ok ? 502 : 200, ok: !correo || correo.ok, numero: f.numero, url: urlFactura(f), enviada: f.enviada, error: correo && !correo.ok ? correo.error : undefined };
 }
 
 // ---------- 3. Aviso de Stripe cuando se ha pagado (webhook) ----------
@@ -239,6 +262,9 @@ export async function webhook(request, env) {
     }
     await env.DATA.put("catalog", JSON.stringify(catalog));
   }
+
+  // factura y correo a quien ha comprado (si falla, se reenvía desde /ventas)
+  try { await hacerFactura(env, s.id, { enviar: true }); } catch (e) { console.log("factura", e?.message); }
   return { status: 200, ok: true };
 }
 
@@ -312,7 +338,14 @@ export async function listSales(env, maxSessions = 300) {
   const codigoDeId = Object.fromEntries((await loadCatalog(env)).products.map((p) => [p.id, p.codigo]));
   // las compras que no se pagaron y se han eliminado desde el panel no se enseñan
   const ocultas = await Promise.all(sessions.map((s) => env.DATA ? env.DATA.get(`oculto:${s.id}`) : null));
-  return { status: 200, ventas: sessions.map((s, i) => ocultas[i] ? null : ventaDe(s, Boolean(marks[i]), numeros.get(s.id) ?? null, codigoDeId)).filter(Boolean) };
+  const facturas = await Promise.all(sessions.map((s) => s.payment_status === "paid" ? leerFactura(env, s.id) : null));
+  return { status: 200, ventas: sessions.map((s, i) => {
+    if (ocultas[i]) return null;
+    const v = ventaDe(s, Boolean(marks[i]), numeros.get(s.id) ?? null, codigoDeId);
+    const f = facturas[i];
+    if (f) v.factura = { numero: f.numero, url: urlFactura(f), enviada: f.enviada, error: f.error || "" };
+    return v;
+  }).filter(Boolean) };
 }
 
 // ---------- 5. Devolver dinero (desde el panel de ventas) ----------

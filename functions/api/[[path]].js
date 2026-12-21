@@ -22,10 +22,14 @@
    Pago con Stripe (ver functions/_lib/stripe.js):
    POST /api/checkout        → { items: {id: cantidad} } → { url } de la página de pago
    GET  /api/order?id=cs_…   → datos del pedido pagado, para dar las gracias
-   POST /api/stripe-webhook  → aviso de Stripe al pagar: descuenta el stock
+   POST /api/stripe-webhook  → aviso de Stripe al pagar: descuenta el stock y hace y envía la factura
+   GET  /api/factura?id=cs_…&t=… → la factura (HTML para ver, imprimir o guardar en PDF)
+   POST /api/factura-enviar  → { id } hace y envía (o reenvía) la factura   (requiere sesión)
+   Correo: secreto RESEND_API_KEY (ver functions/_lib/factura.js)
    ========================================================= */
 
-import { createCheckout, getOrder, webhook, listSales, devolver, puedeDevolver, listaDescuentos, eliminarNoPagada } from "../_lib/stripe.js";
+import { createCheckout, getOrder, webhook, listSales, devolver, puedeDevolver, listaDescuentos, eliminarNoPagada, hacerFactura } from "../_lib/stripe.js";
+import { leerFactura, htmlFactura } from "../_lib/factura.js";
 import { ponerCodigos, normalizar, faltanCodigos, codigoRepetido } from "../_lib/codigos.js";
 import { backupCatalog, backupMedia } from "../_lib/github.js";
 
@@ -181,6 +185,16 @@ export async function onRequest({ request, env, params, waitUntil }) {
       return json({ ok: true });
     }
 
+    // la factura: quien compró la ve con su enlace (lleva una clave secreta)
+    if (path === "factura" && method === "GET") {
+      const url = new URL(request.url);
+      const id = url.searchParams.get("id") || "";
+      const f = /^cs_[A-Za-z0-9_]{5,200}$/.test(id) ? await leerFactura(env, id) : null;
+      const ok = f && (sameText(url.searchParams.get("t") || "", f.token) || await isAdmin(request, env));
+      if (!ok) return new Response("Factura no encontrada", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+      return new Response(htmlFactura(f), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+    }
+
     if (path === "stripe-webhook" && method === "POST") {
       const { status, ...body } = await webhook(request, env);
       return json(body, status);
@@ -242,6 +256,13 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === "eliminar-venta" && method === "POST") {
       const { id } = await request.json().catch(() => ({}));
       const { status, ...body } = await eliminarNoPagada(env, id);
+      return json(body, status);
+    }
+
+    // hacer (si falta) y enviar o reenviar la factura de una venta pagada
+    if (path === "factura-enviar" && method === "POST") {
+      const { id } = await request.json().catch(() => ({}));
+      const { status, ...body } = await hacerFactura(env, id, { enviar: true, reenviar: true });
       return json(body, status);
     }
 

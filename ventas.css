@@ -116,3 +116,9 @@
 .v-elegir[hidden] { display: none; }
 .v-elegir select { font: inherit; font-size: 1.1rem; padding: .5rem .7rem; border: 2px solid #2563eb; border-radius: 12px; background: #fff; min-height: 48px; }
 .v-periodo-txt { font-weight: 700; color: #2563eb; margin: 0 0 .6rem; }
+
+/* Factura de cada venta */
+.v-factura { border: 2px solid #e3e3de; border-radius: 14px; padding: .7rem .9rem; margin: .8rem 0; background: #fffdf3; }
+.v-factura p { margin: 0 0 .5rem; }
+.v-factura .v-ok { color: #1a7f37; font-weight: 700; }
+.v-factura .v-warn, .v-warn { color: #9a4b00; font-weight: 700; }

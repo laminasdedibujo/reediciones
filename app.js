@@ -602,7 +602,8 @@ async function handlePaymentReturn() {
       <div class="confirm-icon" aria-hidden="true">✓</div>
       <h2 id="coTitle">¡Gracias${info.name ? ", " + escapeHTML(info.name) : ""}!</h2>
       <p>Hemos recibido tu pedido${info.numero ? ` <strong>nº ${info.numero}</strong>` : ""}${info.total ? ` por <strong>${fmt(info.total)}</strong>` : ""}.</p>
-      <p>${info.email ? `Te hemos enviado la confirmación a <strong>${escapeHTML(info.email)}</strong>.` : "Te llegará un correo con la confirmación."}</p>
+      <p>${info.email ? `Te enviamos la confirmación y la factura a <strong>${escapeHTML(info.email)}</strong>.` : "Te llegará un correo con la confirmación y la factura."}</p>
+      ${info.factura?.url ? `<p><a class="btn btn-soft" href="${escapeHTML(info.factura.url)}" target="_blank" rel="noopener">🧾 Ver mi factura</a></p>` : ""}
       <p class="muted">Lo preparamos con mucho cariño y te lo enviamos lo antes posible.</p>
       <button type="button" class="btn btn-primary btn-lg" data-close>Volver a la tienda</button>
     </div>`;

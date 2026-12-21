@@ -156,6 +156,11 @@
             <div class="v-total"><dt>Total</dt><dd>${fmt(v.total)}</dd></div>
             ${v.devuelto ? `<div><dt>Devuelto</dt><dd>− ${fmt(v.devuelto)}</dd></div>` : ""}
           </dl>
+          ${v.estado === "pagado" || v.factura ? `<div class="v-factura">
+            ${v.factura ? `<p>🧾 <strong>Factura nº ${v.factura.numero}</strong> · <a href="${esc(v.factura.url)}" target="_blank" rel="noopener">Ver la factura ↗</a><br>
+              ${v.factura.enviada ? `<span class="v-ok">✓ Enviada por correo el ${new Date(v.factura.enviada).toLocaleDateString("es-ES")}</span>` : `<span class="v-warn">⚠️ Todavía no se ha enviado por correo${v.factura.error ? ` (${esc(v.factura.error)})` : ""}</span>`}</p>` : `<p class="v-warn">⚠️ Esta compra todavía no tiene factura.</p>`}
+            <button type="button" class="btn btn-soft" data-factura="${esc(v.id)}">${v.factura ? (v.factura.enviada ? "📧 Volver a enviar la factura" : "📧 Enviar la factura") : "🧾 Hacer y enviar la factura"}</button>
+          </div>` : ""}
           ${v.estado === "sin-pagar" || v.estado === "pendiente" ? `<button type="button" class="btn btn-soft v-delete" data-eliminar="${esc(v.id)}">🗑 Eliminar esta compra no pagada</button>` : ""}
           ${v.estado === "pagado" && v.total - v.devuelto > 0.001 ? `<button type="button" class="btn btn-soft v-refund" data-refund="${esc(v.id)}">↩️ Devolver dinero</button>` : ""}
           ${v.pagoId ? `<p><a class="v-stripe" href="https://dashboard.stripe.com/payments/${esc(v.pagoId)}" target="_blank" rel="noopener">Ver este pago en Stripe ↗</a></p>` : ""}
@@ -241,6 +246,23 @@
       const data = await res?.json().catch(() => ({})) || {};
       if (res?.ok) { ventas = ventas.filter((x) => x.id !== v.id); unirAvisos(); toast("🗑 Compra eliminada"); pintar(); }
       else { del.disabled = false; toast(res?.status === 401 ? "Vuelve a poner la contraseña" : (data.error || "No se ha podido eliminar")); if (res?.status === 401) cargar(); }
+      return;
+    }
+    const fac = e.target.closest("[data-factura]");
+    if (fac) {
+      const v = ventas.find((x) => x.id === fac.dataset.factura);
+      if (v.factura?.enviada && !confirm(`¿Volver a enviar la factura nº ${v.factura.numero} a ${v.email}?`)) return;
+      fac.disabled = true;
+      const res = await fetch("/api/factura-enviar", {
+        method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: v.id })
+      }).catch(() => null);
+      const data = await res?.json().catch(() => ({})) || {};
+      if (data.numero) v.factura = { numero: data.numero, url: data.url, enviada: data.enviada || v.factura?.enviada || null, error: data.error || "" };
+      fac.disabled = false;
+      if (res?.status === 401) { toast("Vuelve a poner la contraseña"); cargar(); return; }
+      toast(res?.ok ? `📧 Factura nº ${data.numero} enviada a ${v.email}` : (data.error || "No se ha podido enviar"));
+      pintar();
       return;
     }
     const refund = e.target.closest("[data-refund]");
